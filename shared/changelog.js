@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.18.0',
+    date: '2026-12-07',
+    changes: [
+      'Si el Ministerio deja de publicar precios, la app ya no se queda en blanco: usa la última lista buena, que GitHub guarda cada media hora fuera del servidor.',
+      'Cuando los precios que ves no son de ahora porque el Ministerio no responde, sale un aviso arriba con la hora de esos precios.',
+    ],
+  },
+  {
     version: '1.17.0',
     date: '2026-11-25',
     changes: [

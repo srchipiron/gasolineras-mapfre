@@ -21,7 +21,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-(ninguno apuntado todavía)
+- **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 

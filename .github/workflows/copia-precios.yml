@@ -1,0 +1,46 @@
+# Copia de precios: cada media hora descarga los precios del Ministerio y guarda la última lista buena en la rama
+# `datos` (una sola confirmación, que se reescribe: el repositorio no crece). Si el Ministerio cae y Render se
+# reinicia, la app lee esta copia en vez de quedarse en blanco. Gratis y sin gastar créditos de Claude.
+# Si el Ministerio no responde, el trabajo avisa pero no falla (no manda un correo cada media hora).
+name: Copia de precios
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copia-precios
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    name: Copiar los precios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Descargar
+        id: bajar
+        run: |
+          if node scripts/copia-precios.mjs "$RUNNER_TEMP/copia/estaciones.json"; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::El Ministerio no responde: se queda la copia anterior."
+          fi
+      - name: Publicar en la rama datos
+        if: steps.bajar.outputs.ok == '1'
+        run: |
+          cd "$RUNNER_TEMP/copia"
+          git init -q -b datos
+          git config user.name "srchipiron"
+          git config user.email "36317679+srchipiron@users.noreply.github.com"
+          git add estaciones.json
+          git commit -q -m "Copia de precios [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos

@@ -105,6 +105,7 @@ El navegador **solo da tu ubicación GPS en webs con HTTPS** (o en `localhost`).
 | `REFRESH_MINUTES` | `30` | Cada cuánto se descargan precios nuevos |
 | `DATA_DIR` | `./data` | Caché de precios e histórico |
 | `MINETUR_BASE_URL` | API oficial | URL base de la API del Ministerio |
+| `COPIA_URL` | rama `datos` de este repositorio | Copia de los últimos precios buenos (la publica GitHub cada 30 min). Se usa si el Ministerio no responde; `off` la desactiva |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Buscador de direcciones |
 | `OSRM_URL` | `https://router.project-osrm.org` | Cálculo de rutas |
 | `LOG_REQUESTS` | — | `1` para registrar cada petición |
@@ -265,6 +266,7 @@ gasolineras-mapfre/
 
 ## Problemas conocidos
 
+- **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante horas). Cada 30 minutos un trabajo de GitHub (`copia-precios.yml`) guarda la última lista buena en la rama `datos`; si el Ministerio falla, el servidor la lee, y la app enseña un aviso arriba con la hora de esos precios. Si GitHub tampoco consigue descargar, se queda la copia anterior.
 - **Error de certificado al descargar del Ministerio** (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`): si aparece, define `NODE_EXTRA_CA_CERTS` con el certificado intermedio del Ministerio y vuelve a arrancar.
 - **Detrás de un proxy** (oficinas, algunos servidores): el `fetch` de Node no usa `HTTPS_PROXY` salvo que arranques con `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior).
 - **Datos del Ministerio con errores**: algunas gasolineras publican las coordenadas intercambiadas (se corrigen) o en (0, 0) (se descartan). Unas 500 publican solo «L: …» de horario; como no se sabe si es solo el lunes o toda la semana, se muestra como horario desconocido.
