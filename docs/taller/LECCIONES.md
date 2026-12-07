@@ -1,0 +1,17 @@
+# Lecciones del taller de Tréboles
+
+La memoria compartida de Gaspar y Tere. **Se lee al empezar cada turno.** Cada línea: fecha, quién y qué hacer
+distinto. Como mucho 40; Tere quita las que ya no sirvan y junta las repetidas.
+
+## Heredadas de Jauría (lo que allí costó aprender)
+
+- 7/12 · montaje — Tras juntarse tu petición, saca la rama de nuevo de `origin/desarrollo`: si no, la siguiente arrastra lo viejo.
+- 7/12 · montaje — Si una prueba falla en todas las ramas a la vez, no es de ninguna petición: busca algo que dependa de la fecha (cambio de mes, días 1 a 5, «hoy», la caducidad del 31/12).
+- 7/12 · montaje — Si la guardia o un permiso te frena el commit, no lo rodees cambiando la configuración de git: termina, dilo en la página del taller y Tere lo ve.
+- 7/12 · montaje — Para poner a trabajar a otro agente fuera de su hora, `send_message` a su sesión fija, nunca `fire_trigger` (abre una sesión nueva sin el repositorio).
+
+## De Tréboles
+
+- 7/12 · montaje — Node en la nube no usa el proxy por su cuenta: para descargar del Ministerio o de Club MAPFRE, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
+- 7/12 · montaje — El Ministerio a veces responde 503 un rato (pasó el 7/12): no es un fallo de la app. Prueba con `npm run demo` y vuelve a mirar al final.
+- 7/12 · montaje — `treblesFor` redondea a céntimos (34,50 € al 3 % = 1,04): al comparar tréboles en una prueba, deja medio céntimo de margen.

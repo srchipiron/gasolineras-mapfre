@@ -1,0 +1,47 @@
+# Vigía: cada 3 horas mira si la web responde y tiene precios de hoy. Si no, este trabajo falla y GitHub manda un
+# correo a Javi (Settings > Notifications > Actions: «Send notifications for failed workflows only").
+# Gratis (repositorio público) y sin gastar créditos de Claude. Cada 3 horas y no cada hora: cada visita despierta
+# Render gratuito, y al despertar la app descarga precios del Ministerio; no hace falta molestar más.
+name: Vigía
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirar:
+    name: ¿Responde la web?
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Mirar
+        run: |
+          mal=0
+          for sitio in https://treboles.onrender.com https://treboles-pruebas.onrender.com; do
+            estado=""
+            for intento in 1 2 3; do
+              codigo=$(curl -s -o estado.json -w '%{http_code}' --max-time 150 "$sitio/api/status" || echo 000)
+              if [ "$codigo" = "200" ] && grep -q '"version"' estado.json; then estado=$(cat estado.json); break; fi
+              if [ "$codigo" = "404" ] && [ "$sitio" != "https://treboles.onrender.com" ]; then break; fi
+              sleep 40
+            done
+            if [ -z "$estado" ]; then
+              if [ "$codigo" = "404" ] && [ "$sitio" != "https://treboles.onrender.com" ]; then
+                echo "::notice::$sitio aún no existe (el sitio de pruebas se crea en Render)."; continue
+              fi
+              echo "::error::$sitio no responde (último código $codigo)."; mal=1; continue
+            fi
+            echo "$sitio responde: $estado"
+            # Precios viejos: más de 26 horas sin datos nuevos del Ministerio.
+            node -e '
+              const s = JSON.parse(process.argv[1]); const sitio = process.argv[2];
+              if (!s.ready) { console.log(`::warning::${sitio} todavía no tiene precios (${s.lastError?.message ?? "arrancando"}).`); process.exit(0); }
+              const h = (Date.now() - Date.parse(s.updatedAt ?? s.fetchedAt)) / 3600000;
+              if (!(h < 26)) { console.log(`::error::${sitio} tiene precios de hace ${Math.round(h)} horas.`); process.exit(1); }
+            ' "$estado" "$sitio" || mal=1
+          done
+          exit $mal
