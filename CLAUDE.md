@@ -21,7 +21,13 @@ npm test       # todos los tests
 
 ## Despliegue
 
-Render (plan gratuito) despliega solo cada push a `main`. Render gratuito se duerme: la app enseña la última lista guardada mientras despierta. CI (GitHub Actions) pasa `npm test` en Node 20 y 22 en cada push y PR.
+Render (plan gratuito) despliega solo cada push a `main` (https://treboles.onrender.com) y, si Javi lo ha creado, cada push a `desarrollo` en el sitio de pruebas (https://treboles-pruebas.onrender.com, sin `ADMIN_KEY`). Render gratuito se duerme: la app enseña la última lista guardada mientras despierta. CI (GitHub Actions) pasa `npm test` en Node 20 y 22 en cada push y PR.
+
+Camino de un cambio: rama propia → petición a `desarrollo` (pruebas) → Tere lo pasa a `main` (la de verdad). Nadie sube directo a `main` ni a `desarrollo` (la guardia `.claude/hooks/guardia.mjs` lo frena).
+
+## Taller de agentes
+
+Tréboles se mejora sola con un taller propio, aparte del de Jauría: Gaspar (noches de lunes a sábado) y Tere (lunes y jueves), más vigías gratis de GitHub Actions (`vigia.yml`, `avisos.yml`) y el banco de trampas (`test/trampas.test.js`, `test/candado.test.js`). Todo está en `docs/taller/GUIA.md`; cada agente lee además su papel en `docs/taller/papeles/`. Memoria: `docs/taller/LECCIONES.md` y `docs/taller/PENDIENTES.md`.
 
 ## Forma de trabajar
 
@@ -30,10 +36,12 @@ Render (plan gratuito) despliega solo cada push a `main`. Render gratuito se due
 3. `npm test` en verde antes de dar nada por hecho. Si una prueba falla, arregla la causa, no la prueba. Funciones nuevas con su test.
 4. Mira la app en tamaño móvil antes de decir que está.
 5. Al cerrar: sube la versión en `package.json` y añade la entrada en `shared/changelog.js`; actualiza el README si cambia una función visible.
-6. Trabaja en una rama, abre PR a `main` y, al fusionar, borra la rama.
+6. Trabaja en una rama, abre PR a `desarrollo` y, al fusionar, borra la rama. A `main` solo llega lo que pasa Tere desde `desarrollo` (o Javi cuando lo pide).
 7. Termina con un resumen en lenguaje llano: qué hay nuevo, qué tiene que probar Javi en el móvil, qué has decidido sin preguntar y qué queda pendiente.
 
 ## Reglas
 
 - No inventes porcentajes de tréboles: 6 % del día 1 al 5 de cada mes y 3 % el resto, salvo que Javi diga otra cosa.
+- Porcentajes y topes de tréboles: solo Javi. `test/candado.test.js` lo vigila; si falla, se deshace el cambio, no el test.
+- Nada que cueste dinero ni dependencias nuevas.
 - No pongas datos personales ni claves en el repo (es público). `ADMIN_KEY` y `GITHUB_TOKEN` van en las variables de entorno de Render.

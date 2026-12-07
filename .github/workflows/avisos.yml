@@ -1,0 +1,44 @@
+# Avisos del taller: cada mañana mira lo que caduca o cambia sin tocar el código (condiciones de Club MAPFRE, su
+# web, la lista de adheridas) y lo deja en la incidencia «Avisos del taller» (la abre, la pone al día o la cierra).
+# Los agentes la leen al empezar su turno. Gratis y sin gastar créditos de Claude. Ver scripts/avisos.mjs.
+name: Avisos
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: mirar
+        run: node scripts/avisos.mjs > avisos.md && cat avisos.md
+      - name: Poner al día la incidencia
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAY: ${{ steps.mirar.outputs.hay }}
+        run: |
+          gh label create aviso --color D93F0B --description "Lo abre el vigía de avisos" 2>/dev/null || true
+          n=$(gh issue list --label aviso --state open --search "Avisos del taller in:title" --json number --jq '.[0].number')
+          if [ "$HAY" = "1" ]; then
+            if [ -n "$n" ]; then
+              # Solo se escribe si cambia algo, para no llenar la incidencia ni el correo de lo mismo cada día.
+              antes=$(gh issue view "$n" --json body --jq .body | tail -n +2)
+              ahora=$(tail -n +2 avisos.md)
+              if [ "$antes" != "$ahora" ]; then gh issue edit "$n" --body-file avisos.md; gh issue comment "$n" --body-file avisos.md; fi
+            else
+              gh issue create --title "Avisos del taller" --label aviso --body-file avisos.md
+            fi
+          elif [ -n "$n" ]; then
+            gh issue close "$n" --comment "Sin avisos: todo al día."
+          fi

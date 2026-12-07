@@ -1,0 +1,32 @@
+# Pendientes del taller de Tréboles
+
+Lista viva. Lo arreglado se tacha con su versión; lo que deja de tener sentido se quita. Por gravedad.
+
+## Para Javi
+
+Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
+
+- **Las condiciones de tréboles de la app caducan el 31/12/2026.** La web de Club MAPFRE todavía dice «válida hasta el
+  31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Tere te dirá qué cambia; tú lo confirmas.
+- **Crear el sitio de pruebas en Render** (desde el móvil vale): New → Web Service → repo `gasolineras-mapfre`, nombre
+  `treboles-pruebas`, rama `desarrollo`, Build `npm install`, Start `npm start`, Free. Sin `ADMIN_KEY` ni `GITHUB_TOKEN`.
+- **«Publicar para todos» no funciona en la web** (7/12: `/api/status` dice `canPublish: false`): en Render, servicio
+  `treboles` → Environment, falta `ADMIN_KEY` (y `GITHUB_TOKEN` para que se guarde en el repositorio). Solo si quieres
+  usarlo; la lista empaquetada en la app funciona igual.
+- **Correo si algo falla:** GitHub → tu foto → Settings → Notifications → Actions → «Send notifications for failed
+  workflows only».
+- **Que GitHub borre solo las ramas juntadas** (los agentes no pueden borrarlas desde la nube): repositorio →
+  Settings → General → «Automatically delete head branches». Y borrar a mano la rama `taller-autonomo`, que ya está juntada.
+- La lista de adheridas es del 19/11/2026: actualizarla con «Enviar a Tréboles» antes de mediados de enero.
+
+## Errores abiertos
+
+(ninguno apuntado todavía)
+
+## Mejoras propuestas (decide Javi o se hacen cuando toque)
+
+- Avisar dentro de la app cuando las condiciones de tréboles han caducado (hoy la app sigue calculando con las viejas
+  sin decirlo claro).
+- Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions
+  calcule cada 30 minutos y publique en GitHub Pages, para no depender de que Render esté despierto.
+- `render.yaml` en el repositorio para que la configuración de Render (web y pruebas) quede escrita.
