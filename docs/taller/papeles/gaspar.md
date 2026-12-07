@@ -28,7 +28,7 @@ la seguridad de que lo de ayer sigue funcionando.
 4. **Cerrar:** `npm test` en verde, la app vista a 390×844, versión y novedad si se nota, informe corto en
    `docs/taller/informes/AAAA-MM-DD.md` (qué probaste, qué encontraste por gravedad, qué arreglaste, qué propones, una
    captura si cambia algo visible) y `PENDIENTES.md` al día (lo arreglado se tacha con su versión).
-5. **Petición a `desarrollo`** y, con las comprobaciones de GitHub en verde, **júntala tú** (squash) y borra la rama. Si
+5. **Petición a `desarrollo`** y, con las comprobaciones de GitHub en verde, **júntala tú** (squash). Si
    fallan y no lo arreglas en un intento, déjala abierta y dilo. Si existe el sitio de pruebas, espera a que
    `https://treboles-pruebas.onrender.com/api/status` diga tu versión (hasta 10 minutos; Render tarda en desplegar).
 6. **Apuntar** en la página del taller y terminar. Sin trabajo extra después.

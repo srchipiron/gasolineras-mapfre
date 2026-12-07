@@ -43,7 +43,8 @@ si Javi ya lo creó en Render) → **`main`** (la de verdad: https://treboles.on
 - GitHub solo por `gh api` REST (`gh pr` no funciona en la nube). Petición:
   `gh api repos/srchipiron/gasolineras-mapfre/pulls -f base=desarrollo -f head=<rama> -f title=… -f body=…`.
 - Juntar: `gh api -X PUT repos/srchipiron/gasolineras-mapfre/pulls/<n>/merge -f merge_method=squash -f commit_title="… (#<n>)"`,
-  solo con las comprobaciones de GitHub en verde (`gh api repos/…/commits/<sha>/check-runs`). Después, borrar la rama.
+  solo con las comprobaciones de GitHub en verde (`gh api repos/…/commits/<sha>/check-runs`). La rama no se borra a mano
+  (la nube no deja): GitHub la borra sola al juntar si Javi activó «Automatically delete head branches».
 - Email de git: `36317679+srchipiron@users.noreply.github.com`, nombre `srchipiron`.
 
 ## Cada turno, en este orden

@@ -15,3 +15,4 @@ distinto. Como mucho 40; Tere quita las que ya no sirvan y junta las repetidas.
 - 7/12 · montaje — Node en la nube no usa el proxy por su cuenta: para descargar del Ministerio o de Club MAPFRE, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
 - 7/12 · montaje — El Ministerio a veces responde 503 un rato (pasó el 7/12): no es un fallo de la app. Prueba con `npm run demo` y vuelve a mirar al final.
 - 7/12 · montaje — `treblesFor` redondea a céntimos (34,50 € al 3 % = 1,04): al comparar tréboles en una prueba, deja medio céntimo de margen.
+- 7/12 · montaje — Desde la nube no se pueden borrar ramas (ni por `gh api` ni por `git push --delete`): no lo intentes; GitHub las borra al juntar.

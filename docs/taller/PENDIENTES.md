@@ -15,6 +15,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
   usarlo; la lista empaquetada en la app funciona igual.
 - **Correo si algo falla:** GitHub → tu foto → Settings → Notifications → Actions → «Send notifications for failed
   workflows only».
+- **Que GitHub borre solo las ramas juntadas** (los agentes no pueden borrarlas desde la nube): repositorio →
+  Settings → General → «Automatically delete head branches». Y borrar a mano la rama `taller-autonomo`, que ya está juntada.
 - La lista de adheridas es del 19/11/2026: actualizarla con «Enviar a Tréboles» antes de mediados de enero.
 
 ## Errores abiertos
