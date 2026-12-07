@@ -1,0 +1,114 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { StationStore } from '../server/store.js';
+import { buildCopia, validateCopia, createCopiaLoader, MIN_ESTACIONES } from '../server/copia.js';
+
+const raw = JSON.parse(readFileSync(new URL('./fixtures/minetur-sample.json', import.meta.url)));
+const quiet = { info() {}, warn() {}, error() {} };
+const down = async () => { throw new Error('sedeaplicaciones.minetur.gob.es respondió 503'); };
+
+/** Una copia como la que publica GitHub, con `n` gasolineras. */
+function copia(n = 3, fetchedAt = '2026-12-07T10:00:00.000Z') {
+  const base = buildCopia(raw, new Date(fetchedAt), { minStations: 1 });
+  const stations = Array.from({ length: n }, (_, i) => ({ ...base.stations[i % base.stations.length], id: `c${i}` }));
+  return { ...base, stations };
+}
+
+test('la copia se construye con el formato de la caché del servidor', () => {
+  const c = buildCopia(raw, new Date('2026-12-07T10:00:00Z'), { minStations: 1 });
+  assert.deepEqual(Object.keys(c).sort(), ['fecha', 'fetchedAt', 'stations', 'updatedAt']);
+  assert.equal(c.fetchedAt, '2026-12-07T10:00:00.000Z');
+  assert.ok(c.stations.length > 0);
+});
+
+test('una copia rota no se acepta: pocas gasolineras, sin fecha o mal formadas', () => {
+  assert.throws(() => buildCopia(raw), /muy pocas/, 'con la muestra pequeña no llega al mínimo real');
+  assert.ok(MIN_ESTACIONES >= 1000);
+  const ok = copia();
+  assert.equal(validateCopia(ok, { minStations: 1 }), ok);
+  assert.throws(() => validateCopia(null), /no es válida/);
+  assert.throws(() => validateCopia({ ...ok, fecha: '' }, { minStations: 1 }), /fecha/);
+  assert.throws(() => validateCopia({ ...ok, fetchedAt: 'ayer' }, { minStations: 1 }), /cuándo/);
+  assert.throws(() => validateCopia({ ...ok, stations: [{ id: 'x', lat: NaN, lon: 1, prices: {} }] }, { minStations: 1 }), /mal formadas/);
+});
+
+test('si el Ministerio falla y no hay nada guardado, la app arranca con la copia y avisa', async () => {
+  const c = copia();
+  const store = new StationStore({ load: down, loadBackup: async () => c, refreshMs: 0, logger: quiet });
+  await store.init();
+  assert.equal(store.ready, true);
+  assert.equal(store.stations.length, c.stations.length);
+  const s = store.status();
+  assert.equal(s.stale, true, 'aviso visible: no son precios de ahora');
+  assert.equal(s.usingBackup, true);
+  assert.equal(s.fecha, c.fecha);
+  assert.equal(s.fetchedAt, c.fetchedAt);
+  assert.match(s.lastError.message, /503/);
+});
+
+test('cuando el Ministerio vuelve, se quita el aviso', async () => {
+  let up = false;
+  const store = new StationStore({ load: async () => { if (!up) throw new Error('503'); return raw; }, loadBackup: async () => copia(), refreshMs: 0, logger: quiet });
+  await store.init();
+  assert.equal(store.status().stale, true);
+  up = true;
+  await store.refresh();
+  const s = store.status();
+  assert.equal(s.stale, false);
+  assert.equal(s.usingBackup, false);
+  assert.equal(s.lastError, null);
+});
+
+test('la copia nunca pisa unos precios más recientes que ya tenemos', async () => {
+  let up = true;
+  const store = new StationStore({ load: async () => { if (!up) throw new Error('503'); return raw; }, loadBackup: async () => copia(3, '2020-01-01T00:00:00.000Z'), refreshMs: 0, logger: quiet });
+  await store.init();
+  const mine = store.fetchedAt;
+  const count = store.stations.length;
+  up = false;
+  await assert.rejects(store.refresh(), /503/);
+  assert.equal(store.fetchedAt, mine);
+  assert.equal(store.stations.length, count);
+  assert.equal(store.status().usingBackup, false);
+  assert.equal(store.status().stale, true, 'los precios son los de antes y el Ministerio falla ahora');
+});
+
+test('una copia más reciente que unos precios viejos del disco sí los sustituye', async () => {
+  const store = new StationStore({ load: down, loadBackup: async () => copia(5, '2026-12-07T12:00:00.000Z'), refreshMs: 0, logger: quiet });
+  store.setData({ fecha: 'vieja', updatedAt: null, stations: copia(2).stations }, '2026-12-01T00:00:00.000Z');
+  await store.refresh();
+  assert.equal(store.stations.length, 5);
+  assert.equal(store.usingBackup, true);
+});
+
+test('si fallan el Ministerio y la copia, sigue sin datos y no se inventa nada', async () => {
+  const store = new StationStore({ load: down, loadBackup: down, refreshMs: 0, logger: quiet });
+  await store.init();
+  assert.equal(store.ready, false);
+  assert.equal(store.status().stale, false, 'sin precios no hay nada que avisar: sale la pantalla de espera');
+  assert.match(store.status().lastError.message, /503/);
+});
+
+test('sin copia configurada (demo, COPIA_URL=off) todo sigue como antes', async () => {
+  const store = new StationStore({ load: down, refreshMs: 0, logger: quiet });
+  await assert.rejects(store.refresh(), /503/);
+  assert.equal(store.ready, false);
+});
+
+test('el lector de la copia valida lo que descarga', async () => {
+  const bueno = copia();
+  let body = JSON.stringify(bueno);
+  const srv = createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(body); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${srv.address().port}/estaciones.json`;
+  try {
+    assert.deepEqual(await createCopiaLoader({ url, minStations: 1 })(), bueno);
+    await assert.rejects(createCopiaLoader({ url })(), /muy pocas/, 'con el mínimo real, 3 gasolineras no valen');
+    body = '<html>404</html>';
+    await assert.rejects(createCopiaLoader({ url, minStations: 1 })(), /no es JSON/);
+  } finally {
+    srv.close();
+  }
+});

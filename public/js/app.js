@@ -605,11 +605,24 @@ function renderFreshness() {
   el.className = `freshness small ${old ? 'warn' : ''}`;
   el.innerHTML = html`<span title="Precios del Ministerio para la Transición Ecológica${fecha ? `: ${fecha}` : ''}">⏱ Precios: <b>${prices}</b></span>
     <span class="${listOld ? 'warn' : ''}" title="Lista de gasolineras adheridas del mapa oficial de Club MAPFRE">🍀 Adheridas: <b>${list}</b>${listOld ? html` · <a href="#" data-update-list>actualizar</a>` : ''}</span>`;
+  renderMinisterioBanner(d);
   el.querySelector('[data-update-list]')?.addEventListener('click', (e) => {
     e.preventDefault();
     selectTab('settings');
     setTimeout(() => document.getElementById('update-list')?.scrollIntoView({ behavior: 'smooth' }), 50);
   });
+}
+
+/** Aviso fijo arriba: el Ministerio no responde y lo que se ve son los últimos precios que tenemos. */
+function renderMinisterioBanner(d) {
+  const el = $('#ministerio-banner');
+  if (!el) return;
+  if (!state.status?.stale) { el.hidden = true; return; }
+  const hhmm = d ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : null;
+  el.textContent = d
+    ? `⚠️ El Ministerio no responde. Estos precios son de las ${hhmm} (${agoText(d)}) y pueden haber cambiado.`
+    : '⚠️ El Ministerio no responde. Estos precios pueden no ser de ahora.';
+  el.hidden = false;
 }
 
 async function refreshStatus() {

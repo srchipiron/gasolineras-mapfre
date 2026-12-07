@@ -11,6 +11,7 @@ import { createGeocoder, createRouter, createHistory } from './services.js';
 import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse, createDemoGeocoder, createDemoRouter, createDemoHistory } from './demo.js';
 import { createOfficialSource, createReviewedSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
+import { createCopiaLoader, DEFAULT_COPIA_URL } from './copia.js';
 
 const env = process.env;
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -38,6 +39,8 @@ const trend = new TrendStore({
 const store = new StationStore({
   onPrev: demo ? null : (date, stations) => trend.addDay(date, stations),
   load: demo ? async () => generateDemoResponse() : () => client.fetchAll(),
+  // Copia de los últimos precios buenos en GitHub, por si el Ministerio cae (COPIA_URL=off para no usarla).
+  loadBackup: demo || env.COPIA_URL === 'off' ? null : createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL }),
   loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),
   prevCacheFile: demo ? null : (date) => join(DATA_DIR, `precios-${date}.json`),
