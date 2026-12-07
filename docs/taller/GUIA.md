@@ -52,7 +52,8 @@ si Javi ya lo creó en Render) → **`main`** (la de verdad: https://treboles.on
 1. **Créditos primero.** `get_session` (claude-code-remote, sin `session_id`) → `external_metadata.rate_limit_info`.
    Solo se trabaja si `status` es exactamente `allowed` e `isUsingOverage` es `false`. Con cualquier otra cosa
    (`allowed_warning` incluido) se descansa: **Jauría va primero** y lo que queda es la reserva de Javi. Si no sale el
-   dato, haz la mitad de tu turno y dilo.
+   dato (pasa en las sesiones de los agentes; le pasó a Tere el 7/12), haz tu turno normal, sin nada extra, y pon
+   «sin dato de créditos» en tu línea del parte.
 2. **Recordar.** `docs/taller/LECCIONES.md`, `docs/taller/PENDIENTES.md`, tu último informe en `docs/taller/informes/` y
    la incidencia «Avisos del taller» (`gh api 'repos/srchipiron/gasolineras-mapfre/issues?labels=aviso&state=open'`).
 3. **Pensar antes de tocar**, en tres líneas para ti: qué vas a hacer, cómo sabrás que salió bien, qué podría romper.
