@@ -19,8 +19,10 @@ export class StationStore {
    * @param {number} [o.refreshMs] cada cuánto refrescar (0 = nunca)
    * @param {string} [o.source] 'minetur' | 'demo'
    */
-  constructor({ load, loadPrev = null, onPrev = null, cacheFile, prevCacheFile = null, refreshMs = 30 * 60 * 1000, source = 'minetur', logger = console }) {
+  constructor({ load, loadBackup = null, loadPrev = null, onPrev = null, cacheFile, prevCacheFile = null, refreshMs = 30 * 60 * 1000, source = 'minetur', logger = console }) {
     this.load = load;
+    this.loadBackup = loadBackup; // () => copia de los últimos precios buenos (ver copia.js), si el Ministerio falla
+    this.usingBackup = false;
     this.onPrev = onPrev; // (fecha, estaciones) cuando se descargan los precios de ayer
     this.loadPrev = loadPrev; // (Date) => respuesta en bruto de los precios de ese día
     this.prevCacheFile = prevCacheFile;
@@ -87,6 +89,7 @@ export class StationStore {
         const parsed = parseResponse(await this.load());
         if (!parsed.stations.length) throw new Error('La API no devolvió estaciones');
         this.setData(parsed);
+        this.usingBackup = false;
         this.lastError = null;
         this.log.info?.(`Precios actualizados: ${parsed.stations.length} estaciones (${parsed.fecha}) en ${Date.now() - t0} ms`);
         await this.saveCache().catch((e) => this.log.warn?.(`No se pudo guardar la caché: ${e.message}`));
@@ -94,12 +97,33 @@ export class StationStore {
       } catch (err) {
         this.lastError = { message: err.message, at: new Date().toISOString() };
         this.log.error?.(`Error al actualizar precios: ${err.message}`);
+        if (await this.useBackup()) return;
         throw err;
       } finally {
         this.refreshing = null;
       }
     })();
     return this.refreshing;
+  }
+
+  /**
+   * El Ministerio ha fallado: prueba la copia de GitHub. Solo se usa si no hay nada o si es más reciente que lo
+   * que ya tenemos (nunca pisa precios buenos con otros más viejos). Devuelve true si la ha cargado.
+   */
+  async useBackup() {
+    if (!this.loadBackup) return false;
+    try {
+      const copia = await this.loadBackup();
+      const mine = this.fetchedAt ? Date.parse(this.fetchedAt) : 0;
+      if (this.ready && !(Date.parse(copia.fetchedAt) > mine)) return false;
+      this.setData(copia, copia.fetchedAt);
+      this.usingBackup = true;
+      this.log.warn?.(`Ministerio sin respuesta: usando la copia de GitHub (${copia.stations.length} estaciones, ${copia.fecha})`);
+      return true;
+    } catch (err) {
+      this.log.warn?.(`Tampoco se pudo leer la copia de GitHub: ${err.message}`);
+      return false;
+    }
   }
 
   /**
@@ -193,6 +217,9 @@ export class StationStore {
       updatedAt: this.updatedAt,
       fetchedAt: this.fetchedAt,
       lastError: this.lastError,
+      // Los precios que se ven no son de la última descarga buena del Ministerio (falla ahora o vienen de la copia).
+      stale: this.ready && !!this.lastError,
+      usingBackup: this.usingBackup,
       prevDate: this.prev?.date ?? null,
     };
   }

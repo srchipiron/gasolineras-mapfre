@@ -656,9 +656,10 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .freshness { margin-top: 8px; padding: 0 2px; font-size: 0.78rem; }
 
 /* Avisos (promoción, instalar, versión nueva) */
-.demo-banner, .promo-banner, .install-banner, .update-banner {
+.demo-banner, .ministerio-banner, .promo-banner, .install-banner, .update-banner {
   margin: 12px 12px 0; border-radius: 16px; padding: 10px 14px; text-align: left; font-size: 0.88rem;
 }
+.ministerio-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--danger); font-weight: 600; }
 .promo-banner { background: var(--lime); color: var(--lime-text); font-weight: 600; }
 .update-banner { background: var(--text); color: var(--bg); }
 .update-banner .btn { background: var(--lime); color: var(--lime-text); border-color: var(--lime); }
