@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.3',
+    date: '2026-12-08',
+    changes: [
+      'En el plan de repostaje de la ruta, los botones «Dónde estoy» y «Seguir» y la hora de salida son más grandes y fáciles de pulsar con el móvil en el coche.',
+    ],
+  },
+  {
     version: '1.20.2',
     date: '2026-12-08',
     changes: [
