@@ -23,6 +23,7 @@ export class StationStore {
     this.load = load;
     this.loadBackup = loadBackup; // () => copia de los últimos precios buenos (ver copia.js), si el Ministerio falla
     this.usingBackup = false;
+    this.backupVia = null; // de dónde vienen los precios de reserva: 'github' o 'gasolapp'
     this.onPrev = onPrev; // (fecha, estaciones) cuando se descargan los precios de ayer
     this.loadPrev = loadPrev; // (Date) => respuesta en bruto de los precios de ese día
     this.prevCacheFile = prevCacheFile;
@@ -90,6 +91,7 @@ export class StationStore {
         if (!parsed.stations.length) throw new Error('La API no devolvió estaciones');
         this.setData(parsed);
         this.usingBackup = false;
+        this.backupVia = null;
         this.lastError = null;
         this.log.info?.(`Precios actualizados: ${parsed.stations.length} estaciones (${parsed.fecha}) en ${Date.now() - t0} ms`);
         await this.saveCache().catch((e) => this.log.warn?.(`No se pudo guardar la caché: ${e.message}`));
@@ -118,7 +120,8 @@ export class StationStore {
       if (this.ready && !(Date.parse(copia.fetchedAt) > mine)) return false;
       this.setData(copia, copia.fetchedAt);
       this.usingBackup = true;
-      this.log.warn?.(`Ministerio sin respuesta: usando la copia de GitHub (${copia.stations.length} estaciones, ${copia.fecha})`);
+      this.backupVia = copia.via ?? 'github';
+      this.log.warn?.(`Ministerio sin respuesta: usando la reserva «${this.backupVia}» (${copia.stations.length} estaciones, ${copia.fecha})`);
       return true;
     } catch (err) {
       this.log.warn?.(`Tampoco se pudo leer la copia de GitHub: ${err.message}`);
@@ -220,6 +223,7 @@ export class StationStore {
       // Los precios que se ven no son de la última descarga buena del Ministerio (falla ahora o vienen de la copia).
       stale: this.ready && !!this.lastError,
       usingBackup: this.usingBackup,
+      backupVia: this.usingBackup ? this.backupVia : null,
       prevDate: this.prev?.date ?? null,
     };
   }

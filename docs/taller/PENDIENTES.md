@@ -8,8 +8,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - **Las condiciones de tréboles de la app caducan el 31/12/2026.** La web de Club MAPFRE todavía dice «válida hasta el
   31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Tere te dirá qué cambia; tú lo confirmas.
-- **Crear el sitio de pruebas en Render** (desde el móvil vale): New → Web Service → repo `gasolineras-mapfre`, nombre
-  `treboles-pruebas`, rama `desarrollo`, Build `npm install`, Start `npm start`, Free. Sin `ADMIN_KEY` ni `GITHUB_TOKEN`.
 - **«Publicar para todos» no funciona en la web** (7/12: `/api/status` dice `canPublish: false`): en Render, servicio
   `treboles` → Environment, falta `ADMIN_KEY` (y `GITHUB_TOKEN` para que se guarde en el repositorio). Solo si quieres
   usarlo; la lista empaquetada en la app funciona igual.
@@ -20,6 +18,10 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - La lista de adheridas es del 19/11/2026: actualizarla con «Enviar a Tréboles» antes de mediados de enero.
 
 ## Errores abiertos
+
+- **Dependemos del servidor de GasolAPP si el Ministerio cae** (1.19.0): es una API suya sin documentar, con permiso de su autor
+  (7/12/2026, por mensaje a Javi). Si algún día cambia, la app lo detecta y no la usa; la copia de GitHub y el Ministerio siguen
+  siendo las fuentes principales. Pedir al autor, si se puede, que avise cuando vaya a cambiar el formato.
 
 - **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 

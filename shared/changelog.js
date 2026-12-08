@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.19.0',
+    date: '2026-12-08',
+    changes: [
+      'Si el Ministerio no responde, la app ya puede seguir con precios actuales: los pide también al servidor de GasolAPP (su autor nos ha dado permiso). Sale el aviso de arriba diciendo que los pasa GasolAPP y a qué hora son.',
+    ],
+  },
+  {
     version: '1.18.0',
     date: '2026-12-07',
     changes: [
