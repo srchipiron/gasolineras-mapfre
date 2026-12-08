@@ -619,8 +619,9 @@ function renderMinisterioBanner(d) {
   if (!el) return;
   if (!state.status?.stale) { el.hidden = true; return; }
   const hhmm = d ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : null;
+  const via = state.status.backupVia === 'gasolapp' ? ' Los pasa GasolAPP.' : '';
   el.textContent = d
-    ? `⚠️ El Ministerio no responde. Estos precios son de las ${hhmm} (${agoText(d)}) y pueden haber cambiado.`
+    ? `⚠️ El Ministerio no responde. Estos precios son de las ${hhmm} (${agoText(d)}) y pueden haber cambiado.${via}`
     : '⚠️ El Ministerio no responde. Estos precios pueden no ser de ahora.';
   el.hidden = false;
 }

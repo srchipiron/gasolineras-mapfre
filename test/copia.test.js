@@ -104,7 +104,7 @@ test('el lector de la copia valida lo que descarga', async () => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${srv.address().port}/estaciones.json`;
   try {
-    assert.deepEqual(await createCopiaLoader({ url, minStations: 1 })(), bueno);
+    assert.deepEqual(await createCopiaLoader({ url, minStations: 1 })(), { ...bueno, via: 'github' });
     await assert.rejects(createCopiaLoader({ url })(), /muy pocas/, 'con el mínimo real, 3 gasolineras no valen');
     body = '<html>404</html>';
     await assert.rejects(createCopiaLoader({ url, minStations: 1 })(), /no es JSON/);

@@ -27,12 +27,25 @@ export function validateCopia(d, { minStations = MIN_ESTACIONES } = {}) {
 }
 
 /** Convierte la respuesta en bruto del Ministerio en una copia lista para guardar. */
-export function buildCopia(raw, now = new Date(), opts) {
-  const { fecha, updatedAt, stations } = parseResponse(raw);
+export function buildCopia(raw, now = new Date(), opts, yaLeido = false) {
+  const { fecha, updatedAt, stations } = yaLeido ? raw : parseResponse(raw);
   return validateCopia({ fecha, updatedAt, fetchedAt: now.toISOString(), stations }, opts);
 }
 
 /** Función que el almacén llama para leer la copia desde GitHub. */
 export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, minStations } = {}) {
-  return async () => validateCopia(await fetchJson(url, { timeoutMs }), { minStations });
+  return async () => ({ ...validateCopia(await fetchJson(url, { timeoutMs }), { minStations }), via: 'github' });
+}
+
+/**
+ * Varias reservas a la vez (la copia de GitHub, GasolAPP…): devuelve la de precios más recientes entre las que
+ * responden. Si no responde ninguna, falla con el error de la primera.
+ */
+export function newestOf(loaders) {
+  return async () => {
+    const results = await Promise.allSettled(loaders.map((l) => l()));
+    const ok = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+    if (!ok.length) throw results[0].reason;
+    return ok.reduce((a, b) => (Date.parse(b.fetchedAt) > Date.parse(a.fetchedAt) ? b : a));
+  };
 }
