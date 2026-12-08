@@ -6,7 +6,7 @@
 
 import { fetchJson } from './http.js';
 import { parseResponse } from './minetur.js';
-import { buildCopia } from './copia.js';
+import { buildCopia, USER_AGENT } from './copia.js';
 import { FUEL_BY_KEY } from '../shared/fuels.js';
 import { provinciaName } from '../shared/provincias.js';
 
@@ -55,5 +55,5 @@ export function convertGasolapp(json, opts) {
 
 /** Función que el almacén llama para leer los precios de GasolAPP. */
 export function createGasolappLoader({ url = DEFAULT_GASOLAPP_URL, timeoutMs = 60000, minStations } = {}) {
-  return async () => ({ ...convertGasolapp(await fetchJson(url, { timeoutMs }), { minStations }), via: 'gasolapp' });
+  return async () => ({ ...convertGasolapp(await fetchJson(url, { timeoutMs, headers: { 'User-Agent': USER_AGENT } }), { minStations }), via: 'gasolapp' });
 }

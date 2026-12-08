@@ -23,6 +23,7 @@ export class StationStore {
     this.load = load;
     this.loadBackup = loadBackup; // () => copia de los últimos precios buenos (ver copia.js), si el Ministerio falla
     this.usingBackup = false;
+    this.backupError = null; // por qué no se ha podido usar la reserva (para diagnosticar desde /api/status)
     this.backupVia = null; // de dónde vienen los precios de reserva: 'github' o 'gasolapp'
     this.onPrev = onPrev; // (fecha, estaciones) cuando se descargan los precios de ayer
     this.loadPrev = loadPrev; // (Date) => respuesta en bruto de los precios de ese día
@@ -92,6 +93,7 @@ export class StationStore {
         this.setData(parsed);
         this.usingBackup = false;
         this.backupVia = null;
+        this.backupError = null;
         this.lastError = null;
         this.log.info?.(`Precios actualizados: ${parsed.stations.length} estaciones (${parsed.fecha}) en ${Date.now() - t0} ms`);
         await this.saveCache().catch((e) => this.log.warn?.(`No se pudo guardar la caché: ${e.message}`));
@@ -121,10 +123,12 @@ export class StationStore {
       this.setData(copia, copia.fetchedAt);
       this.usingBackup = true;
       this.backupVia = copia.via ?? 'github';
+      this.backupError = null;
       this.log.warn?.(`Ministerio sin respuesta: usando la reserva «${this.backupVia}» (${copia.stations.length} estaciones, ${copia.fecha})`);
       return true;
     } catch (err) {
-      this.log.warn?.(`Tampoco se pudo leer la copia de GitHub: ${err.message}`);
+      this.backupError = { message: err.message, at: new Date().toISOString() };
+      this.log.warn?.(`Tampoco se pudo leer la reserva de precios: ${err.message}`);
       return false;
     }
   }
@@ -224,6 +228,7 @@ export class StationStore {
       stale: this.ready && !!this.lastError,
       usingBackup: this.usingBackup,
       backupVia: this.usingBackup ? this.backupVia : null,
+      backupError: this.usingBackup ? null : this.backupError,
       prevDate: this.prev?.date ?? null,
     };
   }

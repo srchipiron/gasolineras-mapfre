@@ -13,6 +13,9 @@ export const DEFAULT_COPIA_URL = 'https://raw.githubusercontent.com/srchipiron/g
 // España tiene unas 11 000 gasolineras: con menos de 1 000 la copia está rota, no es una lista de verdad.
 export const MIN_ESTACIONES = 1000;
 
+// Quién pide los datos (los servidores externos pueden querer saberlo). Sin datos personales.
+export const USER_AGENT = 'treboles-app (+https://treboles.onrender.com)';
+
 /** Comprueba que una copia tiene la forma esperada y devuelve el mismo objeto. */
 export function validateCopia(d, { minStations = MIN_ESTACIONES } = {}) {
   if (!d || typeof d !== 'object') throw new Error('La copia de precios no es válida');
@@ -34,7 +37,7 @@ export function buildCopia(raw, now = new Date(), opts, yaLeido = false) {
 
 /** Función que el almacén llama para leer la copia desde GitHub. */
 export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, minStations } = {}) {
-  return async () => ({ ...validateCopia(await fetchJson(url, { timeoutMs }), { minStations }), via: 'github' });
+  return async () => ({ ...validateCopia(await fetchJson(url, { timeoutMs, headers: { 'User-Agent': USER_AGENT } }), { minStations }), via: 'github' });
 }
 
 /**

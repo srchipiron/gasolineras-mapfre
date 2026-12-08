@@ -83,6 +83,14 @@ test('una copia más reciente que unos precios viejos del disco sí los sustituy
   assert.equal(store.usingBackup, true);
 });
 
+test('si fallan el Ministerio y las reservas, el estado dice por qué fallaron', async () => {
+  const store = new StationStore({ load: down, loadBackup: async () => { throw new Error('universodrago.com respondió 403'); }, refreshMs: 0, logger: quiet });
+  await store.init();
+  const s = store.status();
+  assert.match(s.backupError.message, /403/);
+  assert.equal(s.usingBackup, false);
+});
+
 test('si fallan el Ministerio y la copia, sigue sin datos y no se inventa nada', async () => {
   const store = new StationStore({ load: down, loadBackup: down, refreshMs: 0, logger: quiet });
   await store.init();
