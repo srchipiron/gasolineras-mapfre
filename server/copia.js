@@ -52,6 +52,7 @@ export function byPriority({ copia, gasolapp, maxCopiaAgeMs = 24 * 3600e3, now =
   return async () => {
     let copiaCargada = null;
     let errorCopia = null;
+    let errorGasolapp = null;
     if (copia) {
       try {
         copiaCargada = await copia();
@@ -64,10 +65,11 @@ export function byPriority({ copia, gasolapp, maxCopiaAgeMs = 24 * 3600e3, now =
       try {
         return await gasolapp();
       } catch (err) {
-        errorCopia ??= err;
+        errorGasolapp = err;
       }
     }
     if (copiaCargada) return copiaCargada;
-    throw errorCopia ?? new Error('No hay ninguna reserva de precios configurada');
+    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGasolapp && `GasolAPP: ${errorGasolapp.message}`].filter(Boolean);
+    throw new Error(motivos.join(' · ') || 'No hay ninguna reserva de precios configurada');
   };
 }

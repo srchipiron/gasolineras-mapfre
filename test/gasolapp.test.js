@@ -89,8 +89,8 @@ test('la reserva sigue un orden: copia buena de GitHub, luego GasolAPP, luego un
   // Copia vieja y GasolAPP caída: mejor la copia vieja que nada.
   assert.equal((await byPriority({ copia: copia('2026-12-01T10:00:00.000Z'), gasolapp: mala, now })()).via, 'github');
 
-  // Nada responde: falla con el error.
-  await assert.rejects(byPriority({ copia: mala, gasolapp: mala, now })(), /caída/);
+  // Nada responde: falla diciendo el motivo de cada una.
+  await assert.rejects(byPriority({ copia: mala, gasolapp: mala, now })(), /copia: caída · GasolAPP: caída/);
   await assert.rejects(byPriority({ now })(), /ninguna reserva/);
 });
 
