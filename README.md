@@ -106,7 +106,7 @@ El navegador **solo da tu ubicación GPS en webs con HTTPS** (o en `localhost`).
 | `DATA_DIR` | `./data` | Caché de precios e histórico |
 | `MINETUR_BASE_URL` | API oficial | URL base de la API del Ministerio |
 | `COPIA_URL` | rama `datos` de este repositorio | Copia de los últimos precios buenos (la publica GitHub cada 30 min). Se usa si el Ministerio no responde; `off` la desactiva |
-| `GASOLAPP_URL` | `https://universodrago.com/api/gasolapp/es/stations` | Segunda reserva de precios: el servidor de GasolAPP (con permiso de su autor). Se usa si el Ministerio falla y es más reciente que la copia; `off` la desactiva |
+| `GASOLAPP_URL` | `https://universodrago.com/api/gasolapp/es/stations` | Último recurso si el Ministerio falla: el servidor de GasolAPP (con permiso de su autor), solo si no hay copia de menos de 24 h; `off` lo desactiva |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Buscador de direcciones |
 | `OSRM_URL` | `https://router.project-osrm.org` | Cálculo de rutas |
 | `LOG_REQUESTS` | — | `1` para registrar cada petición |
@@ -267,7 +267,12 @@ gasolineras-mapfre/
 
 ## Problemas conocidos
 
-- **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante horas). Cada 30 minutos un trabajo de GitHub (`copia-precios.yml`) guarda la última lista buena en la rama `datos`; si el Ministerio falla, el servidor la lee, y la app enseña un aviso arriba con la hora de esos precios. Si el Ministerio sigue caído, el servidor y el trabajo de GitHub prueban con el servidor de [GasolAPP](https://universodrago.com/gasolapp) (su autor dio permiso el 7/12/2026): una API suya sin documentar, por eso solo es reserva y todo lo que llega se valida. El aviso de la app dice cuándo pasa eso. Si no responde nada, se queda la copia anterior.
+- **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante horas). La app usa, por este orden:
+  1. **El Ministerio** (siempre lo primero).
+  2. **La última copia buena del Ministerio**: cada 30 minutos un trabajo de GitHub (`copia-precios.yml`) la guarda en la rama `datos`. Se usa si tiene menos de 24 horas.
+  3. **El servidor de [GasolAPP](https://universodrago.com/gasolapp)**, solo si no hay copia o es más vieja (su autor dio permiso el 7/12/2026; es una API suya sin documentar, por eso es el último recurso y todo lo que llega se valida). La copia de GitHub nunca guarda datos de GasolAPP.
+  4. Una copia vieja, mejor que nada. Si no hay ninguna, sale la pantalla de espera.
+  El aviso de arriba y Ajustes dicen de cuál de ellas vienen los precios y de qué hora.
 - **Error de certificado al descargar del Ministerio** (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`): si aparece, define `NODE_EXTRA_CA_CERTS` con el certificado intermedio del Ministerio y vuelve a arrancar.
 - **Detrás de un proxy** (oficinas, algunos servidores): el `fetch` de Node no usa `HTTPS_PROXY` salvo que arranques con `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior).
 - **Datos del Ministerio con errores**: algunas gasolineras publican las coordenadas intercambiadas (se corrigen) o en (0, 0) (se descartan). Unas 500 publican solo «L: …» de horario; como no se sabe si es solo el lunes o toda la semana, se muestra como horario desconocido.
