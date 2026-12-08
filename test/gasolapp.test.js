@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { convertGasolapp, createGasolappLoader, fechaMinetur, GASOLAPP_FUELS } from '../server/gasolapp.js';
-import { newestOf } from '../server/copia.js';
+import { byPriority } from '../server/copia.js';
+import { fuentePrecios } from '../public/js/format.js';
 import { StationStore } from '../server/store.js';
 import { FUEL_BY_KEY } from '../shared/fuels.js';
 
@@ -64,14 +65,44 @@ test('el lector pide la lista al servidor de GasolAPP y la valida', async () => 
   }
 });
 
-test('entre varias reservas se usa la de precios más recientes, y vale con que responda una', async () => {
-  const a = async () => ({ fetchedAt: '2026-12-08T00:00:00.000Z', via: 'github' });
-  const b = async () => ({ fetchedAt: '2026-12-08T00:07:00.000Z', via: 'gasolapp' });
+test('la reserva sigue un orden: copia buena de GitHub, luego GasolAPP, luego una copia vieja', async () => {
+  const now = () => Date.parse('2026-12-08T12:00:00Z');
+  const llamadas = [];
+  const copia = (fetchedAt) => async () => { llamadas.push('github'); return { fetchedAt, via: 'github' }; };
+  const gasolapp = async () => { llamadas.push('gasolapp'); return { fetchedAt: '2026-12-08T11:50:00.000Z', via: 'gasolapp' }; };
   const mala = async () => { throw new Error('caída'); };
-  assert.equal((await newestOf([a, b])()).via, 'gasolapp');
-  assert.equal((await newestOf([b, a])()).via, 'gasolapp');
-  assert.equal((await newestOf([mala, a])()).via, 'github');
-  await assert.rejects(newestOf([mala, mala])(), /caída/);
+
+  // Copia reciente: se usa y a GasolAPP ni se le pregunta (no dependemos de ella ni la molestamos).
+  let r = await byPriority({ copia: copia('2026-12-08T10:00:00.000Z'), gasolapp, now })();
+  assert.equal(r.via, 'github');
+  assert.deepEqual(llamadas, ['github']);
+
+  // Copia de hace más de 24 h: GasolAPP.
+  llamadas.length = 0;
+  r = await byPriority({ copia: copia('2026-12-06T10:00:00.000Z'), gasolapp, now })();
+  assert.equal(r.via, 'gasolapp');
+
+  // Sin copia (todavía no existe, o falla): GasolAPP.
+  assert.equal((await byPriority({ copia: mala, gasolapp, now })()).via, 'gasolapp');
+  assert.equal((await byPriority({ copia: null, gasolapp, now })()).via, 'gasolapp');
+
+  // Copia vieja y GasolAPP caída: mejor la copia vieja que nada.
+  assert.equal((await byPriority({ copia: copia('2026-12-01T10:00:00.000Z'), gasolapp: mala, now })()).via, 'github');
+
+  // Nada responde: falla con el error.
+  await assert.rejects(byPriority({ copia: mala, gasolapp: mala, now })(), /caída/);
+  await assert.rejects(byPriority({ now })(), /ninguna reserva/);
+});
+
+test('la app dice de dónde vienen los precios', () => {
+  assert.deepEqual(fuentePrecios(null), { stale: false, fuente: '' });
+  assert.match(fuentePrecios({ stale: false }).fuente, /Ministerio.*oficial/);
+  assert.match(fuentePrecios({ demo: true }).fuente, /inventados/);
+  assert.equal(fuentePrecios({ stale: true, backupVia: 'gasolapp' }).stale, true);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'gasolapp' }).fuente, /GasolAPP/);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'github' }).fuente, /copia buena del Ministerio/);
+  assert.match(fuentePrecios({ stale: true, backupVia: null }).fuente, /descarga buena del Ministerio/);
+  assert.ok(!/GasolAPP/.test(fuentePrecios({ stale: false }).fuente), 'con el Ministerio funcionando no sale GasolAPP');
 });
 
 test('el almacén dice de dónde vienen los precios de reserva', async () => {

@@ -4,7 +4,7 @@ import { brandId, brandWord } from '/shared/marcas.js';
 import { api } from './api.js';
 import './pump.js';
 import { createMap } from './map.js';
-import { html, eurL, eur, km, duration, todayISO, date, parseFecha } from './format.js';
+import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios } from './format.js';
 import { resultItem, summaryHtml, detailHtml, adviceHtml, brandsHtml, recommendHtml } from './render.js';
 import { lineChart } from './chart.js';
 import {
@@ -619,10 +619,10 @@ function renderMinisterioBanner(d) {
   if (!el) return;
   if (!state.status?.stale) { el.hidden = true; return; }
   const hhmm = d ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : null;
-  const via = state.status.backupVia === 'gasolapp' ? ' Los pasa GasolAPP.' : '';
+  const { fuente } = fuentePrecios(state.status);
   el.textContent = d
-    ? `⚠️ El Ministerio no responde. Estos precios son de las ${hhmm} (${agoText(d)}) y pueden haber cambiado.${via}`
-    : '⚠️ El Ministerio no responde. Estos precios pueden no ser de ahora.';
+    ? `⚠️ El Ministerio no responde. Estos precios son de las ${hhmm} (${agoText(d)}) y pueden haber cambiado. Fuente: ${fuente}.`
+    : `⚠️ El Ministerio no responde. Estos precios pueden no ser de ahora. Fuente: ${fuente}.`;
   el.hidden = false;
 }
 
