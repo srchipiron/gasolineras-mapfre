@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.2',
+    date: '2026-12-08',
+    changes: [
+      'El motivo guardado cuando fallan las reservas de precios ahora dice qué pasó con cada una (copia de GitHub y GasolAPP).',
+    ],
+  },
+  {
     version: '1.20.1',
     date: '2026-12-08',
     changes: [
