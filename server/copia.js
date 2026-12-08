@@ -38,14 +38,33 @@ export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, 
 }
 
 /**
- * Varias reservas a la vez (la copia de GitHub, GasolAPP…): devuelve la de precios más recientes entre las que
- * responden. Si no responde ninguna, falla con el error de la primera.
+ * Reservas por orden de preferencia cuando el Ministerio no responde:
+ *  1. la copia de GitHub, que guarda la última descarga buena del Ministerio, si tiene menos de `maxCopiaAgeMs`;
+ *  2. GasolAPP, solo si no hay copia o es demasiado vieja (así no dependemos de ella si no hace falta ni la
+ *     molestamos con peticiones);
+ *  3. una copia vieja, mejor eso que quedarse sin nada.
+ * Si no hay ninguna, falla con el error de la copia.
  */
-export function newestOf(loaders) {
+export function byPriority({ copia, gasolapp, maxCopiaAgeMs = 24 * 3600e3, now = () => Date.now() }) {
   return async () => {
-    const results = await Promise.allSettled(loaders.map((l) => l()));
-    const ok = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
-    if (!ok.length) throw results[0].reason;
-    return ok.reduce((a, b) => (Date.parse(b.fetchedAt) > Date.parse(a.fetchedAt) ? b : a));
+    let copiaCargada = null;
+    let errorCopia = null;
+    if (copia) {
+      try {
+        copiaCargada = await copia();
+        if (now() - Date.parse(copiaCargada.fetchedAt) <= maxCopiaAgeMs) return copiaCargada;
+      } catch (err) {
+        errorCopia = err;
+      }
+    }
+    if (gasolapp) {
+      try {
+        return await gasolapp();
+      } catch (err) {
+        errorCopia ??= err;
+      }
+    }
+    if (copiaCargada) return copiaCargada;
+    throw errorCopia ?? new Error('No hay ninguna reserva de precios configurada');
   };
 }

@@ -11,7 +11,7 @@ import { createGeocoder, createRouter, createHistory } from './services.js';
 import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse, createDemoGeocoder, createDemoRouter, createDemoHistory } from './demo.js';
 import { createOfficialSource, createReviewedSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
-import { createCopiaLoader, newestOf, DEFAULT_COPIA_URL } from './copia.js';
+import { createCopiaLoader, byPriority, DEFAULT_COPIA_URL } from './copia.js';
 import { createGasolappLoader, DEFAULT_GASOLAPP_URL } from './gasolapp.js';
 
 const env = process.env;
@@ -28,10 +28,9 @@ const logger = {
 };
 
 function backupLoader() {
-  const loaders = [];
-  if (env.COPIA_URL !== 'off') loaders.push(createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL }));
-  if (env.GASOLAPP_URL !== 'off') loaders.push(createGasolappLoader({ url: env.GASOLAPP_URL ?? DEFAULT_GASOLAPP_URL }));
-  return loaders.length ? newestOf(loaders) : null;
+  const copia = env.COPIA_URL === 'off' ? null : createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL });
+  const gasolapp = env.GASOLAPP_URL === 'off' ? null : createGasolappLoader({ url: env.GASOLAPP_URL ?? DEFAULT_GASOLAPP_URL });
+  return copia || gasolapp ? byPriority({ copia, gasolapp }) : null;
 }
 
 const client = createMineturClient({ baseUrl: env.MINETUR_BASE_URL ?? DEFAULT_BASE_URL });
@@ -47,8 +46,8 @@ const trend = new TrendStore({
 const store = new StationStore({
   onPrev: demo ? null : (date, stations) => trend.addDay(date, stations),
   load: demo ? async () => generateDemoResponse() : () => client.fetchAll(),
-  // Si el Ministerio cae: la copia de los últimos precios buenos en GitHub y/o el servidor de GasolAPP (con permiso
-  // de su autor), la que tenga precios más recientes. COPIA_URL=off o GASOLAPP_URL=off las desactivan.
+  // Si el Ministerio cae, por este orden: la copia de la última descarga buena del Ministerio en GitHub, y solo si no
+  // hay o es vieja, el servidor de GasolAPP (con permiso de su autor). COPIA_URL=off o GASOLAPP_URL=off las desactivan.
   loadBackup: demo ? null : backupLoader(),
   loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),

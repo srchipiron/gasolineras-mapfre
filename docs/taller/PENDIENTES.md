@@ -19,9 +19,9 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-- **Dependemos del servidor de GasolAPP si el Ministerio cae** (1.19.0): es una API suya sin documentar, con permiso de su autor
-  (7/12/2026, por mensaje a Javi). Si algún día cambia, la app lo detecta y no la usa; la copia de GitHub y el Ministerio siguen
-  siendo las fuentes principales. Pedir al autor, si se puede, que avise cuando vaya a cambiar el formato.
+- **Dependemos del servidor de GasolAPP si el Ministerio cae** (1.19.0/1.20.0): es una API suya sin documentar, con permiso de su autor
+  (7/12/2026, por mensaje a Javi). Es el último recurso: el orden es Ministerio → copia de GitHub (si es de menos de 24 h) → GasolAPP → copia vieja. Si algún día
+  cambia, la app lo detecta y no la usa. Pedir al autor, si se puede, que avise cuando vaya a cambiar el formato.
 
 - **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 

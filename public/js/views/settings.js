@@ -1,6 +1,6 @@
 // Pestaña "Ajustes": repostaje, gasolineras adheridas, reglas y datos.
 
-import { html, raw, date } from '../format.js';
+import { html, raw, date, fuentePrecios } from '../format.js';
 import { DEFAULT_PROGRAM, combineOfficial, diffOfficial, emptyOfficial, TIPOS } from '/shared/treboles.js';
 import { parseLocatorPayload } from '/shared/locator.js';
 import { bookmarklet, MAPA_OFICIAL, TODA_ESPANA } from '/shared/capturar.js';
@@ -196,6 +196,7 @@ function dataStatus(st) {
       : html`⏳ El servidor está descargando los precios del Ministerio (tarda un minuto al despertar).`;
   }
   return html`Precios del <b>${st.fecha}</b> · ${NF0.format(st.count)} gasolineras.
+    <br>Fuente: ${fuentePrecios(st).fuente}.
     ${st.prevDate ? html`<br>Comparación con ayer: precios del ${date(st.prevDate)}.` : ''}
     ${st.trendDays != null ? html`<br>Precio medio de la provincia: ${st.trendDays >= 14 ? 'últimos 14 días' : html`${st.trendDays} de 14 días descargados (se completa solo)`}.` : ''}`;
 }

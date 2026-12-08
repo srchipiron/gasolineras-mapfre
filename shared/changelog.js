@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.0',
+    date: '2026-12-08',
+    changes: [
+      'Ahora la app dice de dónde vienen los precios: en el aviso de arriba cuando el Ministerio no responde, y siempre en Ajustes («Fuente: …»).',
+      'Orden de preferencia si el Ministerio cae: primero la última copia buena del Ministerio que guarda GitHub (si es de hoy), y GasolAPP solo cuando no hay otra.',
+    ],
+  },
+  {
     version: '1.19.0',
     date: '2026-12-08',
     changes: [
