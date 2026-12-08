@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.1',
+    date: '2026-12-08',
+    changes: [
+      'Si el servidor no consigue ni el Ministerio ni las reservas de precios, ahora guarda el motivo para poder averiguar qué falla.',
+    ],
+  },
+  {
     version: '1.20.0',
     date: '2026-12-08',
     changes: [
