@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.23.1',
+    date: '2026-12-09',
+    changes: [
+      'Arreglado: si la web se reiniciaba con el Ministerio y el Geoportal caídos, se quedaba minutos en «descargando precios» aunque tuviera una copia guardada. Ahora enseña la copia al momento y busca precios mejores en segundo plano.',
+      'Arreglado: el trabajo de GitHub podía sustituir una copia de hoy por una más vieja (los ficheros diarios de ayer). Ya no pisa nunca una copia más nueva.',
+    ],
+  },
+  {
     version: '1.23.0',
     date: '2026-12-09',
     changes: [

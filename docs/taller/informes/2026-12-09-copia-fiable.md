@@ -28,3 +28,11 @@ servidor Apache (mismos 503). Los ficheros GPS solo se actualizan una vez al dí
 
 **Señal de que sirve.** La rama `datos` con fecha de hoy y renovándose cada ~10 min; `/api/status` con `ready: true`, `count` > 10 000
 y `backupVia`/`backupOrigin`. Mirar primero esto en el próximo turno.
+
+## Corrección (1.23.1, misma tarde)
+
+- **Fallo mío:** el trabajo de GitHub publicó los ficheros diarios de ayer (00:31) encima de la copia del Geoportal de las 15:25, y un
+  reinicio de Render esperó minutos al Geoportal (en racha de 503) con una copia a mano. Arreglado: el script no pisa una copia más
+  nueva; el servidor usa la copia al momento (aunque sea vieja) y los ficheros GPS entran en el intento en directo en segundo plano,
+  donde solo ganan si son más nuevos. Orden final: Ministerio → copia (siempre) → en directo en segundo plano (Geoportal → Excel → GPS).
+- Una tarea de la sesión de Tere lanza la copia cada hora (autorizado por Javi), porque el cron de GitHub no se lanzó ni una vez en 35 min.

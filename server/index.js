@@ -38,16 +38,18 @@ const excelLoader = env.EXCEL_URL === 'off' ? null : createExcelLoader({
   logger,
   referencia: async () => (store.ready ? store.stations : (await copiaLoader?.().catch(() => null))?.stations ?? []),
 });
-const liveLoader = geoportalLoader || excelLoader ? firstSuccess([geoportalLoader, excelLoader]) : null;
 // Último recurso: los ficheros diarios para GPS del Ministerio (otro servidor), aplicados a la última copia buena.
 const gpsLoader = env.GPS_URL === 'off' ? null : createGpsLoader({
   url: env.GPS_URL ?? DEFAULT_GPS_URL,
   logger,
   referencia: async () => (store.ready ? store.stations : (await copiaLoader?.().catch(() => null))?.stations ?? []),
 });
+// En directo, por orden: búsqueda del Geoportal, su Excel y, por último, los ficheros diarios (que solo valen si son más
+// nuevos que lo que ya se tiene: el almacén lo comprueba).
+const liveLoader = geoportalLoader || excelLoader || gpsLoader ? firstSuccess([geoportalLoader, excelLoader, gpsLoader]) : null;
 
 function backupLoader() {
-  return copiaLoader || liveLoader ? byPriority({ copia: copiaLoader, geoportal: liveLoader, lastResort: gpsLoader }) : null;
+  return copiaLoader || liveLoader ? byPriority({ copia: copiaLoader, geoportal: liveLoader }) : null;
 }
 
 const client = createMineturClient({ baseUrl: env.MINETUR_BASE_URL ?? DEFAULT_BASE_URL });
