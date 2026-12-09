@@ -36,3 +36,8 @@ test('todos los botones pequeños de la app (Quitar, Sí/No, Borrar, Recordárme
   assert.ok(ultimoMinHeight('.btn.small') >= 40, '.btn.small mide menos de 40 px');
   assert.ok(!/\.btn\.small\s*\{[^}]*min-height:\s*0\b/.test(css), 'ningún bloque debe quitarle el alto mínimo a .btn.small');
 });
+
+test('la franja «Te aconsejo» de arriba es un botón de al menos 40 px y no sale en el ordenador', () => {
+  assert.ok(ultimoMinHeight('.best-strip-btn') >= 40, '.best-strip-btn mide menos de 40 px');
+  assert.match(css, /@media \(min-width: 900px\) \{ \.best-strip \{ display: none !important; \} \}/);
+});

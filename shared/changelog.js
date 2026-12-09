@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.25.0',
+    date: '2026-12-09',
+    changes: [
+      'En el móvil, la gasolinera que te aconsejamos sale arriba del todo, justo encima del mapa, con su precio y la distancia: la ves nada más abrir la app, sin bajar por el formulario. Al pulsarla se abre su ficha. En el ordenador no hace falta: la tarjeta ya se ve al lado del mapa.',
+    ],
+  },
+  {
     version: '1.24.1',
     date: '2026-12-09',
     changes: [

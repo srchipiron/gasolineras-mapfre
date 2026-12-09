@@ -23,6 +23,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 **Club MAPFRE**
 - Precio efectivo por litro con el porcentaje de tréboles del día: **6 % del día 1 al 5** de cada mes y **3 % el resto**.
 - Comparativa directa entre la mejor de Club MAPFRE y la más barata sin tréboles, con la diferencia en €/L y en € por depósito.
+- En el móvil, una franja arriba (encima del mapa) con la gasolinera que te aconsejamos, su precio y distancia: se ve sin bajar y abre su ficha.
 - Aviso de cuándo es día de 6 % y cuántos días faltan para el siguiente.
 - **Solo dan tréboles las adheridas de verdad**: las de la lista oficial del mapa de Club MAPFRE (importada desde un HAR) y las que marques tú; nada por la marca.
 - **Modo marcar**: botón «＋ Adherida» / «✓ Adherida» en cada gasolinera de la lista para revisarlas rápido.
