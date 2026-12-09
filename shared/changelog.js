@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.24.0',
+    date: '2026-12-09',
+    changes: [
+      'El aviso de «El Ministerio no responde» ahora ocupa la mitad (dos líneas cortas: la hora de los precios y de dónde salen), y el mapa y la lista suben en la pantalla. El texto completo de la fuente sigue en Ajustes.',
+      'Más fáciles de pulsar con el móvil en el coche: los desplegables de filtros, los botones +/− del mapa y todos los botones pequeños («Quitar», «Sí»/«No», «Borrar», «Recordármelo en el calendario»…) miden ahora 40 px.',
+    ],
+  },
+  {
     version: '1.23.1',
     date: '2026-12-09',
     changes: [

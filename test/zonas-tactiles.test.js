@@ -19,3 +19,20 @@ test('plan de repostaje y Mis rutas: botones y hora de salida con zona táctil d
     assert.ok(Math.max(...hs) >= 40, `${sel} mide menos de 40 px`);
   }
 });
+
+// El último bloque que fija el min-height de un selector es el que manda en la pantalla.
+const ultimoMinHeight = (selector) => minHeights(selector).at(-1);
+
+test('filtros y chips de la pantalla principal: zona táctil de al menos 40 px (también los botones +/− del mapa)', () => {
+  for (const sel of ['.filters select', '.chips .chip']) {
+    assert.ok(ultimoMinHeight(sel) >= 40, `${sel} mide menos de 40 px`);
+  }
+  const zoom = /^\.leaflet-touch \.leaflet-bar a\s*\{([^}]*)\}/m.exec(css)?.[1] ?? '';
+  assert.match(zoom, /width:\s*40px/, 'los botones +/− del mapa deben medir 40 px de ancho');
+  assert.match(zoom, /height:\s*40px/, 'y 40 px de alto');
+});
+
+test('todos los botones pequeños de la app (Quitar, Sí/No, Borrar, Recordármelo…) miden al menos 40 px', () => {
+  assert.ok(ultimoMinHeight('.btn.small') >= 40, '.btn.small mide menos de 40 px');
+  assert.ok(!/\.btn\.small\s*\{[^}]*min-height:\s*0\b/.test(css), 'ningún bloque debe quitarle el alto mínimo a .btn.small');
+});

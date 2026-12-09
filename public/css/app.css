@@ -167,7 +167,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 .btn.primary:hover { filter: brightness(1.05); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
 .btn.icon { padding: 8px; min-width: 40px; }
-.btn.small { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+.btn.small { min-height: 40px; padding: 6px 12px; font-size: 0.85rem; }
 .btn:disabled { opacity: 0.6; cursor: progress; }
 .btn.busy svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -186,11 +186,11 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: 6px 8px; margin-top: 8px; align-items: end;
 }
-.filters select { min-height: 38px; padding: 6px 8px; }
+.filters select { min-height: 40px; padding: 6px 8px; }
 .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
-.chips .chip { min-height: 34px; padding: 5px 12px; }
+.chips .chip { min-height: 40px; padding: 5px 12px; }
 .chip.vehicle { padding: 0 4px 0 8px; }
-.chip.vehicle select { border: 0; background: transparent; min-height: 32px; padding: 2px 4px; width: auto; font-size: 0.9rem; }
+.chip.vehicle select { border: 0; background: transparent; min-height: 38px; padding: 2px 4px; width: auto; font-size: 0.9rem; }
 .icon-field { flex: 0 0 76px !important; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field > span { font-size: 0.75rem; color: var(--muted); }
@@ -542,7 +542,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .tracks-list li.is-current { outline: 2px solid var(--accent); }
 .track-name { min-width: 0; overflow-wrap: anywhere; }
 .track-actions { display: flex; gap: 4px; flex: none; }
-.btn.small { padding: 4px 8px; font-size: 0.85rem; min-height: 0; }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; min-height: 40px; }
 .plan-card { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent-soft); }
 .plan-card h3 { margin: 0 0 4px; font-size: 1rem; }
 .plan-card p { margin: 6px 0; }
@@ -649,7 +649,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
   flex: none; position: relative; white-space: nowrap; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
   background: var(--surface-2); border: 1px solid transparent; min-height: 36px;
 }
-.chips .chip { min-height: 36px; padding: 5px 14px; }
+.chips .chip { min-height: 40px; padding: 5px 14px; }
 .chip input[type="checkbox"], .chip input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .chip:has(input[type="checkbox"])::before { content: "+"; font-weight: 800; color: var(--muted); }
 .chip:has(input:checked) { background: var(--text); color: var(--bg); }
@@ -663,7 +663,9 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .demo-banner, .ministerio-banner, .promo-banner, .install-banner, .update-banner {
   margin: 12px 12px 0; border-radius: 16px; padding: 10px 14px; text-align: left; font-size: 0.88rem;
 }
-.ministerio-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--danger); font-weight: 600; }
+.ministerio-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--danger); padding: 8px 12px; line-height: 1.3; }
+.ministerio-banner b { display: block; }
+.ministerio-banner .sub { display: block; font-size: 0.8rem; font-weight: 500; }
 .promo-banner { background: var(--lime); color: var(--lime-text); font-weight: 600; }
 .update-banner { background: var(--text); color: var(--bg); }
 .update-banner .btn { background: var(--lime); color: var(--lime-text); border-color: var(--lime); }
@@ -676,6 +678,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .leaflet-bar { border: 0 !important; border-radius: 14px !important; overflow: hidden; box-shadow: var(--shadow) !important; }
 .leaflet-bar a { background: var(--surface); color: var(--text); border-bottom-color: var(--border); width: 36px; height: 36px; line-height: 36px; }
 .leaflet-bar a:hover { background: var(--surface-2); color: var(--text); }
+.leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
 .leaflet-control-attribution { border-radius: 10px 0 0 0; background: var(--surface) !important; color: var(--muted); opacity: 0.85; }
 .leaflet-control-attribution a { color: var(--muted); }
 .map-legend { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); }
