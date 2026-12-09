@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNominatim, parsePhoton, photonUrl } from '../shared/geocode.js';
+import { parseNominatim, parsePhoton, photonUrl, buscarConRespaldo } from '../shared/geocode.js';
 import { createGeocoder } from '../server/services.js';
 import { FetchError } from '../server/http.js';
 
@@ -46,4 +46,29 @@ test('con Nominatim funcionando no se llama a Photon; si fallan los dos, se ve e
     minIntervalMs: 0, logger: quiet,
   });
   await assert.rejects(fail.search('Sevilla'), /nominatim\.openstreetmap\.org respondió 503/);
+});
+
+test('la búsqueda del móvil tiene respaldo: si Nominatim falla o no devuelve nada, pregunta al servidor', async () => {
+  const llamadas = [];
+  const servidor = async (q) => { llamadas.push(`servidor:${q}`); return { results: [{ label: 'Del servidor', lat: 1, lon: 2 }] }; };
+  const bien = [{ label: 'Directo', lat: 1, lon: 2 }];
+
+  // Con resultados directos, el servidor ni se molesta.
+  let r = await buscarConRespaldo('Sevilla', { directo: async () => bien, servidor });
+  assert.deepEqual(r.results, bien);
+  assert.deepEqual(llamadas, []);
+
+  // Directo sin resultados (Nominatim limitando peticiones): no es definitivo, se pregunta al servidor.
+  r = await buscarConRespaldo('04006', { directo: async () => [], servidor });
+  assert.equal(r.results[0].label, 'Del servidor');
+
+  // Directo que falla (429, sin conexión, tiempo agotado) o devuelve basura: también.
+  r = await buscarConRespaldo('Almería', { directo: async () => { throw new Error('Nominatim 429'); }, servidor });
+  assert.equal(r.results[0].label, 'Del servidor');
+  r = await buscarConRespaldo('Almería', { directo: async () => null, servidor });
+  assert.equal(r.results[0].label, 'Del servidor');
+  assert.equal(llamadas.length, 3);
+
+  // Si el servidor tampoco puede, el error llega a la pantalla (no se traga).
+  await assert.rejects(buscarConRespaldo('x', { directo: async () => [], servidor: async () => { throw new Error('el buscador no responde'); } }), /no responde/);
 });

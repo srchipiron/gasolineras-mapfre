@@ -800,6 +800,10 @@ async function onSearch(e) {
   const q = $('#q').value.trim();
   if (!q) return;
   const box = $('#suggestions');
+  // Que se vea que está buscando (con Render dormido o un buscador lento tarda y parecía que no hacía nada).
+  const btn = e.submitter ?? document.querySelector('#search-form button[type=submit]');
+  const textoBoton = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = 'Buscando…'; }
   try {
     const { results } = await api.geocode(q);
     if (!results.length) return toast(`No se encontró «${q}»`);
@@ -820,7 +824,9 @@ async function onSearch(e) {
       }),
     );
   } catch (err) {
-    toast(err.message);
+    toast(`No se pudo buscar «${q}»: ${err.message}. Prueba otra vez en un momento.`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = textoBoton; }
   }
 }
 
