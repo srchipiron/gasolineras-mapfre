@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.21.2',
+    date: '2026-12-09',
+    changes: [
+      'Si el Ministerio no responde, GitHub (con más tiempo y paciencia que el servidor de la web) descarga los precios del Geoportal de Gasolineras cada media hora y deja una copia, que la web lee al arrancar. Así no depende de que el Geoportal le conteste justo a ella.',
+    ],
+  },
+  {
     version: '1.21.1',
     date: '2026-12-09',
     changes: [
