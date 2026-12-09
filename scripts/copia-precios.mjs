@@ -21,7 +21,7 @@ const client = createMineturClient({ timeoutMs: 120000 });
 let lastError;
 for (let intento = 1; intento <= 2; intento++) {
   try {
-    const copia = buildCopia(await client.fetchAll());
+    const copia = { ...buildCopia(await client.fetchAll()), origen: 'ministerio' };
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, JSON.stringify(copia));
     console.log(`Copia escrita: ${copia.stations.length} gasolineras (${copia.fecha})`);
@@ -33,21 +33,24 @@ for (let intento = 1; intento <= 2; intento++) {
   }
 }
 console.log(`El Ministerio no responde (${lastError.message}). Pruebo con el Geoportal de Gasolineras.`);
+// Las caídas del Geoportal duran minutos: las vueltas se reparten en unos 10-12 minutos, con esperas cada vez mayores
+// (lo ya descargado se guarda entre vueltas, así que cada una avanza). Se queda en 6 vueltas: nunca insiste sin fin.
+const ESPERAS_S = (process.env.COPIA_ESPERAS ?? '30,60,120,180,240').split(',').map(Number);
 try {
   const logger = { warn: (m) => console.log(`AVISO ${m}`), info: (m) => console.log(m) };
-  // Varias vueltas: lo ya descargado se guarda entre vueltas, así que cada una avanza.
-  const geoportal = createGeoportalLoader({ logger });
+  const geoportal = createGeoportalLoader({ logger, keepMs: 20 * 60 * 1000 });
   let copia;
-  for (let vuelta = 1; vuelta <= 3 && !copia; vuelta++) {
+  for (let vuelta = 1; !copia; vuelta++) {
     try {
       copia = await geoportal();
     } catch (err) {
-      console.log(`Vuelta ${vuelta}/3 del Geoportal sin éxito: ${err.message}`);
-      if (vuelta < 3) await new Promise((r) => setTimeout(r, 20_000));
-      else throw err;
+      console.log(`Vuelta ${vuelta}/${ESPERAS_S.length + 1} del Geoportal sin éxito: ${err.message}`);
+      if (vuelta > ESPERAS_S.length) throw err;
+      await new Promise((r) => setTimeout(r, ESPERAS_S[vuelta - 1] * 1000));
     }
   }
   const { via, ...limpia } = copia; // `via` es solo para el servidor
+  limpia.origen = 'geoportal';
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, JSON.stringify(limpia));
   console.log(`Copia escrita desde el Geoportal: ${limpia.stations.length} gasolineras (${limpia.fecha})`);

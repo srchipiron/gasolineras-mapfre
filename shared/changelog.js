@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.22.0',
+    date: '2026-12-09',
+    changes: [
+      'La copia de precios de GitHub se renueva mucho más a menudo: se lanza cada 10 minutos y, si una vez no consigue precios, se vuelve a lanzar sola (hasta 5 veces seguidas) en vez de esperar a la siguiente.',
+      'Cuando la web usa una copia de más de 45 minutos, sigue intentando en segundo plano bajar los precios en directo del Geoportal, sin hacer esperar a nadie.',
+      'El aviso de arriba y Ajustes dicen de dónde salen de verdad los precios que ves (por ejemplo «copia guardada en GitHub, bajada del Geoportal»).',
+    ],
+  },
+  {
     version: '1.21.2',
     date: '2026-12-09',
     changes: [

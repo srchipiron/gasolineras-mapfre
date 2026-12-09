@@ -19,10 +19,14 @@ export class StationStore {
    * @param {number} [o.refreshMs] cada cuánto refrescar (0 = nunca)
    * @param {string} [o.source] 'minetur' | 'demo'
    */
-  constructor({ load, loadBackup = null, loadPrev = null, onPrev = null, cacheFile, prevCacheFile = null, refreshMs = 30 * 60 * 1000, source = 'minetur', logger = console }) {
+  constructor({ load, loadBackup = null, loadLive = null, liveAfterMs = 45 * 60 * 1000, loadPrev = null, onPrev = null, cacheFile, prevCacheFile = null, refreshMs = 30 * 60 * 1000, source = 'minetur', logger = console }) {
     this.load = load;
     this.loadBackup = loadBackup; // () => copia de los últimos precios buenos (ver copia.js), si el Ministerio falla
     this.usingBackup = false;
+    this.loadLive = loadLive; // () => precios de ahora de una fuente oficial alternativa (Geoportal…); se prueba en segundo plano
+    this.liveAfterMs = liveAfterMs;
+    this.upgrading = null;
+    this.backupOrigin = null; // de dónde sacó la copia de GitHub sus precios: 'ministerio', 'geoportal', 'excel'…
     this.backupError = null; // por qué no se ha podido usar la reserva (para diagnosticar desde /api/status)
     this.backupVia = null; // de dónde vienen los precios de reserva: 'github' o 'geoportal'
     this.onPrev = onPrev; // (fecha, estaciones) cuando se descargan los precios de ayer
@@ -93,6 +97,7 @@ export class StationStore {
         this.setData(parsed);
         this.usingBackup = false;
         this.backupVia = null;
+        this.backupOrigin = null;
         this.backupError = null;
         this.lastError = null;
         this.log.info?.(`Precios actualizados: ${parsed.stations.length} estaciones (${parsed.fecha}) en ${Date.now() - t0} ms`);
@@ -119,18 +124,52 @@ export class StationStore {
     try {
       const copia = await this.loadBackup();
       const mine = this.fetchedAt ? Date.parse(this.fetchedAt) : 0;
-      if (this.ready && !(Date.parse(copia.fetchedAt) > mine)) return false;
+      if (this.ready && !(Date.parse(copia.fetchedAt) > mine)) {
+        this.upgradeInBackground(); // la misma copia de antes: se sigue intentando mejorarla
+        return false;
+      }
       this.setData(copia, copia.fetchedAt);
       this.usingBackup = true;
       this.backupVia = copia.via ?? 'github';
+      this.backupOrigin = copia.origen ?? null;
       this.backupError = null;
       this.log.warn?.(`Ministerio sin respuesta: usando la reserva «${this.backupVia}» (${copia.stations.length} estaciones, ${copia.fecha})`);
+      // Con una copia que ya tiene sus minutos, se sigue intentando una fuente en directo sin hacer esperar a nadie.
+      if (copia.via === 'github') this.upgradeInBackground();
       return true;
     } catch (err) {
       this.backupError = { message: err.message, at: new Date().toISOString() };
       this.log.warn?.(`Tampoco se pudo leer la reserva de precios: ${err.message}`);
       return false;
     }
+  }
+
+  /**
+   * La reserva en uso es una copia con más de `liveAfterMs`: se prueba en segundo plano una fuente oficial en directo
+   * (Geoportal…) y, si trae precios más nuevos, sustituye a la copia. No bloquea ni lanza dos a la vez.
+   */
+  upgradeInBackground(now = Date.now()) {
+    if (!this.loadLive || this.upgrading || !this.usingBackup || this.backupVia !== 'github') return null;
+    if (now - Date.parse(this.fetchedAt) <= this.liveAfterMs) return null;
+    this.upgrading = (async () => {
+      try {
+        const live = await this.loadLive();
+        if (Date.parse(live.fetchedAt) > Date.parse(this.fetchedAt ?? 0)) {
+          this.setData(live, live.fetchedAt);
+          this.usingBackup = true;
+          this.backupVia = live.via ?? 'geoportal';
+          this.backupOrigin = live.origen ?? null;
+          this.backupError = null;
+          this.log.info?.(`Precios en directo desde «${this.backupVia}» (${live.stations.length} estaciones, ${live.fecha})`);
+        }
+      } catch (err) {
+        this.backupError = { message: `en directo: ${err.message}`, at: new Date().toISOString() };
+        this.log.warn?.(`No se pudo mejorar la copia con una fuente en directo: ${err.message}`);
+      } finally {
+        this.upgrading = null;
+      }
+    })();
+    return this.upgrading;
   }
 
   /**
@@ -228,6 +267,7 @@ export class StationStore {
       stale: this.ready && !!this.lastError,
       usingBackup: this.usingBackup,
       backupVia: this.usingBackup ? this.backupVia : null,
+      backupOrigin: this.usingBackup ? this.backupOrigin : null,
       backupError: this.usingBackup ? null : this.backupError,
       prevDate: this.prev?.date ?? null,
     };

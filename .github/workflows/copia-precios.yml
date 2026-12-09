@@ -5,13 +5,22 @@
 # Si el Ministerio no responde, el trabajo avisa pero no falla (no manda un correo cada media hora).
 name: Copia de precios
 
+# GitHub lanza los trabajos programados cuando puede (a veces se salta casi todos), así que hay varias entradas por
+# hora, y si una ejecución no consigue precios se vuelve a lanzar sola unos minutos después, hasta 5 veces seguidas
+# (la entrada `reintento` cuenta; nunca hay un bucle sin fin).
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
+    inputs:
+      reintento:
+        description: "Número de reintento encadenado (0 = ejecución normal; se para en 5)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: copia-precios
@@ -21,7 +30,7 @@ jobs:
   copiar:
     name: Copiar los precios
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,3 +54,17 @@ jobs:
           git add estaciones.json
           git commit -q -m "Copia de precios [skip ci]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+      - name: Volver a intentarlo si no ha habido precios
+        if: steps.bajar.outputs.ok != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REINTENTO: ${{ inputs.reintento || '0' }}
+        run: |
+          n=$((REINTENTO + 1))
+          if [ "$n" -le 5 ]; then
+            echo "Reintento $n de 5 dentro de 3 minutos."
+            sleep 180
+            gh workflow run copia-precios.yml --repo "${{ github.repository }}" --ref main -f reintento="$n"
+          else
+            echo "::warning::Cinco reintentos seguidos sin precios: se espera a la siguiente ejecución programada."
+          fi
