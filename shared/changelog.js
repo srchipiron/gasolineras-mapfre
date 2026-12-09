@@ -8,6 +8,16 @@
 
 export const CHANGELOG = [
   {
+    version: '1.21.0',
+    date: '2026-12-09',
+    changes: [
+      'Si el Ministerio no responde, la app ya sigue con precios de ahora mismo: los pide al Geoportal de Gasolineras, la web oficial del propio Ministerio (sin claves ni permisos). Tarda unos 15 segundos en el primer arranque y trae unas 12 000 gasolineras con todos los carburantes.',
+      'Deja de usarse GasolAPP: sus precios eran los mismos del Ministerio y su autor no contestaba.',
+      'La copia guardada en GitHub solo se usa si es de hace menos de 3 horas (antes 24); si es más vieja, mejor los precios de ahora del Geoportal.',
+      'El aviso de arriba dice «Geoportal de Gasolineras del Ministerio» y la hora de los precios cuando vienen de ahí.',
+    ],
+  },
+  {
     version: '1.20.5',
     date: '2026-12-09',
     changes: [
