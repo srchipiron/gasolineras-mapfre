@@ -105,6 +105,16 @@ test('sin copia configurada (demo, COPIA_URL=off) todo sigue como antes', async 
   assert.equal(store.ready, false);
 });
 
+test('un rechazo de Cloudflare deja su Ray ID en el error, para que el dueño del servidor lo localice', async () => {
+  const srv = createServer((req, res) => { res.statusCode = 403; res.setHeader('cf-ray', '9abc123def456-MAD'); res.end('bloqueado'); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    await assert.rejects(createCopiaLoader({ url: `http://127.0.0.1:${srv.address().port}/x`, minStations: 1 })(), /403 \(Cloudflare, Ray ID 9abc123def456-MAD\)/);
+  } finally {
+    srv.close();
+  }
+});
+
 test('el lector de la copia valida lo que descarga', async () => {
   const bueno = copia();
   let body = JSON.stringify(bueno);
