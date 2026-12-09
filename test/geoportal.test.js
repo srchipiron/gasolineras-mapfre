@@ -88,7 +88,7 @@ async function servidor({ fallos = () => false, status = 503 } = {}) {
     req.on('data', (d) => (body += d));
     req.on('end', () => {
       const q = JSON.parse(body || '{}');
-      pedidos.push({ method: req.method, url: req.url, ct: req.headers['content-type'], accept: req.headers.accept, ua: req.headers['user-agent'], q });
+      pedidos.push({ method: req.method, url: req.url, ct: req.headers['content-type'], accept: req.headers.accept, ua: req.headers['user-agent'], conn: req.headers.connection, q });
       if (fallos(pedidos.length, q)) { res.statusCode = status; res.end('<h1>503</h1>'); return; }
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify(sample[q.idProducto] ?? { estaciones: [] }));
@@ -109,6 +109,7 @@ test('el lector pide cada carburante por POST, se identifica y devuelve la copia
     assert.deepEqual(pedidos.map((p) => p.q.idProducto).sort(), ['1', '25', '26', '4']);
     assert.ok(pedidos.every((p) => p.method === 'POST' && p.url === '/rest/busquedaEstaciones' && /json/.test(p.ct) && /json/.test(p.accept)));
     assert.ok(pedidos.every((p) => /treboles-app/.test(p.ua)), 'dice quién es');
+    assert.ok(pedidos.every((p) => p.conn === 'close'), 'conexión nueva en cada petición: reutilizarla la deja pegada a un nodo caído del Geoportal');
   } finally { srv.close(); }
 });
 
@@ -137,6 +138,37 @@ test('si un carburante imprescindible no responde, no hay copia; si es uno raro,
     assert.equal(c.stations.find((x) => x.id === '10241').prices.gasoleoA, 1.769);
     assert.match(avisos[0], /sin 1 carburante.*adblue/);
   } finally { s.srv.close(); }
+});
+
+test('lo ya descargado se aprovecha si la vuelta falla a medias, y tras una copia completa se pide todo de nuevo', async () => {
+  let fallar = true; // el gasóleo A no responde en la primera vuelta
+  const { srv, pedidos, url } = await servidor({ fallos: (n, q) => fallar && q.idProducto === '4' });
+  try {
+    const carga = createGeoportalLoader({ url, ...sinEspera, attempts: 2 });
+    await assert.rejects(carga(), /gasoleoA/);
+    const g95 = pedidos.filter((p) => p.q.idProducto === '1').length;
+    assert.equal(g95, 1, 'la gasolina 95 sí se descargó');
+    fallar = false;
+    const c = await carga();
+    assert.equal(c.stations.length, 5);
+    assert.equal(pedidos.filter((p) => p.q.idProducto === '1').length, 1, 'la gasolina 95 de antes se reutiliza, no se vuelve a pedir');
+    const antes = pedidos.length;
+    await carga();
+    assert.equal(pedidos.length - antes, fuels.length, 'después de una copia completa se pide todo de nuevo');
+  } finally { srv.close(); }
+});
+
+test('lo guardado caduca y lo que se guarda es solo lo que se usa', async () => {
+  let t = Date.parse('2026-12-09T12:40:00Z');
+  let fallar = true;
+  const { srv, pedidos, url } = await servidor({ fallos: (n, q) => fallar && q.idProducto === '4' });
+  try {
+    const carga = createGeoportalLoader({ url, ...sinEspera, attempts: 1, keepMs: 600000, now: () => new Date(t) });
+    await assert.rejects(carga(), /gasoleoA/);
+    fallar = false; t += 20 * 60 * 1000; // pasan 20 min: lo guardado ya no vale
+    await carga();
+    assert.equal(pedidos.filter((p) => p.q.idProducto === '1').length, 2, 'la gasolina 95 caducó y se pidió otra vez');
+  } finally { srv.close(); }
 });
 
 test('un 403 o un 429 (protección o límite) no se reintenta ni se rodea', async () => {
