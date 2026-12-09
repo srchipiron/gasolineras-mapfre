@@ -17,11 +17,13 @@ const TLS_CODES = new Set([
   'DEPTH_ZERO_SELF_SIGNED_CERT',
 ]);
 
-export async function fetchJson(url, { timeoutMs = 30000, headers = {} } = {}) {
+export async function fetchJson(url, { timeoutMs = 30000, headers = {}, body } = {}) {
   let res;
   try {
+    // Con `body` (un objeto) se hace un POST con ese JSON; sin él, un GET.
     res = await fetch(url, {
-      headers: { Accept: 'application/json', ...headers },
+      ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+      headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json; charset=UTF-8' }), ...headers },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {

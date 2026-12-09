@@ -106,7 +106,7 @@ El navegador **solo da tu ubicación GPS en webs con HTTPS** (o en `localhost`).
 | `DATA_DIR` | `./data` | Caché de precios e histórico |
 | `MINETUR_BASE_URL` | API oficial | URL base de la API del Ministerio |
 | `COPIA_URL` | rama `datos` de este repositorio | Copia de los últimos precios buenos (la publica GitHub cada 30 min). Se usa si el Ministerio no responde; `off` la desactiva |
-| `GASOLAPP_URL` | `https://universodrago.com/api/gasolapp/es/stations` | Último recurso si el Ministerio falla: el servidor de GasolAPP (con permiso de su autor), solo si no hay copia de menos de 24 h; `off` lo desactiva |
+| `GEOPORTAL_URL` | `https://geoportalgasolineras.es/geoportal/rest` | Si el Ministerio falla y no hay copia de menos de 3 h: el Geoportal de Gasolineras (la web oficial del Ministerio); `off` lo desactiva |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Buscador de direcciones |
 | `OSRM_URL` | `https://router.project-osrm.org` | Cálculo de rutas |
 | `LOG_REQUESTS` | — | `1` para registrar cada petición |
@@ -269,8 +269,8 @@ gasolineras-mapfre/
 
 - **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante horas). La app usa, por este orden:
   1. **El Ministerio** (siempre lo primero).
-  2. **La última copia buena del Ministerio**: cada 30 minutos un trabajo de GitHub (`copia-precios.yml`) la guarda en la rama `datos`. Se usa si tiene menos de 24 horas.
-  3. **El servidor de [GasolAPP](https://universodrago.com/gasolapp)**, solo si no hay copia o es más vieja (su autor dio permiso el 7/12/2026; es una API suya sin documentar, por eso es el último recurso y todo lo que llega se valida). La copia de GitHub nunca guarda datos de GasolAPP.
+  2. **La última copia buena del Ministerio**: cada 30 minutos un trabajo de GitHub (`copia-precios.yml`) la guarda en la rama `datos`. Se usa si tiene menos de 3 horas (fallo reciente: los precios casi no han cambiado y es una sola petición).
+  3. **El [Geoportal de Gasolineras](https://geoportalgasolineras.es)**, la web oficial del propio Ministerio: da los precios de ahora mismo, sin sesión ni claves. El servidor le pide cada carburante por separado (toda España de una vez), reintenta los 503 sueltos que da a menudo y tarda unos 15 s. No es una API documentada (es la que usa su web), por eso todo lo que llega se valida; si contestara con un 403 o un 429 se para sin insistir. Sus gasolineras llevan el mismo `IDEESS` que las del Ministerio. No trae el municipio, así que sin el Ministerio no hay gráfica de histórico de cada gasolinera.
   4. Una copia vieja, mejor que nada. Si no hay ninguna, sale la pantalla de espera.
   El aviso de arriba y Ajustes dicen de cuál de ellas vienen los precios y de qué hora.
 - **Error de certificado al descargar del Ministerio** (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`): si aparece, define `NODE_EXTRA_CA_CERTS` con el certificado intermedio del Ministerio y vuelve a arrancar.
@@ -283,7 +283,7 @@ gasolineras-mapfre/
 
 ## Fuentes de datos
 
-- Reserva si el Ministerio no responde: el servidor de [GasolAPP](https://universodrago.com/gasolapp), con permiso de su autor.
+- Reserva si el Ministerio no responde: el [Geoportal de Gasolineras](https://geoportalgasolineras.es) (web oficial del Ministerio).
 - Precios: [Geoportal de Hidrocarburos — Ministerio para la Transición Ecológica y el Reto Demográfico](https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help).
 - Mapa: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), con [Leaflet](https://leafletjs.com) (BSD-2).
 - Carnet: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) y [JsBarcode](https://github.com/lindell/JsBarcode) (MIT), incluidos en `public/vendor/`.
