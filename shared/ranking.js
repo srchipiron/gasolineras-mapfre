@@ -8,6 +8,9 @@ import { brandId } from './marcas.js';
 // Los km por carretera suelen ser ~30 % más que en línea recta.
 export const ROAD_FACTOR = 1.3;
 
+// Velocidad media para calcular a qué hora llegarías a una gasolinera (mezcla de ciudad y carretera).
+export const ARRIVAL_SPEED_KMH = 50;
+
 export const SORTS = {
   total: 'Mejor para ti',
   effective: 'Con tréboles',
@@ -51,6 +54,8 @@ export function enrich(stations, opts) {
     const detourCost = (detourKm * consumption / 100) * price;
     const fillCost = litres * eff;
     const week = parseSchedule(st.schedule);
+    // A qué hora llegarías (km por carretera hasta ella, a velocidad media) y si seguirá abierta entonces.
+    const etaMin = Math.round(((st.alongKm ?? 0) + (st.offRouteKm ?? st.distanceKm ?? 0) * ROAD_FACTOR) / ARRIVAL_SPEED_KMH * 60);
     // Variación frente a ayer (si el servidor conoce los precios de ayer).
     const prevPrice = st.prev?.[fuel];
     const change = prevPrice != null ? Math.round((price - prevPrice) * 1000) / 1000 : null;
@@ -75,6 +80,9 @@ export function enrich(stations, opts) {
       // coche de empresa, la empresa.
       pumpCost: amount + detourCost,
       open: isOpenAt(week, now),
+      etaMin,
+      // null si no se sabe el horario; false si estará cerrada cuando llegues.
+      openAtArrival: isOpenAt(week, new Date(now.getTime() + etaMin * 60000)),
       change,
     });
   }
@@ -256,20 +264,29 @@ export function recommend(list, { company = false, tipo = 'all' } = {}) {
   // tréboles de las demás no cuentan (p. ej. el 6 % de Repsol exige su
   // tarjeta): se comparan como si no dieran tréboles.
   const counted = tipo === 'all' ? list : list.map((r) => (r.treboles > 0 && !inOfficialFilter(r, tipo) ? sinTreboles(r) : r));
-  const open = counted.filter((r) => r.open !== false);
-  if (!open.length) return null;
-  const sorted = sortResults(open, company ? 'treboles' : 'total');
+  const openNow = counted.filter((r) => r.open !== false);
+  if (!openNow.length) return null;
+  // Solo se aconseja una que siga abierta cuando llegues (la de pueblo que cierra en diez minutos no vale si estás a
+  // veinte). Si ninguna cumple, se vuelve a las abiertas ahora: mejor eso que no aconsejar nada.
+  const open = openNow.filter((r) => r.openAtArrival !== false);
+  const pool = open.length ? open : openNow;
+  const sorted = sortResults(pool, company ? 'treboles' : 'total');
   const best = sorted[0];
+  // La que habría ganado sin este filtro, si cierra antes de que llegues: se avisa en la tarjeta.
+  const mejorSinFiltro = open.length && open.length < openNow.length ? sortResults(openNow, company ? 'treboles' : 'total')[0] : null;
+  const cierraAntes = mejorSinFiltro && mejorSinFiltro.station.id !== best.station.id ? mejorSinFiltro : null;
   const next = sorted[1] ?? null;
-  const nearest = sortResults(open, 'distance')[0];
-  const cheapestForCompany = minBy(open, 'pumpCost');
+  const nearest = sortResults(pool, 'distance')[0];
+  const cheapestForCompany = minBy(pool, 'pumpCost');
   // Mi coche: los tréboles cuentan (ya descontados en el coste real), pero si
   // una sin tréboles sale más barata, gana ella. Se guarda la rival para explicarlo.
-  const withTreboles = sortResults(open.filter((r) => r.treboles > 0), 'total')[0] ?? null;
-  const withoutTreboles = sortResults(open.filter((r) => !(r.treboles > 0)), 'total')[0] ?? null;
+  const withTreboles = sortResults(pool.filter((r) => r.treboles > 0), 'total')[0] ?? null;
+  const withoutTreboles = sortResults(pool.filter((r) => !(r.treboles > 0)), 'total')[0] ?? null;
   const rival = best.treboles > 0 ? withoutTreboles : withTreboles;
   return {
     best,
+    // La que habría ganado pero cierra antes de que llegues (o null).
+    cierraAntes,
     // La mejor del otro lado (con tréboles si la aconsejada no los da, y al revés)
     // y lo que te ahorras con la aconsejada frente a ella.
     rival: company ? null : rival,
