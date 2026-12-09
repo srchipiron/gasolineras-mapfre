@@ -11,7 +11,9 @@ import { createGeocoder, createRouter, createHistory } from './services.js';
 import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse, createDemoGeocoder, createDemoRouter, createDemoHistory } from './demo.js';
 import { createOfficialSource, createReviewedSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
-import { createCopiaLoader, byPriority, DEFAULT_COPIA_URL } from './copia.js';
+import { createCopiaLoader, byPriority, firstSuccess, DEFAULT_COPIA_URL } from './copia.js';
+import { createExcelLoader, DEFAULT_EXCEL_URL } from './excel.js';
+import { createGpsLoader, DEFAULT_GPS_URL } from './gps.js';
 import { createGeoportalLoader, DEFAULT_GEOPORTAL_URL } from './geoportal.js';
 
 const env = process.env;
@@ -27,10 +29,25 @@ const logger = {
   error: (m) => console.error(`[${new Date().toISOString()}] ERROR ${m}`),
 };
 
+const copiaLoader = env.COPIA_URL === 'off' ? null : createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL });
+// Fuentes oficiales en directo cuando el Ministerio cae, por este orden: la búsqueda del Geoportal y, si falla, su
+// Excel (todo en un fichero). El Excel no trae IDEESS: se recupera por coordenadas con lo que ya tengamos.
+const geoportalLoader = env.GEOPORTAL_URL === 'off' ? null : createGeoportalLoader({ url: env.GEOPORTAL_URL ?? DEFAULT_GEOPORTAL_URL, logger });
+const excelLoader = env.EXCEL_URL === 'off' ? null : createExcelLoader({
+  url: env.EXCEL_URL ?? DEFAULT_EXCEL_URL,
+  logger,
+  referencia: async () => (store.ready ? store.stations : (await copiaLoader?.().catch(() => null))?.stations ?? []),
+});
+const liveLoader = geoportalLoader || excelLoader ? firstSuccess([geoportalLoader, excelLoader]) : null;
+// Último recurso: los ficheros diarios para GPS del Ministerio (otro servidor), aplicados a la última copia buena.
+const gpsLoader = env.GPS_URL === 'off' ? null : createGpsLoader({
+  url: env.GPS_URL ?? DEFAULT_GPS_URL,
+  logger,
+  referencia: async () => (store.ready ? store.stations : (await copiaLoader?.().catch(() => null))?.stations ?? []),
+});
+
 function backupLoader() {
-  const copia = env.COPIA_URL === 'off' ? null : createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL });
-  const geoportal = env.GEOPORTAL_URL === 'off' ? null : createGeoportalLoader({ url: env.GEOPORTAL_URL ?? DEFAULT_GEOPORTAL_URL, logger });
-  return copia || geoportal ? byPriority({ copia, geoportal }) : null;
+  return copiaLoader || liveLoader ? byPriority({ copia: copiaLoader, geoportal: liveLoader, lastResort: gpsLoader }) : null;
 }
 
 const client = createMineturClient({ baseUrl: env.MINETUR_BASE_URL ?? DEFAULT_BASE_URL });
@@ -51,7 +68,7 @@ const store = new StationStore({
   // COPIA_URL=off o GEOPORTAL_URL=off las desactivan.
   loadBackup: demo ? null : backupLoader(),
   // Con una copia de GitHub de más de 45 min, se prueba el Geoportal en segundo plano para tener precios en directo.
-  loadLive: demo || env.GEOPORTAL_URL === 'off' ? null : createGeoportalLoader({ url: env.GEOPORTAL_URL ?? DEFAULT_GEOPORTAL_URL, logger }),
+  loadLive: demo ? null : liveLoader,
   loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),
   prevCacheFile: demo ? null : (date) => join(DATA_DIR, `precios-${date}.json`),

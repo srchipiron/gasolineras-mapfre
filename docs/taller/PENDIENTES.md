@@ -31,6 +31,13 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 
+## Vigilar (copia de precios)
+
+- La copia de GitHub (`datos`) debe tener fecha de hoy: si el trabajo «Copia de precios» falla muchas veces seguidas, mira su registro.
+  El cron de GitHub se salta ejecuciones; por eso hay una cada 10 min y reintentos encadenados (máx. 5).
+- Fuentes de reserva del Geoportal y del Ministerio (Excel, ficheros GPS): interfaces internas sin documentar. Si cambia el formato
+  o contestan 403/429, se para y se apunta aquí; no se rodea.
+
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
 - ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
