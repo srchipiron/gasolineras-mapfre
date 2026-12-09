@@ -40,7 +40,12 @@ export async function fetchJson(url, { timeoutMs = 30000, headers = {} } = {}) {
     throw new FetchError(`No se pudo conectar con ${new URL(url).host}: ${code ?? err.message}`, { cause: err });
   }
   if (!res.ok) {
-    throw new FetchError(`${new URL(url).host} respondió ${res.status}`, { status: res.status });
+    // Si responde Cloudflare (protección de bots/seguridad), su identificador permite al dueño del servidor
+    // buscar en sus registros qué regla ha cortado la petición.
+    const ray = res.headers.get('cf-ray');
+    const server = res.headers.get('server');
+    const detail = ray ? ` (Cloudflare, Ray ID ${ray})` : server ? ` (${server})` : '';
+    throw new FetchError(`${new URL(url).host} respondió ${res.status}${detail}`, { status: res.status });
   }
   const text = await res.text();
   try {

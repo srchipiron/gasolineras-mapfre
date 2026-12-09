@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.5',
+    date: '2026-12-09',
+    changes: [
+      'Si un servidor de reserva con protección de Cloudflare rechaza al servidor de la app, el motivo guardado incluye el identificador del bloqueo para poder localizarlo.',
+    ],
+  },
+  {
     version: '1.20.4',
     date: '2026-12-09',
     changes: [
