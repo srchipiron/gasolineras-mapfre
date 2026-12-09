@@ -48,7 +48,7 @@ export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, 
  *  3. una copia vieja, mejor eso que quedarse sin nada.
  * Si no hay ninguna, falla con el motivo de cada una.
  */
-export function byPriority({ copia, geoportal, maxCopiaAgeMs = 3 * 3600e3, now = () => Date.now() }) {
+export function byPriority({ copia, geoportal, lastResort = null, maxCopiaAgeMs = 3 * 3600e3, now = () => Date.now() }) {
   return async () => {
     let copiaCargada = null;
     let errorCopia = null;
@@ -68,8 +68,37 @@ export function byPriority({ copia, geoportal, maxCopiaAgeMs = 3 * 3600e3, now =
         errorGeoportal = err;
       }
     }
+    // Último recurso (ficheros diarios del Ministerio): solo si sus precios son más nuevos que la copia vieja que haya.
+    let errorGps = null;
+    if (lastResort) {
+      try {
+        const diaria = await lastResort(copiaCargada?.stations);
+        if (!copiaCargada || Date.parse(diaria.fetchedAt) > Date.parse(copiaCargada.fetchedAt)) return diaria;
+      } catch (err) {
+        errorGps = err;
+      }
+    }
     if (copiaCargada) return copiaCargada;
-    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGeoportal && errorGeoportal.message].filter(Boolean);
+    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGeoportal && errorGeoportal.message, errorGps && errorGps.message].filter(Boolean);
     throw new Error(motivos.join(' · ') || 'No hay ninguna reserva de precios configurada');
+  };
+}
+
+/**
+ * Varias fuentes en directo por orden de preferencia (Geoportal, Excel…): la primera que responde. Si fallan todas,
+ * un solo error con el motivo de cada una.
+ */
+export function firstSuccess(loaders) {
+  const lista = loaders.filter(Boolean);
+  return async () => {
+    const motivos = [];
+    for (const load of lista) {
+      try {
+        return await load();
+      } catch (err) {
+        motivos.push(err.message);
+      }
+    }
+    throw new Error(motivos.join(' · ') || 'No hay ninguna fuente de precios configurada');
   };
 }
