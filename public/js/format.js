@@ -98,3 +98,20 @@ export function avisoMinisterio(st, hhmm) {
     ayuda: `Los precios pueden haber cambiado desde entonces. Fuente: ${fuente}`, // el texto completo, al pulsar o pasar el ratón
   };
 }
+
+/**
+ * Franja «Te aconsejo» de arriba (solo móvil): la mejor gasolinera con su precio y distancia, para verla sin bajar
+ * por el formulario y el mapa. Es un botón con `data-open` (abre su ficha). Vacío si no hay recomendación.
+ */
+export function mejorOpcionHtml(rec) {
+  if (!rec?.best) return '';
+  const b = rec.best;
+  const st = b.station;
+  const precio = eurL(rec.company ? b.price : b.effective);
+  return html`<button type="button" class="best-strip-btn" data-open="${st.id}" aria-label="Abrir la ficha de ${st.brand}, la que te aconsejo: ${precio} por litro">
+    <span class="lbl">${rec.company ? '💼' : '🚗'} Te aconsejo</span>
+    <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
+    <span class="pr">${precio}</span>
+    <span class="km">${km(st.distanceKm ?? 0)}</span>
+  </button>`;
+}

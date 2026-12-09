@@ -1070,3 +1070,17 @@ dialog.sheet::backdrop { background: rgba(8, 16, 12, 0.55); -webkit-backdrop-fil
    lista en blanco con el texto claro heredado (no se leía). */
 select option, select optgroup { background-color: var(--surface); color: var(--text); }
 select option:checked { background-color: var(--surface-2); }
+
+/* Franja «Te aconsejo» de arriba: solo en el móvil (en el ordenador la tarjeta ya se ve al lado del mapa). */
+.best-strip { margin: 10px 12px 0; }
+.best-strip[hidden] { display: none; }
+.best-strip-btn {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 48px;
+  padding: 8px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.best-strip-btn .lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.best-strip-btn strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.best-strip-btn .pr { font-weight: 800; font-size: 1.05rem; }
+.best-strip-btn .km { font-size: 0.8rem; color: var(--muted); }
+@media (min-width: 900px) { .best-strip { display: none !important; } }

@@ -188,3 +188,19 @@ test('el aviso de arriba son dos líneas cortas: título y detalle con hora y fu
   assert.match(avisoMinisterio({ stale: true, backupVia: 'excel' }, '16:00').detalle, /Excel del Geoportal/);
   assert.match(avisoMinisterio({ stale: true, backupVia: 'gps' }, '00:31').detalle, /ficheros GPS, diarios/);
 });
+
+test('la franja de arriba muestra la gasolinera aconsejada con su precio y distancia, y se abre con data-open', async () => {
+  const { mejorOpcionHtml } = await import('../public/js/format.js');
+  assert.equal(mejorOpcionHtml(null), '');
+  assert.equal(mejorOpcionHtml({ best: null }), '');
+  const rec = { company: false, best: { effective: 1.479, price: 1.499, mapfre: true, station: { id: '9462', brand: 'CEPSA <b>', distanceKm: 1.1 } } };
+  const h = String(mejorOpcionHtml(rec).value);
+  assert.match(h, /data-open="9462"/);
+  assert.match(h, /🚗 Te aconsejo/);
+  assert.match(h, /🍀 /);
+  assert.match(h, /1,479/, 'en tu coche el precio efectivo (con tréboles)');
+  assert.ok(!h.includes('CEPSA <b>'), 'el texto de la marca va escapado');
+  const empresa = String(mejorOpcionHtml({ ...rec, company: true }).value);
+  assert.match(empresa, /💼 Te aconsejo/);
+  assert.match(empresa, /1,499/, 'en el coche de empresa el precio de surtidor');
+});
