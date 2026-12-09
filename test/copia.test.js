@@ -204,3 +204,18 @@ test('la franja de arriba muestra la gasolinera aconsejada con su precio y dista
   assert.match(empresa, /💼 Te aconsejo/);
   assert.match(empresa, /1,499/, 'en el coche de empresa el precio de surtidor');
 });
+
+test('los minutos de camino se dicen en llano, y la franja de arriba los muestra', async () => {
+  const { minutos, mejorOpcionHtml } = await import('../public/js/format.js');
+  assert.equal(minutos(0), '1 min', 'nunca «0 min»');
+  assert.equal(minutos(3.4), '3 min');
+  assert.equal(minutos(59.6), '1 h 00');
+  assert.equal(minutos(65), '1 h 05');
+  assert.equal(minutos(125), '2 h 05');
+  assert.equal(minutos(NaN), '');
+  assert.equal(minutos(-4), '');
+  const rec = { company: false, best: { effective: 1.479, mapfre: false, etaMin: 14, station: { id: '1', brand: 'X', distanceKm: 9.5 } } };
+  assert.match(String(mejorOpcionHtml(rec).value), /9,5 km · 14 min/);
+  const sin = { ...rec, best: { ...rec.best, etaMin: undefined } };
+  assert.ok(!/ min/.test(String(mejorOpcionHtml(sin).value).replace(/min-height/g, '')), 'sin tiempo no se inventa');
+});

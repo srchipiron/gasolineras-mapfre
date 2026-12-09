@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.27.0',
+    date: '2026-12-09',
+    changes: [
+      'La franja de arriba y la tarjeta «Te aconsejo» ahora dicen también cuántos minutos son de ida hasta la gasolinera (por ejemplo «1,1 km · 3 min»).',
+    ],
+  },
+  {
     version: '1.26.0',
     date: '2026-12-09',
     changes: [

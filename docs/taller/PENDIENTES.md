@@ -38,6 +38,13 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - Fuentes de reserva del Geoportal y del Ministerio (Excel, ficheros GPS): interfaces internas sin documentar. Si cambia el formato
   o contestan 403/429, se para y se apunta aquí; no se rodea.
 
+## Decisiones tomadas (para no repetir el estudio)
+
+- **«Valor del tiempo» / margen de ahorro mínimo (9/12/2026): NO.** Se midió con datos reales (300 búsquedas, 13:45): un margen
+  de 0,30 / 0,50 / 1,00 € («si la más barata ahorra menos, aconseja la más cercana») cambia la recomendación en el 8 / 12 / 21 %
+  de las búsquedas para ahorrar de media 1,7 km y 3 minutos de ida, a cambio de pagar 0,17-0,47 € más y de que la aconsejada ya
+  no sea la más barata. Poco beneficio para un cambio muy visible. En su lugar se enseñan los minutos de ida (1.27.0).
+
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
 - ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
