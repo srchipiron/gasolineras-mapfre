@@ -18,6 +18,13 @@ export function cents(delta) {
   return `${c < 0 ? '▼' : '▲'} ${NF1.format(Math.abs(c))} cts`;
 }
 
+/** Minutos de camino en llano: «3 min», «1 h 05». Vacío si no se sabe. */
+export function minutos(n) {
+  if (!Number.isFinite(n) || n < 0) return '';
+  const m = Math.max(1, Math.round(n));
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+}
+
 export function km(n) {
   if (n == null) return '';
   if (n < 1) return `${NF0.format(Math.round(n * 1000 / 10) * 10)} m`;
@@ -112,6 +119,6 @@ export function mejorOpcionHtml(rec) {
     <span class="lbl">${rec.company ? '💼' : '🚗'} Te aconsejo</span>
     <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
     <span class="pr">${precio}</span>
-    <span class="km">${km(st.distanceKm ?? 0)}</span>
+    <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span>
   </button>`;
 }
