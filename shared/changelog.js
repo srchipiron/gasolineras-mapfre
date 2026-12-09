@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.26.0',
+    date: '2026-12-09',
+    changes: [
+      'La gasolinera que te aconsejamos ahora tiene en cuenta si seguirá abierta cuando llegues: calcula a qué hora llegarías (por carretera, a 50 km/h) y descarta la que cierra antes. Si la que habría ganado cierra antes de que llegues, la tarjeta «Te aconsejo» lo dice. Si ninguna llegaría a tiempo, sigue aconsejando entre las abiertas ahora.',
+    ],
+  },
+  {
     version: '1.25.0',
     date: '2026-12-09',
     changes: [
