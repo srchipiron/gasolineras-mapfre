@@ -42,17 +42,17 @@ export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, 
 
 /**
  * Reservas por orden de preferencia cuando el Ministerio no responde:
- *  1. la copia de GitHub, que guarda la última descarga buena del Ministerio, si tiene menos de `maxCopiaAgeMs`;
- *  2. GasolAPP, solo si no hay copia o es demasiado vieja (así no dependemos de ella si no hace falta ni la
- *     molestamos con peticiones);
+ *  1. la copia de GitHub, que guarda la última descarga buena del Ministerio, si es reciente (`maxCopiaAgeMs`, 3 h:
+ *     el fallo del Ministerio es de hace poco, los precios casi no han cambiado y es una sola petición barata);
+ *  2. el Geoportal de Gasolineras (la web oficial del Ministerio), que da los precios de ahora mismo;
  *  3. una copia vieja, mejor eso que quedarse sin nada.
- * Si no hay ninguna, falla con el error de la copia.
+ * Si no hay ninguna, falla con el motivo de cada una.
  */
-export function byPriority({ copia, gasolapp, maxCopiaAgeMs = 24 * 3600e3, now = () => Date.now() }) {
+export function byPriority({ copia, geoportal, maxCopiaAgeMs = 3 * 3600e3, now = () => Date.now() }) {
   return async () => {
     let copiaCargada = null;
     let errorCopia = null;
-    let errorGasolapp = null;
+    let errorGeoportal = null;
     if (copia) {
       try {
         copiaCargada = await copia();
@@ -61,15 +61,15 @@ export function byPriority({ copia, gasolapp, maxCopiaAgeMs = 24 * 3600e3, now =
         errorCopia = err;
       }
     }
-    if (gasolapp) {
+    if (geoportal) {
       try {
-        return await gasolapp();
+        return await geoportal();
       } catch (err) {
-        errorGasolapp = err;
+        errorGeoportal = err;
       }
     }
     if (copiaCargada) return copiaCargada;
-    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGasolapp && `GasolAPP: ${errorGasolapp.message}`].filter(Boolean);
+    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGeoportal && errorGeoportal.message].filter(Boolean);
     throw new Error(motivos.join(' · ') || 'No hay ninguna reserva de precios configurada');
   };
 }

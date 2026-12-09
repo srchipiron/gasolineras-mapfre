@@ -1,0 +1,18 @@
+{
+  "1": {"bbox": {}, "estaciones": [
+    {"precio": 1.529, "estacion": {"id": 10241, "rotulo": "CEPSA", "direccion": "CARRETERA NACIONAL 324 KM. 268,1", "codPostal": "04510", "provincia": "ALMERÍA", "municipio": "Abla", "localidad": "ABLA                     ", "fechaPvp": "09/12/2026", "horaPvp": "07:16", "tipoVenta": "P", "margen": "D", "horario": "L-D: 06:00-22:00", "coordenadaX_dec": -2.772778, "coordenadaY_dec": 37.14475}},
+    {"precio": 1.399, "estacion": {"id": 4375, "rotulo": "Nº 10.935", "direccion": "AVENIDA CASTILLA LA MANCHA, 26", "codPostal": "02250", "provincia": "ALBACETE", "municipio": "Abengibre", "localidad": "ABENGIBRE", "fechaPvp": "08/12/2026", "horaPvp": "18:30", "tipoVenta": "P", "margen": "N", "horario": "L-D: 07:00-22:00", "coordenadaX_dec": -1.539167, "coordenadaY_dec": 39.211417}},
+    {"precio": 1.7, "estacion": {"id": 777, "rotulo": "INVERTIDA", "direccion": "CALLE UNO", "codPostal": "41001", "provincia": "SEVILLA", "municipio": "Sevilla", "localidad": "SEVILLA", "fechaPvp": "09/12/2026", "horaPvp": "08:00", "tipoVenta": "R", "margen": "N", "horario": "L-D: 24H", "coordenadaX_dec": 37.39, "coordenadaY_dec": -5.98}},
+    {"precio": 1.5, "estacion": {"id": 999, "rotulo": "FUERA", "direccion": "CALLE TRES", "codPostal": "00000", "provincia": "MADRID", "municipio": "Lejos", "localidad": "LEJOS", "fechaPvp": "09/12/2026", "horaPvp": "08:00", "tipoVenta": "P", "coordenadaX_dec": 0, "coordenadaY_dec": 0}},
+    {"precio": 0, "estacion": {"id": 888, "rotulo": "PRECIO CERO", "direccion": "CALLE DOS", "codPostal": "28001", "provincia": "MADRID", "municipio": "Madrid", "localidad": "MADRID", "fechaPvp": "09/12/2026", "horaPvp": "08:00", "tipoVenta": "P", "coordenadaX_dec": -3.7, "coordenadaY_dec": 40.4}},
+    {"precio": 1.6, "estacion": {"id": 555, "rotulo": "FECHA FUTURA", "direccion": "CALLE CUATRO", "codPostal": "PONTE", "provincia": "VALENCIA / VALÈNCIA", "municipio": "Valencia", "localidad": "VALENCIA", "fechaPvp": "01/01/2030", "horaPvp": "10:00", "tipoVenta": "P", "coordenadaX_dec": -0.37, "coordenadaY_dec": 39.47}}
+  ]},
+  "4": {"bbox": {}, "estaciones": [
+    {"precio": 1.769, "estacion": {"id": 10241, "rotulo": "CEPSA", "direccion": "CARRETERA NACIONAL 324 KM. 268,1", "codPostal": "04510", "provincia": "ALMERÍA", "municipio": "Abla", "localidad": "ABLA", "fechaPvp": "09/12/2026", "horaPvp": "07:16", "tipoVenta": "P", "margen": "D", "horario": "L-D: 06:00-22:00", "coordenadaX_dec": -2.772778, "coordenadaY_dec": 37.14475}},
+    {"precio": 1.649, "estacion": {"id": 4375, "rotulo": "Nº 10.935", "direccion": "AVENIDA CASTILLA LA MANCHA, 26", "codPostal": "02250", "provincia": "ALBACETE", "municipio": "Abengibre", "localidad": "ABENGIBRE", "fechaPvp": "08/12/2026", "horaPvp": "18:30", "tipoVenta": "P", "coordenadaX_dec": -1.539167, "coordenadaY_dec": 39.211417}},
+    {"precio": 1.559, "estacion": {"id": 3, "rotulo": "SOLO DIÉSEL", "direccion": "CALLE CINCO", "codPostal": "01001", "provincia": "ARABA/ÁLAVA", "municipio": "Vitoria", "localidad": "VITORIA", "fechaPvp": "09/12/2026", "horaPvp": "09:05", "tipoVenta": "P", "coordenadaX_dec": -2.67, "coordenadaY_dec": 42.85}}
+  ]},
+  "26": {"bbox": {}, "estaciones": [
+    {"precio": 0.98, "estacion": {"id": 10241, "rotulo": "CEPSA", "direccion": "CARRETERA NACIONAL 324 KM. 268,1", "codPostal": "04510", "provincia": "ALMERÍA", "municipio": "Abla", "localidad": "ABLA", "fechaPvp": "09/12/2026", "horaPvp": "07:16", "tipoVenta": "P", "coordenadaX_dec": -2.772778, "coordenadaY_dec": 37.14475}}
+  ]}
+}

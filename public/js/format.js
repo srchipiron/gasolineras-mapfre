@@ -73,7 +73,7 @@ export function fuentePrecios(st) {
   if (!st) return { stale: false, fuente: '' };
   if (st.demo) return { stale: false, fuente: 'datos inventados de demostración' };
   if (!st.stale) return { stale: false, fuente: 'Ministerio para la Transición Ecológica (oficial)' };
-  if (st.backupVia === 'gasolapp') return { stale: true, fuente: 'servidor de GasolAPP (el Ministerio no responde)' };
+  if (st.backupVia === 'geoportal') return { stale: true, fuente: 'Geoportal de Gasolineras del Ministerio (su web oficial)' };
   if (st.backupVia === 'github') return { stale: true, fuente: 'última copia buena del Ministerio, guardada en GitHub' };
   return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor' };
 }

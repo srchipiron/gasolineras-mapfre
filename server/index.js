@@ -12,7 +12,7 @@ import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse
 import { createOfficialSource, createReviewedSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
 import { createCopiaLoader, byPriority, DEFAULT_COPIA_URL } from './copia.js';
-import { createGasolappLoader, DEFAULT_GASOLAPP_URL } from './gasolapp.js';
+import { createGeoportalLoader, DEFAULT_GEOPORTAL_URL } from './geoportal.js';
 
 const env = process.env;
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -29,8 +29,8 @@ const logger = {
 
 function backupLoader() {
   const copia = env.COPIA_URL === 'off' ? null : createCopiaLoader({ url: env.COPIA_URL ?? DEFAULT_COPIA_URL });
-  const gasolapp = env.GASOLAPP_URL === 'off' ? null : createGasolappLoader({ url: env.GASOLAPP_URL ?? DEFAULT_GASOLAPP_URL });
-  return copia || gasolapp ? byPriority({ copia, gasolapp }) : null;
+  const geoportal = env.GEOPORTAL_URL === 'off' ? null : createGeoportalLoader({ url: env.GEOPORTAL_URL ?? DEFAULT_GEOPORTAL_URL, logger });
+  return copia || geoportal ? byPriority({ copia, geoportal }) : null;
 }
 
 const client = createMineturClient({ baseUrl: env.MINETUR_BASE_URL ?? DEFAULT_BASE_URL });
@@ -46,8 +46,9 @@ const trend = new TrendStore({
 const store = new StationStore({
   onPrev: demo ? null : (date, stations) => trend.addDay(date, stations),
   load: demo ? async () => generateDemoResponse() : () => client.fetchAll(),
-  // Si el Ministerio cae, por este orden: la copia de la última descarga buena del Ministerio en GitHub, y solo si no
-  // hay o es vieja, el servidor de GasolAPP (con permiso de su autor). COPIA_URL=off o GASOLAPP_URL=off las desactivan.
+  // Si el Ministerio cae, por este orden: la copia de la última descarga buena del Ministerio en GitHub (si es de hace
+  // menos de 3 h), el Geoportal de Gasolineras (la web oficial del Ministerio) y, al final, una copia vieja.
+  // COPIA_URL=off o GEOPORTAL_URL=off las desactivan.
   loadBackup: demo ? null : backupLoader(),
   loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),

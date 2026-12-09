@@ -18,3 +18,4 @@ distinto. Como mucho 40; Tere quita las que ya no sirvan y junta las repetidas.
 - 7/12 · montaje — Desde la nube no se pueden borrar ramas (ni por `gh api` ni por `git push --delete`): no lo intentes; GitHub las borra al juntar.
 - 7/12 · Tere — Render gratuito borra `data/` en cada despliegue: pasar a `main` reinicia la web y pierde la caché. Antes de pasar algo a `main`, mira que el Ministerio responde (`/api/status`).
 - 8/12 · Tere — Si una fuente de datos falla, mira cómo la carga una app que sí funciona (su web y lo que pide al abrir) antes de dar por buena tu conclusión: el Geoportal parecía muerto y GasolAPP tenía la salida.
+- 9/12 · Si una app de terceros te da datos, compara sus números con la fuente oficial antes de depender de ella: GasolAPP resultó ser el mismo Ministerio (99,95 % de precios iguales), y el Geoportal oficial servía de reserva sin permisos ni protección.

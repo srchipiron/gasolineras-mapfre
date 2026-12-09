@@ -24,7 +24,7 @@ export class StationStore {
     this.loadBackup = loadBackup; // () => copia de los últimos precios buenos (ver copia.js), si el Ministerio falla
     this.usingBackup = false;
     this.backupError = null; // por qué no se ha podido usar la reserva (para diagnosticar desde /api/status)
-    this.backupVia = null; // de dónde vienen los precios de reserva: 'github' o 'gasolapp'
+    this.backupVia = null; // de dónde vienen los precios de reserva: 'github' o 'geoportal'
     this.onPrev = onPrev; // (fecha, estaciones) cuando se descargan los precios de ayer
     this.loadPrev = loadPrev; // (Date) => respuesta en bruto de los precios de ese día
     this.prevCacheFile = prevCacheFile;
