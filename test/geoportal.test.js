@@ -214,7 +214,7 @@ test('la reserva da algo que enseñar ya: la copia de GitHub, de la edad que sea
 });
 
 test('la app dice de dónde vienen los precios', () => {
-  assert.deepEqual(fuentePrecios(null), { stale: false, fuente: '' });
+  assert.deepEqual(fuentePrecios(null), { stale: false, fuente: '', corta: '' });
   assert.match(fuentePrecios({ stale: false }).fuente, /Ministerio.*oficial/);
   assert.match(fuentePrecios({ demo: true }).fuente, /inventados/);
   assert.equal(fuentePrecios({ stale: true, backupVia: 'geoportal' }).stale, true);

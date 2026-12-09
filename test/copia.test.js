@@ -176,3 +176,15 @@ test('el aviso dice la fuente real: la copia lleva su origen y las otras fuentes
   assert.match(fuentePrecios({ stale: true, backupVia: 'excel' }).fuente, /Excel del Geoportal/);
   assert.match(fuentePrecios({ stale: true, backupVia: 'gps' }).fuente, /ficheros GPS.*una vez al día/);
 });
+
+test('el aviso de arriba son dos líneas cortas: título y detalle con hora y fuente corta', async () => {
+  const { avisoMinisterio } = await import('../public/js/format.js');
+  const a = avisoMinisterio({ stale: true, backupVia: 'github', backupOrigin: 'geoportal' }, '18:05');
+  assert.equal(a.titulo, '⚠️ El Ministerio no responde');
+  assert.equal(a.detalle, 'Precios de las 18:05 · copia guardada');
+  assert.match(a.ayuda, /copia guardada en GitHub, bajada del Geoportal/, 'el texto completo, al pulsar');
+  assert.ok(a.detalle.length < 50, 'cabe en una línea en un móvil');
+  assert.equal(avisoMinisterio({ stale: true, backupVia: 'geoportal' }, null).detalle, 'Pueden no ser de ahora · Geoportal');
+  assert.match(avisoMinisterio({ stale: true, backupVia: 'excel' }, '16:00').detalle, /Excel del Geoportal/);
+  assert.match(avisoMinisterio({ stale: true, backupVia: 'gps' }, '00:31').detalle, /ficheros GPS, diarios/);
+});
