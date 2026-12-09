@@ -4,7 +4,7 @@ import { brandId, brandWord } from '/shared/marcas.js';
 import { api } from './api.js';
 import './pump.js';
 import { createMap } from './map.js';
-import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios, avisoMinisterio } from './format.js';
+import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios, avisoMinisterio, mejorOpcionHtml } from './format.js';
 import { resultItem, summaryHtml, detailHtml, adviceHtml, brandsHtml, recommendHtml } from './render.js';
 import { lineChart } from './chart.js';
 import {
@@ -216,6 +216,7 @@ function recompute({ fit = false } = {}) {
     summary.recommended = recommendation?.best ?? null; // se destaca en el mapa
     $('#summary').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1 })
       + summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
+    renderBestStrip(recommendation, all);
     renderAdvice(summary);
     renderFreshness();
     renderTrend(ctx);
@@ -229,6 +230,15 @@ function recompute({ fit = false } = {}) {
     }
   }
   if (state.route) renderRoute({ fit: false });
+}
+
+/** Franja de arriba con la gasolinera aconsejada (solo móvil y solo en «Cerca»). */
+function renderBestStrip(rec, all) {
+  const el = $('#best-strip');
+  if (!el) return;
+  el.innerHTML = mejorOpcionHtml(rec);
+  if (el.innerHTML) bindSummaryLinks(el, all); // se abre igual que la tarjeta «Te aconsejo»: con la lista completa
+  el.hidden = state.tab !== 'results' || !el.innerHTML;
 }
 
 function renderAdvice(summary) {
@@ -1026,6 +1036,8 @@ function selectTab(tab) {
   state.tab = tab;
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   document.querySelectorAll('section.tab').forEach((sec) => { sec.hidden = sec.dataset.tab !== tab; });
+  const franja = $('#best-strip');
+  if (franja) franja.hidden = tab !== 'results' || !franja.innerHTML;
   if (tab === 'route') {
     if (state.route) {
       map.showResults(state.computed.route, state.routeSummary ?? summarize(state.computed.route), { fit: false });
