@@ -41,22 +41,19 @@ export function createCopiaLoader({ url = DEFAULT_COPIA_URL, timeoutMs = 60000, 
 }
 
 /**
- * Reservas por orden de preferencia cuando el Ministerio no responde:
- *  1. la copia de GitHub, que guarda la última descarga buena del Ministerio, si es reciente (`maxCopiaAgeMs`, 3 h:
- *     el fallo del Ministerio es de hace poco, los precios casi no han cambiado y es una sola petición barata);
- *  2. el Geoportal de Gasolineras (la web oficial del Ministerio), que da los precios de ahora mismo;
- *  3. una copia vieja, mejor eso que quedarse sin nada.
+ * Reservas por orden cuando el Ministerio no responde. Lo primero es tener ALGO que enseñar ya:
+ *  1. la copia de GitHub, de la edad que sea (si es vieja, el almacén sigue probando una fuente en directo en segundo
+ *     plano y la sustituye cuando llega; así un arranque en frío no espera minutos a un servidor caído);
+ *  2. si no hay copia, la fuente en directo (Geoportal, Excel y, por último, los ficheros GPS, ver firstSuccess).
  * Si no hay ninguna, falla con el motivo de cada una.
  */
-export function byPriority({ copia, geoportal, lastResort = null, maxCopiaAgeMs = 3 * 3600e3, now = () => Date.now() }) {
+export function byPriority({ copia, geoportal }) {
   return async () => {
-    let copiaCargada = null;
     let errorCopia = null;
-    let errorGeoportal = null;
+    let errorDirecto = null;
     if (copia) {
       try {
-        copiaCargada = await copia();
-        if (now() - Date.parse(copiaCargada.fetchedAt) <= maxCopiaAgeMs) return copiaCargada;
+        return await copia();
       } catch (err) {
         errorCopia = err;
       }
@@ -65,21 +62,10 @@ export function byPriority({ copia, geoportal, lastResort = null, maxCopiaAgeMs 
       try {
         return await geoportal();
       } catch (err) {
-        errorGeoportal = err;
+        errorDirecto = err;
       }
     }
-    // Último recurso (ficheros diarios del Ministerio): solo si sus precios son más nuevos que la copia vieja que haya.
-    let errorGps = null;
-    if (lastResort) {
-      try {
-        const diaria = await lastResort(copiaCargada?.stations);
-        if (!copiaCargada || Date.parse(diaria.fetchedAt) > Date.parse(copiaCargada.fetchedAt)) return diaria;
-      } catch (err) {
-        errorGps = err;
-      }
-    }
-    if (copiaCargada) return copiaCargada;
-    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorGeoportal && errorGeoportal.message, errorGps && errorGps.message].filter(Boolean);
+    const motivos = [errorCopia && `copia: ${errorCopia.message}`, errorDirecto && errorDirecto.message].filter(Boolean);
     throw new Error(motivos.join(' · ') || 'No hay ninguna reserva de precios configurada');
   };
 }

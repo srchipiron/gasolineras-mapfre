@@ -91,19 +91,22 @@ test('el lector descarga los zips, tolera que falle un carburante raro y exige g
   }
 });
 
-test('el último recurso solo gana a la copia vieja si sus precios son más nuevos', async () => {
-  const ahora = () => Date.parse('2026-12-09T12:00:00Z');
-  const mala = async () => { throw new Error('caída'); };
-  const copiaDe = (fetchedAt) => async () => ({ fetchedAt, via: 'github', stations: ref });
-  const diaria = async (referencia) => ({ fetchedAt: '2026-12-08T23:31:00.000Z', via: 'gps', recibida: referencia });
-  // copia de hace 2 días: ganan los ficheros del día, y reciben la copia como referencia sin volver a descargarla
-  let r = await byPriority({ copia: copiaDe('2026-12-07T10:00:00.000Z'), geoportal: mala, lastResort: diaria, now: ahora })();
-  assert.equal(r.via, 'gps');
-  assert.equal(r.recibida, ref);
-  // copia de hace 5 h (más nueva que los ficheros de la madrugada): se queda la copia
-  r = await byPriority({ copia: copiaDe('2026-12-09T07:00:00.000Z'), geoportal: mala, lastResort: diaria, now: ahora })();
-  assert.equal(r.via, 'github');
-  // sin copia: los ficheros; si fallan todos, un error con el motivo de cada fuente
-  assert.equal((await byPriority({ copia: mala, geoportal: mala, lastResort: diaria, now: ahora })()).via, 'gps');
-  await assert.rejects(byPriority({ copia: mala, geoportal: mala, lastResort: mala, now: ahora })(), /copia: caída · caída · caída/);
+test('en el almacén, los ficheros GPS solo sustituyen a la copia si sus precios son más nuevos', async () => {
+  const { StationStore } = await import('../server/store.js');
+  const quiet = { info() {}, warn() {}, error() {} };
+  const down = async () => { throw new Error('503'); };
+  const copiaDe = (fetchedAt) => ({ fecha: 'x', updatedAt: null, fetchedAt, via: 'github', stations: ref });
+  const diaria = { ...copiaDe('2026-12-08T23:31:00.000Z'), fecha: '09/12/2026 00:31:00', via: 'gps' };
+  const hace = (min) => new Date(Date.now() - min * 60_000).toISOString();
+  // copia de hace 2 días: los ficheros de la madrugada son más nuevos y la sustituyen en segundo plano
+  const vieja = new StationStore({ load: down, loadBackup: async () => copiaDe('2026-12-01T10:00:00.000Z'), loadLive: async () => diaria, refreshMs: 0, logger: quiet });
+  await vieja.init();
+  assert.equal(vieja.ready, true, 'se enseña la copia al momento');
+  await vieja.upgrading;
+  assert.equal(vieja.status().backupVia, 'gps');
+  // copia de hace una hora, más nueva que los ficheros de la madrugada: se queda la copia
+  const reciente = new StationStore({ load: down, loadBackup: async () => copiaDe(hace(60)), loadLive: async () => ({ ...diaria, fetchedAt: hace(600) }), refreshMs: 0, logger: quiet });
+  await reciente.init();
+  await reciente.upgrading;
+  assert.equal(reciente.status().backupVia, 'github');
 });
