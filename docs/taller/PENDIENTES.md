@@ -33,7 +33,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
-- ~~Plan de repostaje: botones y hora de salida pequeños~~ (1.20.3). Queda revisar los `.btn.small` de «Mis rutas» (Planificar, ⇄, 🗑), de 30 px.
+- ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
 - Avisar dentro de la app cuando las condiciones de tréboles han caducado (hoy la app sigue calculando con las viejas
   sin decirlo claro).
 - Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions

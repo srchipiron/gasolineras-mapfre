@@ -12,8 +12,8 @@ function minHeights(selector) {
     .map((m) => Number(m[1]));
 }
 
-test('plan de repostaje: botones y hora de salida con zona táctil de al menos 40 px', () => {
-  for (const sel of ['.plan-card .btn.small', '.plan-time input']) {
+test('plan de repostaje y Mis rutas: botones y hora de salida con zona táctil de al menos 40 px', () => {
+  for (const sel of ['.plan-card .btn.small', '.plan-time input', '.tracks-list .btn.small']) {
     const hs = minHeights(sel);
     assert.ok(hs.length > 0, `${sel} debe fijar min-height en px`);
     assert.ok(Math.max(...hs) >= 40, `${sel} mide menos de 40 px`);

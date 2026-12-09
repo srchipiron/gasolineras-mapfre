@@ -552,6 +552,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .plan-where .btn.small { margin-right: 6px; }
 /* Zonas táctiles de 40 px en el plan de repostaje (se usan en marcha) */
 .plan-card .btn.small { min-height: 40px; padding: 6px 12px; }
+.tracks-list .btn.small { min-height: 40px; padding: 6px 12px; }
 .plan-time input { min-height: 40px; }
 .plan-time input { font: inherit; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border, #ccc3); background: var(--surface); color: var(--text); }
 .plan-time input { width: auto; display: inline-block; margin: 0 2px; }
