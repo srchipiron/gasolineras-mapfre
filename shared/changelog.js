@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.23.0',
+    date: '2026-12-09',
+    changes: [
+      'Más maneras de no quedarse sin precios si el Ministerio cae: además de la búsqueda del Geoportal, ahora puede leer su Excel de precios (todo en un solo fichero) y, como último recurso, los ficheros diarios para GPS del Ministerio.',
+      'El aviso de arriba y Ajustes dicen cuál de ellas está dando los precios y de qué hora son.',
+    ],
+  },
+  {
     version: '1.22.0',
     date: '2026-12-09',
     changes: [
