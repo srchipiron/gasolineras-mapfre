@@ -1,7 +1,7 @@
 // Plantillas HTML de resultados, resumen y ficha de la gasolinera.
 
 import { brandStyle, brandWord } from '/shared/marcas.js';
-import { html, raw, eurL, eur, km, num2, pct, date, cents } from './format.js';
+import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents } from './format.js';
 import { openStatus } from '/shared/horario.js';
 import { FUELS, fuelLabel } from '/shared/fuels.js';
 import {
@@ -212,7 +212,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
   const st = b.station;
   const where = route
     ? `km ${Math.round(st.alongKm ?? 0)} de la ruta · desvío ${km(st.offRouteKm ?? 0)}`
-    : km(st.distanceKm ?? 0);
+    : `${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? ` · ${minutos(b.etaMin)} de ida` : ''}`;
   let why;
   if (rec.company) {
     why = b.treboles > 0
