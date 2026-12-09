@@ -17,13 +17,14 @@ const TLS_CODES = new Set([
   'DEPTH_ZERO_SELF_SIGNED_CERT',
 ]);
 
-export async function fetchJson(url, { timeoutMs = 30000, headers = {}, body } = {}) {
+/** Hace la petición y devuelve la respuesta si es 2xx; si no, un FetchError con un mensaje claro. */
+async function pedir(url, { timeoutMs, headers, body, accept }) {
   let res;
   try {
     // Con `body` (un objeto) se hace un POST con ese JSON; sin él, un GET.
     res = await fetch(url, {
       ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
-      headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json; charset=UTF-8' }), ...headers },
+      headers: { Accept: accept, ...(body === undefined ? {} : { 'Content-Type': 'application/json; charset=UTF-8' }), ...headers },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
@@ -49,6 +50,11 @@ export async function fetchJson(url, { timeoutMs = 30000, headers = {}, body } =
     const detail = ray ? ` (Cloudflare, Ray ID ${ray})` : server ? ` (${server})` : '';
     throw new FetchError(`${new URL(url).host} respondió ${res.status}${detail}`, { status: res.status });
   }
+  return res;
+}
+
+export async function fetchJson(url, { timeoutMs = 30000, headers = {}, body } = {}) {
+  const res = await pedir(url, { timeoutMs, headers, body, accept: 'application/json' });
   const text = await res.text();
   try {
     // La API del Ministerio a veces antepone un BOM.
@@ -56,6 +62,16 @@ export async function fetchJson(url, { timeoutMs = 30000, headers = {}, body } =
   } catch (err) {
     throw new FetchError(`Respuesta no válida (no es JSON) de ${new URL(url).host}`, { cause: err });
   }
+}
+
+/** Descarga un fichero binario (Excel, zip…). `maxBytes` corta respuestas absurdamente grandes. */
+export async function fetchBuffer(url, { timeoutMs = 60000, headers = {}, maxBytes = 50 * 1024 * 1024 } = {}) {
+  const res = await pedir(url, { timeoutMs, headers, accept: '*/*' });
+  const declarado = Number(res.headers.get('content-length'));
+  if (declarado > maxBytes) throw new FetchError(`${new URL(url).host}: el fichero es demasiado grande (${declarado} bytes)`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > maxBytes) throw new FetchError(`${new URL(url).host}: el fichero es demasiado grande (${buf.length} bytes)`);
+  return buf;
 }
 
 /** Ejecuta `fn` sobre cada elemento con un máximo de `limit` tareas a la vez. */

@@ -107,6 +107,7 @@ El navegador **solo da tu ubicación GPS en webs con HTTPS** (o en `localhost`).
 | `MINETUR_BASE_URL` | API oficial | URL base de la API del Ministerio |
 | `COPIA_URL` | rama `datos` de este repositorio | Copia de los últimos precios buenos (la publica GitHub cada 30 min). Se usa si el Ministerio no responde; `off` la desactiva |
 | `GEOPORTAL_URL` | `https://geoportalgasolineras.es/geoportal/rest` | Si el Ministerio falla y no hay copia de menos de 3 h: el Geoportal de Gasolineras (la web oficial del Ministerio); `off` lo desactiva |
+| `GEOPORTAL_URL` / `EXCEL_URL` / `GPS_URL` | las del Geoportal y del Ministerio | Fuentes de reserva si el Ministerio cae (`off` desactiva cada una) |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Buscador de direcciones |
 | `OSRM_URL` | `https://router.project-osrm.org` | Cálculo de rutas |
 | `LOG_REQUESTS` | — | `1` para registrar cada petición |
@@ -267,12 +268,13 @@ gasolineras-mapfre/
 
 ## Problemas conocidos
 
-- **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante horas). La app usa, por este orden:
+- **El Ministerio deja de publicar precios** (pasó el 7/12/2026: su servidor da 503 durante días). La app usa, por este orden, y el aviso de arriba y Ajustes dicen cuál:
   1. **El Ministerio** (siempre lo primero).
-  2. **La última copia buena del Ministerio**: cada 10 minutos un trabajo de GitHub (`copia-precios.yml`; si no consigue precios se relanza solo hasta 5 veces seguidas) la guarda en la rama `datos`; si el Ministerio no responde, GitHub la baja del Geoportal de Gasolineras (con más paciencia que Render, que a veces no consigue que el Geoportal le conteste). Se usa si tiene menos de 3 horas (fallo reciente: los precios casi no han cambiado y es una sola petición).
-  3. **El [Geoportal de Gasolineras](https://geoportalgasolineras.es)**, la web oficial del propio Ministerio: da los precios de ahora mismo, sin sesión ni claves. El servidor le pide cada carburante por separado (toda España de una vez), reintenta los 503 que da a menudo (cada petición con conexión nueva: reutilizarla se queda pegada a un nodo caído y todo falla; lo ya descargado se aprovecha si una vuelta falla a medias) y tarda entre 15 s y un minuto. No es una API documentada (es la que usa su web), por eso todo lo que llega se valida; si contestara con un 403 o un 429 se para sin insistir. Sus gasolineras llevan el mismo `IDEESS` que las del Ministerio. No trae el municipio, así que sin el Ministerio no hay gráfica de histórico de cada gasolinera.
-  4. Una copia vieja, mejor que nada. Si no hay ninguna, sale la pantalla de espera.
-  El aviso de arriba y Ajustes dicen de cuál de ellas vienen los precios y de qué hora.
+  2. **La copia de GitHub** (`copia-precios.yml`): un trabajo de GitHub la renueva cada 10 minutos (si no consigue precios se relanza solo hasta 5 veces seguidas) y la guarda en la rama `datos`. Baja los precios del Ministerio o, si no responde, del Geoportal; su origen queda anotado en la copia. Se usa si tiene menos de 3 horas y, mientras tanto, el servidor sigue probando en segundo plano el Geoportal en directo si la copia tiene más de 45 minutos.
+  3. **El Geoportal de Gasolineras** (la web oficial del Ministerio): su búsqueda y, si falla, su **Excel** de precios (todo en un fichero, se regenera cada hora; sin IDEESS, que se recupera por coordenadas con la última copia). Ambos están en el mismo servidor y dan 503 a ratos: se reintenta.
+  4. **Último recurso: los ficheros diarios para GPS** del Ministerio (otro servidor, una vez al día a las 00:31): solo traen coordenadas y precio, así que se aplican a la última copia buena; lo que no se puede emparejar se descarta.
+  5. Una copia vieja, mejor que nada. Si no hay ninguna, sale la pantalla de espera.
+  Si un servidor contesta 403 o 429 no se rodea: se para y se apunta en `docs/taller/PENDIENTES.md`. Son interfaces internas de su web, no APIs documentadas: pueden cambiar sin avisar (las pruebas y el Vigía lo cazan).
 - **Error de certificado al descargar del Ministerio** (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`): si aparece, define `NODE_EXTRA_CA_CERTS` con el certificado intermedio del Ministerio y vuelve a arrancar.
 - **Detrás de un proxy** (oficinas, algunos servidores): el `fetch` de Node no usa `HTTPS_PROXY` salvo que arranques con `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior).
 - **Datos del Ministerio con errores**: algunas gasolineras publican las coordenadas intercambiadas (se corrigen) o en (0, 0) (se descartan). Unas 500 publican solo «L: …» de horario; como no se sabe si es solo el lunes o toda la semana, se muestra como horario desconocido.

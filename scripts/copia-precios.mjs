@@ -10,6 +10,9 @@ import { dirname } from 'node:path';
 import { createMineturClient } from '../server/minetur.js';
 import { buildCopia } from '../server/copia.js';
 import { createGeoportalLoader } from '../server/geoportal.js';
+import { createExcelLoader } from '../server/excel.js';
+import { createCopiaLoader } from '../server/copia.js';
+import { createGpsLoader } from '../server/gps.js';
 
 const out = process.argv[2];
 if (!out) {
@@ -35,27 +38,54 @@ for (let intento = 1; intento <= 2; intento++) {
 console.log(`El Ministerio no responde (${lastError.message}). Pruebo con el Geoportal de Gasolineras.`);
 // Las caídas del Geoportal duran minutos: las vueltas se reparten en unos 10-12 minutos, con esperas cada vez mayores
 // (lo ya descargado se guarda entre vueltas, así que cada una avanza). Se queda en 6 vueltas: nunca insiste sin fin.
+// Si la búsqueda no sale, se prueba su Excel (todo en un fichero); su IDEESS se recupera con la última copia buena.
 const ESPERAS_S = (process.env.COPIA_ESPERAS ?? '30,60,120,180,240').split(',').map(Number);
-try {
-  const logger = { warn: (m) => console.log(`AVISO ${m}`), info: (m) => console.log(m) };
+const logger = { warn: (m) => console.log(`AVISO ${m}`), info: (m) => console.log(m) };
+
+async function porBusqueda() {
   const geoportal = createGeoportalLoader({ logger, keepMs: 20 * 60 * 1000 });
-  let copia;
-  for (let vuelta = 1; !copia; vuelta++) {
+  for (let vuelta = 1; ; vuelta++) {
     try {
-      copia = await geoportal();
+      return { ...(await geoportal()), origen: 'geoportal' };
     } catch (err) {
       console.log(`Vuelta ${vuelta}/${ESPERAS_S.length + 1} del Geoportal sin éxito: ${err.message}`);
       if (vuelta > ESPERAS_S.length) throw err;
       await new Promise((r) => setTimeout(r, ESPERAS_S[vuelta - 1] * 1000));
     }
   }
-  const { via, ...limpia } = copia; // `via` es solo para el servidor
-  limpia.origen = 'geoportal';
-  await mkdir(dirname(out), { recursive: true });
-  await writeFile(out, JSON.stringify(limpia));
-  console.log(`Copia escrita desde el Geoportal: ${limpia.stations.length} gasolineras (${limpia.fecha})`);
-  process.exit(0);
-} catch (err) {
-  console.error(`Tampoco responde el Geoportal: ${err.message}`);
+}
+
+async function porExcel() {
+  console.log('Pruebo con el Excel del Geoportal.');
+  const anterior = createCopiaLoader({ minStations: 1 });
+  const excel = createExcelLoader({ logger, referencia: async () => (await anterior().catch(() => null))?.stations ?? [] });
+  return { ...(await excel()), origen: 'excel' };
+}
+
+// Último recurso: los ficheros diarios del Ministerio (otro servidor), aplicados a la última copia buena.
+async function porGps() {
+  console.log('Pruebo con los ficheros GPS del Ministerio (diarios).');
+  const anterior = createCopiaLoader({ minStations: 1 });
+  const gps = createGpsLoader({ logger, referencia: async () => (await anterior().catch(() => null))?.stations ?? [] });
+  return { ...(await gps()), origen: 'gps' };
+}
+
+let copia;
+const errores = [];
+for (const fuente of [porBusqueda, porExcel, porGps]) {
+  try {
+    copia = await fuente();
+    break;
+  } catch (err) {
+    errores.push(err.message);
+  }
+}
+if (!copia) {
+  console.error(`No responde ninguna fuente: ${errores.join(' · ')}`);
   process.exit(2);
 }
+const { via, ...limpia } = copia; // `via` es solo para el servidor
+await mkdir(dirname(out), { recursive: true });
+await writeFile(out, JSON.stringify(limpia));
+console.log(`Copia escrita (${limpia.origen}): ${limpia.stations.length} gasolineras (${limpia.fecha})`);
+process.exit(0);
