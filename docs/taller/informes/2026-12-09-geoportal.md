@@ -96,8 +96,10 @@ navegador. No vi `cf-ray`, `Server: cloudflare`, captcha ni desafío. El servido
   servidor del grupo caído. **Reintentando a los 4 segundos salió siempre en 1-3 intentos** (máximo 3 seguidos
   fallidos). Cada fallo tarda ~2,5 s; los aciertos, ~1 s. Es otro servidor distinto del Ministerio caído (ese contesta
   `Microsoft-HTTPAPI/2.0`; lo comprobé hoy: sigue en 503).
-- **Identificadores.** El Geoportal da `estacion.id` (p. ej. 9462). El Ministerio usa `IDEESS`. Lo normal es que
-  sean el mismo número (mismo organismo), pero **no lo he podido comprobar**: el Ministerio sigue caído y el fixture
+- **Identificadores (resuelto después, ver `2026-12-09-gasolapp-origen.md`).** El Geoportal da `estacion.id` (p. ej.
+  9462) y el Ministerio usa `IDEESS`. Con la lista de adheridas (por `IDEESS`), 3.316 de 3.340 aparecen con ese mismo
+  número en el Geoportal, así que **son el mismo identificador**. Lo que sigue es lo que pensaba antes, ya superado:
+  no lo había podido comprobar: el Ministerio sigue caído y el fixture
   `test/fixtures/minetur-sample.json` es inventado (sus ids no casan con los reales). Si no coincidieran, la lista de
   adheridas (`config/adheridas.json`, por `IDEESS`) no serviría con esta fuente. **Hay que comprobarlo con una copia
   real de la rama `datos`** (que sí es del Ministerio) antes de usar el Geoportal.
@@ -125,9 +127,8 @@ deje pasar). Pedirlo solo al refrescar la caché (cada 2-3 horas como mucho), no
 ## Recomendación
 
 1. **Sí: montar el Geoportal como fuente de reserva oficial**, por delante de GasolAPP, con reintentos.
-2. **Antes de construirlo**, comprobar que los `id` coinciden con los `IDEESS` usando una copia real de la rama `datos`
-   (diez gasolineras de muestra con rótulo y coordenadas bastan).
-3. Si no coinciden: emparejar por rótulo + coordenadas (más frágil), o usarlo solo con las adheridas marcadas a mano
-   por el usuario. Decisión de Javi.
+2. ~~Comprobar que los `id` coinciden con los `IDEESS`~~: hecho, coinciden (ver `2026-12-09-gasolapp-origen.md`).
+3. GasolAPP, además, resulta ser un reempaquetado de estos mismos datos del Ministerio, así que no se pierde nada al
+   dejarla.
 4. Ninguna protección contra bots que rodear: no la hay. Si algún día aparece un captcha o un bloqueo, se para y se
    le dice a Javi.
