@@ -39,3 +39,8 @@ porque aquí hay poco volumen. Menos de 40 minutos.
    verdad, avisos, qué cambiaste del taller y qué tiene que hacer Javi, si algo), petición a `desarrollo` y júntala tú
    con las comprobaciones en verde. Apunta en la página del taller. **Lo último de tu respuesta**, un resumen de tres
    líneas para Javi, en llano: lo nuevo en la web, lo que tiene que probar en el móvil y lo que necesita de él.
+
+## Limpieza (cada turno, un minuto)
+
+Borra de `docs/taller/informes/` las capturas (`.png`) de más de 14 días y deja el texto de los informes: pesan mucho y el repositorio es
+público. Quita también ramas viejas solo si GitHub te deja (desde la nube no se pueden borrar: se anotan para Javi).

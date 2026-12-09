@@ -5,7 +5,7 @@
 **Qué hay:**
 - `.github/workflows/copia-precios.yml`: cada 30 min descarga los precios y los guarda en la rama `datos` (una sola confirmación que se reescribe). Si el Ministerio no responde, avisa pero no falla.
 - `server/copia.js` y `store.js`: si el Ministerio falla, el servidor lee esa copia (solo si no tiene nada o la copia es más nueva).
-- Aviso arriba en la app cuando los precios no son de ahora (`status.stale`). Captura a 390×844 con datos de demostración: `2026-12-07-aviso-ministerio.png`.
+- Aviso arriba en la app cuando los precios no son de ahora (`status.stale`). Captura a 390×844 con datos de demostración: (captura borrada en la limpieza del 9/12).
 - Pruebas: `test/copia.test.js` (9). `npm test` en verde (185).
 
 **Sin comprobar:** la descarga real desde GitHub (el Ministerio sigue caído, no hay datos reales). Se comprobará con el primer trabajo que acabe bien. Señal: la rama `datos` existe y `/api/status` pasa a `usingBackup: false` cuando el Ministerio vuelve.
