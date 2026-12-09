@@ -1,4 +1,5 @@
-# Copia de precios: cada media hora descarga los precios del Ministerio y guarda la última lista buena en la rama
+# Copia de precios: cada media hora descarga los precios (del Ministerio o, si no responde, del Geoportal de
+# Gasolineras, su web oficial) y guarda la última lista buena en la rama
 # `datos` (una sola confirmación, que se reescribe: el repositorio no crece). Si el Ministerio cae y Render se
 # reinicia, la app lee esta copia en vez de quedarse en blanco. Gratis y sin gastar créditos de Claude.
 # Si el Ministerio no responde, el trabajo avisa pero no falla (no manda un correo cada media hora).
@@ -32,7 +33,7 @@ jobs:
           if node scripts/copia-precios.mjs "$RUNNER_TEMP/copia/estaciones.json"; then
             echo "ok=1" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::El Ministerio no responde: se queda la copia anterior."
+            echo "::warning::Ni el Ministerio ni el Geoportal responden: se queda la copia anterior."
           fi
       - name: Publicar en la rama datos
         if: steps.bajar.outputs.ok == '1'
