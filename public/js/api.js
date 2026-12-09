@@ -1,6 +1,6 @@
 // Cliente de la API del servidor.
 
-import { nominatimUrl, parseNominatim } from '/shared/geocode.js';
+import { nominatimUrl, parseNominatim, buscarConRespaldo } from '/shared/geocode.js';
 
 async function get(path, params = {}) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
@@ -50,18 +50,16 @@ export const api = {
     if (!res.ok) throw Object.assign(new Error(body.error || `Error ${res.status}`), { status: res.status });
     return body;
   },
-  geocode: async (q) => {
-    // Primero desde el móvil, con su propia IP: Nominatim limita la IP
-    // compartida del servidor (Render gratuito) y responde 429. Si falla,
-    // el servidor lo intenta con Nominatim y, si no, con Photon.
-    try {
-      const res = await fetch(nominatimUrl(q), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
-      if (res.ok) return { results: parseNominatim(await res.json()) };
-    } catch {
-      /* sin conexión directa o bloqueado: se pregunta al servidor */
-    }
-    return get('/api/geocode', { q });
-  },
+  // Primero desde el móvil, con su propia IP: Nominatim limita la IP compartida del servidor (Render gratuito) y
+  // responde 429. Si falla o no encuentra nada, el servidor lo intenta con Nominatim y, si no, con Photon.
+  geocode: (q) => buscarConRespaldo(q, {
+    directo: async (texto) => {
+      const res = await fetch(nominatimUrl(texto), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`Nominatim ${res.status}`);
+      return parseNominatim(await res.json());
+    },
+    servidor: (texto) => get('/api/geocode', { q: texto }),
+  }),
   adheridas: () => get('/api/adheridas'),
   // La misma lista, empaquetada con la app (precargada por el service worker).
   adheridasLocal: () => get('/data/adheridas.json'),

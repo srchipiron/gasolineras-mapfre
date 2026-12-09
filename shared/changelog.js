@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.24.1',
+    date: '2026-12-09',
+    changes: [
+      'Buscar por ciudad, dirección o código postal es más fiable: si el buscador del móvil no encuentra nada o se niega, la app pregunta al servidor antes de decir «No se encontró».',
+      'Mientras busca, el botón dice «Buscando…» (antes parecía que no hacía nada si tardaba), y si falla, el aviso dice qué texto no se pudo buscar.',
+    ],
+  },
+  {
     version: '1.24.0',
     date: '2026-12-09',
     changes: [
