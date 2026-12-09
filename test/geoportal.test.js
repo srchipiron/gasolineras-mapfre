@@ -189,33 +189,28 @@ test('una respuesta que no es lo esperado se rechaza', async () => {
   } finally { srv.close(); }
 });
 
-test('la reserva sigue un orden: copia reciente de GitHub, luego el Geoportal, luego una copia vieja', async () => {
-  const ahora = () => Date.parse('2026-12-09T12:00:00Z');
+test('la reserva da algo que enseñar ya: la copia de GitHub, de la edad que sea; sin copia, la fuente en directo', async () => {
   const llamadas = [];
   const copia = (fetchedAt) => async () => { llamadas.push('github'); return { fetchedAt, via: 'github' }; };
   const geoportal = async () => { llamadas.push('geoportal'); return { fetchedAt: '2026-12-09T11:50:00.000Z', via: 'geoportal' }; };
   const mala = async () => { throw new Error('caída'); };
   const geoMala = async () => { throw new Error('Geoportal: 503'); };
 
-  // Copia de hace menos de 3 h: se usa y al Geoportal ni se le pregunta.
-  let r = await byPriority({ copia: copia('2026-12-09T10:00:00.000Z'), geoportal, now: ahora })();
+  // Con copia (reciente o vieja) se usa al momento y a la fuente en directo ni se le pregunta: no se espera a un servidor
+  // caído en un arranque en frío (el almacén ya sustituye la copia vieja en segundo plano cuando llegan precios mejores).
+  let r = await byPriority({ copia: copia('2026-12-09T10:00:00.000Z'), geoportal })();
   assert.equal(r.via, 'github');
-  assert.deepEqual(llamadas, ['github']);
+  r = await byPriority({ copia: copia('2026-12-01T10:00:00.000Z'), geoportal })();
+  assert.equal(r.via, 'github');
+  assert.deepEqual(llamadas, ['github', 'github']);
 
-  // Copia más vieja: el Geoportal tiene los precios de ahora.
-  r = await byPriority({ copia: copia('2026-12-09T08:00:00.000Z'), geoportal, now: ahora })();
-  assert.equal(r.via, 'geoportal');
-
-  // Sin copia (todavía no existe, o falla): el Geoportal.
-  assert.equal((await byPriority({ copia: mala, geoportal, now: ahora })()).via, 'geoportal');
-  assert.equal((await byPriority({ copia: null, geoportal, now: ahora })()).via, 'geoportal');
-
-  // Copia vieja y Geoportal caído: mejor la copia vieja que nada.
-  assert.equal((await byPriority({ copia: copia('2026-12-01T10:00:00.000Z'), geoportal: geoMala, now: ahora })()).via, 'github');
+  // Sin copia (todavía no existe, o falla): la fuente en directo.
+  assert.equal((await byPriority({ copia: mala, geoportal })()).via, 'geoportal');
+  assert.equal((await byPriority({ copia: null, geoportal })()).via, 'geoportal');
 
   // Nada responde: falla diciendo el motivo de cada una.
-  await assert.rejects(byPriority({ copia: mala, geoportal: geoMala, now: ahora })(), /copia: caída · Geoportal: 503/);
-  await assert.rejects(byPriority({ now: ahora })(), /ninguna reserva/);
+  await assert.rejects(byPriority({ copia: mala, geoportal: geoMala })(), /copia: caída · Geoportal: 503/);
+  await assert.rejects(byPriority({})(), /ninguna reserva/);
 });
 
 test('la app dice de dónde vienen los precios', () => {

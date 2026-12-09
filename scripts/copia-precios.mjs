@@ -84,6 +84,12 @@ if (!copia) {
   console.error(`No responde ninguna fuente: ${errores.join(' · ')}`);
   process.exit(2);
 }
+// Nunca se pisa una copia más nueva con una más vieja (por ejemplo, los ficheros diarios de ayer sobre la del Geoportal de hoy).
+const actual = await createCopiaLoader({ minStations: 1 })().catch(() => null);
+if (actual && Date.parse(actual.fetchedAt) >= Date.parse(copia.fetchedAt)) {
+  console.error(`La copia de GitHub (${actual.fecha}, ${actual.origen ?? 'sin origen'}) ya es igual de nueva o más que la que se ha conseguido (${copia.fecha}, ${copia.origen}): no se sobrescribe.`);
+  process.exit(2);
+}
 const { via, ...limpia } = copia; // `via` es solo para el servidor
 await mkdir(dirname(out), { recursive: true });
 await writeFile(out, JSON.stringify(limpia));
