@@ -70,14 +70,31 @@ export function todayISO(d = new Date()) {
  * Devuelve { stale, fuente } con `fuente` en palabras llanas.
  */
 export function fuentePrecios(st) {
-  if (!st) return { stale: false, fuente: '' };
-  if (st.demo) return { stale: false, fuente: 'datos inventados de demostración' };
-  if (!st.stale) return { stale: false, fuente: 'Ministerio para la Transición Ecológica (oficial)' };
-  const por = { geoportal: 'Geoportal de Gasolineras del Ministerio (su web oficial)', excel: 'Excel del Geoportal de Gasolineras del Ministerio', gps: 'ficheros GPS del Ministerio (se actualizan una vez al día)' };
-  if (por[st.backupVia]) return { stale: true, fuente: por[st.backupVia] };
+  if (!st) return { stale: false, fuente: '', corta: '' };
+  if (st.demo) return { stale: false, fuente: 'datos inventados de demostración', corta: 'demostración' };
+  if (!st.stale) return { stale: false, fuente: 'Ministerio para la Transición Ecológica (oficial)', corta: 'Ministerio' };
+  const por = {
+    geoportal: ['Geoportal de Gasolineras del Ministerio (su web oficial)', 'Geoportal'],
+    excel: ['Excel del Geoportal de Gasolineras del Ministerio', 'Excel del Geoportal'],
+    gps: ['ficheros GPS del Ministerio (se actualizan una vez al día)', 'ficheros GPS, diarios'],
+  };
+  if (por[st.backupVia]) return { stale: true, fuente: por[st.backupVia][0], corta: por[st.backupVia][1] };
   if (st.backupVia === 'github') {
     const de = { geoportal: 'bajada del Geoportal de Gasolineras', excel: 'del Excel del Geoportal', gps: 'de los ficheros GPS del Ministerio (diarios)' }[st.backupOrigin];
-    return { stale: true, fuente: de ? `copia guardada en GitHub, ${de}` : 'última copia buena del Ministerio, guardada en GitHub' };
+    return { stale: true, fuente: de ? `copia guardada en GitHub, ${de}` : 'última copia buena del Ministerio, guardada en GitHub', corta: 'copia guardada' };
   }
-  return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor' };
+  return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor', corta: 'última descarga' };
+}
+
+/**
+ * Aviso de arriba cuando el Ministerio no responde: dos líneas cortas (para no empujar el mapa y la lista fuera de la
+ * pantalla). `hhmm` es la hora de los precios ya formateada (o null si no se sabe).
+ */
+export function avisoMinisterio(st, hhmm) {
+  const { fuente, corta } = fuentePrecios(st);
+  return {
+    titulo: '⚠️ El Ministerio no responde',
+    detalle: hhmm ? `Precios de las ${hhmm} · ${corta}` : `Pueden no ser de ahora · ${corta}`,
+    ayuda: `Los precios pueden haber cambiado desde entonces. Fuente: ${fuente}`, // el texto completo, al pulsar o pasar el ratón
+  };
 }
