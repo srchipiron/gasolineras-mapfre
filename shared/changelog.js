@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.21.1',
+    date: '2026-12-09',
+    changes: [
+      'Arreglo: la reserva del Geoportal no llegaba a cargar en la web de verdad. Reutilizar la conexión la dejaba pegada a un servidor caído del Geoportal y todos los reintentos fallaban; ahora cada petición usa una conexión nueva y carga en menos de un minuto aunque el Geoportal vaya mal.',
+      'Más intentos y, si una vuelta se queda a medias, lo ya descargado se aprovecha en la siguiente en vez de empezar de cero.',
+    ],
+  },
+  {
     version: '1.21.0',
     date: '2026-12-09',
     changes: [

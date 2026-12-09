@@ -5,7 +5,10 @@
 //
 // Particularidades (ver docs/taller/informes/2026-12-09-geoportal.md):
 //  - un precio por gasolinera y por carburante: hay que pedir cada carburante por separado (~11 MB los grandes);
-//  - falla con un 503 de Apache más o menos la mitad de las veces: se reintenta a los pocos segundos;
+//  - falla con un 503 de Apache entre la mitad y cuatro de cada cinco veces (9/12/2026): se reintenta a los pocos
+//    segundos, y lo que ya se ha descargado se guarda un rato para no empezar de cero en la vuelta siguiente;
+//  - IMPORTANTE: cada petición va con `Connection: close`. Si se reutiliza la conexión, se queda pegada a un nodo
+//    caído y TODOS los reintentos dan 503 (medido: 3 aciertos de 16 reutilizando y 15 de 16 con conexión nueva cada vez);
 //  - el `id` de sus gasolineras es el IDEESS del Ministerio (mismas posiciones y precios que su API);
 //  - no trae el id de provincia (se saca del código postal) ni el de municipio (sin gráfica de histórico).
 // Si algún día contesta con un 403 o 429 (protección o límite) se PARA: no se insiste ni se rodea.
@@ -125,18 +128,24 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 // Un 4xx (403 de protección, 429 de límite…) no se reintenta ni se rodea; lo demás (503, cortes, tiempo agotado) sí.
 const sePuedeReintentar = (err) => !(err instanceof FetchError) || err.status == null || err.status >= 500;
 
+/** Solo lo que se usa de cada gasolinera: así la respuesta grande se puede soltar y lo guardado ocupa poco. */
+const CAMPOS = ['id', 'rotulo', 'direccion', 'codPostal', 'provincia', 'municipio', 'localidad', 'fechaPvp', 'horaPvp', 'tipoVenta', 'margen', 'horario', 'coordenadaX_dec', 'coordenadaY_dec'];
+const compacta = (lista) => lista.map((it) => ({ precio: it?.precio, estacion: Object.fromEntries(CAMPOS.map((c) => [c, it?.estacion?.[c]])) }));
+
 /** Función que el almacén llama para leer los precios del Geoportal. */
 export function createGeoportalLoader({
-  url = DEFAULT_GEOPORTAL_URL, timeoutMs = 90000, attempts = 6, retryDelayMs = 4000, minStations, fuels = GEOPORTAL_FUELS,
-  now = () => new Date(), sleep = pausa, logger = {},
+  url = DEFAULT_GEOPORTAL_URL, timeoutMs = 90000, attempts = 10, retryDelayMs = 3000, minStations, fuels = GEOPORTAL_FUELS,
+  keepMs = 15 * 60 * 1000, now = () => new Date(), sleep = pausa, logger = {},
 } = {}) {
+  // Carburantes ya descargados, por si la vuelta siguiente falla a medias: así cada vuelta avanza en vez de repetir.
+  const guardados = new Map(); // clave -> { at, lista }
   async function pedir(fuel) {
     let ultimo;
     for (let i = 1; i <= attempts; i++) {
       try {
-        const json = await fetchJson(`${url}/busquedaEstaciones`, { timeoutMs, headers: { 'User-Agent': USER_AGENT }, body: searchBody(fuel.id) });
+        const json = await fetchJson(`${url}/busquedaEstaciones`, { timeoutMs, headers: { 'User-Agent': USER_AGENT, Connection: 'close' }, body: searchBody(fuel.id) });
         if (!Array.isArray(json?.estaciones)) throw new FetchError('Formato inesperado del Geoportal: faltan las gasolineras');
-        return json.estaciones;
+        return compacta(json.estaciones);
       } catch (err) {
         ultimo = err;
         if (!sePuedeReintentar(err) || i === attempts) break;
@@ -150,8 +159,11 @@ export function createGeoportalLoader({
     const datos = {};
     const fallos = [];
     const traer = async (fuel) => {
+      const g = guardados.get(fuel.key);
+      if (g && now().getTime() - g.at <= keepMs) { datos[fuel.key] = g.lista; return; }
       try {
         datos[fuel.key] = await pedir(fuel);
+        guardados.set(fuel.key, { at: now().getTime(), lista: datos[fuel.key] });
       } catch (err) {
         // Sin gasóleo A o gasolina 95 no hay copia que valga; un carburante raro que falla se deja para la próxima.
         if (fuel.core) throw new Error(`Geoportal: ${err.message} (${fuel.key})`);
@@ -162,6 +174,8 @@ export function createGeoportalLoader({
     await mapLimit(fuels.filter((f) => f.core), 2, traer);
     await mapLimit(fuels.filter((f) => !f.core), 3, traer);
     if (fallos.length) logger.warn?.(`Geoportal: sin ${fallos.length} carburante(s) esta vez (${fallos.join('; ')})`);
-    return { ...convertGeoportal(datos, now(), { minStations }), via: 'geoportal' };
+    const copia = { ...convertGeoportal(datos, now(), { minStations }), via: 'geoportal' };
+    guardados.clear(); // copia completa: la próxima vez se pide todo de nuevo (precios frescos)
+    return copia;
   };
 }
