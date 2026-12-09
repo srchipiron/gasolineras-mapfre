@@ -8,6 +8,27 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.5',
+    date: '2026-12-09',
+    changes: [
+      'Si un servidor de reserva con protección de Cloudflare rechaza al servidor de la app, el motivo guardado incluye el identificador del bloqueo para poder localizarlo.',
+    ],
+  },
+  {
+    version: '1.20.4',
+    date: '2026-12-09',
+    changes: [
+      'En «Mis rutas», los botones «Planificar», «⇄» y la papelera son más grandes y fáciles de pulsar con el móvil.',
+    ],
+  },
+  {
+    version: '1.20.3',
+    date: '2026-12-08',
+    changes: [
+      'En el plan de repostaje de la ruta, los botones «Dónde estoy» y «Seguir» y la hora de salida son más grandes y fáciles de pulsar con el móvil en el coche.',
+    ],
+  },
+  {
     version: '1.20.2',
     date: '2026-12-08',
     changes: [

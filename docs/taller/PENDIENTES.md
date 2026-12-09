@@ -6,6 +6,12 @@ Lista viva. Lo arreglado se tacha con su versión; lo que deja de tener sentido 
 
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
+- **Pedir al autor de GasolAPP que deje pasar a nuestro servidor.** Desde Render, `universodrago.com/api/gasolapp/es/stations` responde
+  **403** (lo bloquea su protección, de Cloudflare, para servidores como el nuestro; desde otros sitios sí contesta). Hay que
+  decirle: «Mi servidor está en Render (treboles.onrender.com) y recibe un 403; ¿puedes dejarlo pasar o darme una cabecera o
+  clave para identificarme?». Nosotros mandamos `User-Agent: treboles-app (+https://treboles.onrender.com)`. No se intenta saltar
+  esa protección. Hasta entonces, GasolAPP no sirve de reserva en la web real (solo en local) y sin el Ministerio no hay precios.
+
 - **Las condiciones de tréboles de la app caducan el 31/12/2026.** La web de Club MAPFRE todavía dice «válida hasta el
   31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Tere te dirá qué cambia; tú lo confirmas.
 - **«Publicar para todos» no funciona en la web** (7/12: `/api/status` dice `canPublish: false`): en Render, servicio
@@ -27,6 +33,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
 - Avisar dentro de la app cuando las condiciones de tréboles han caducado (hoy la app sigue calculando con las viejas
   sin decirlo claro).
 - Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions
