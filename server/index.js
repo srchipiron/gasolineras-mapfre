@@ -50,6 +50,8 @@ const store = new StationStore({
   // menos de 3 h), el Geoportal de Gasolineras (la web oficial del Ministerio) y, al final, una copia vieja.
   // COPIA_URL=off o GEOPORTAL_URL=off las desactivan.
   loadBackup: demo ? null : backupLoader(),
+  // Con una copia de GitHub de más de 45 min, se prueba el Geoportal en segundo plano para tener precios en directo.
+  loadLive: demo || env.GEOPORTAL_URL === 'off' ? null : createGeoportalLoader({ url: env.GEOPORTAL_URL ?? DEFAULT_GEOPORTAL_URL, logger }),
   loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),
   prevCacheFile: demo ? null : (date) => join(DATA_DIR, `precios-${date}.json`),

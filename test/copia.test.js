@@ -130,3 +130,49 @@ test('el lector de la copia valida lo que descarga', async () => {
     srv.close();
   }
 });
+
+const hace = (min) => new Date(Date.now() - min * 60_000).toISOString();
+
+test('con una copia de GitHub de más de 45 min se prueba una fuente en directo en segundo plano', async () => {
+  const vieja = { ...copia(5, hace(120)), via: 'github', origen: 'geoportal' };
+  const directo = { ...copia(7, hace(1)), via: 'geoportal' };
+  let llamadas = 0;
+  let abrir;
+  const puerta = new Promise((r) => { abrir = r; });
+  const store = new StationStore({ load: down, loadBackup: async () => vieja, loadLive: async () => { llamadas++; await puerta; return directo; }, refreshMs: 0, logger: quiet });
+  await store.init();
+  assert.equal(store.ready, true, 'la respuesta no espera a la fuente en directo');
+  assert.equal(store.status().backupVia, 'github');
+  assert.equal(store.status().backupOrigin, 'geoportal');
+  abrir();
+  await store.upgrading;
+  assert.equal(llamadas, 1);
+  assert.equal(store.status().backupVia, 'geoportal');
+  assert.equal(store.stations.length, 7);
+  assert.equal(store.status().stale, true, 'sigue sin ser el Ministerio: el aviso sigue');
+});
+
+test('con una copia reciente no se molesta al Geoportal, y si falla en directo se queda la copia y se anota el motivo', async () => {
+  let llamadas = 0;
+  const reciente = new StationStore({ load: down, loadBackup: async () => ({ ...copia(5, hace(10)), via: 'github' }), loadLive: async () => { llamadas++; return copia(9); }, refreshMs: 0, logger: quiet });
+  await reciente.init();
+  assert.equal(await reciente.upgrading, null);
+  assert.equal(llamadas, 0);
+
+  const store = new StationStore({ load: down, loadBackup: async () => ({ ...copia(5, hace(120)), via: 'github' }), loadLive: async () => { throw new Error('503 (gasoleoA)'); }, refreshMs: 0, logger: quiet });
+  await store.init();
+  await store.upgrading;
+  assert.equal(store.stations.length, 5);
+  assert.equal(store.status().backupVia, 'github');
+  assert.equal(store.lastError.message.includes('503'), true);
+  assert.match(store.backupError.message, /en directo: 503 \(gasoleoA\)/);
+});
+
+test('el aviso dice la fuente real: la copia lleva su origen y las otras fuentes tienen nombre propio', async () => {
+  const { fuentePrecios } = await import('../public/js/format.js');
+  assert.match(fuentePrecios({ stale: true, backupVia: 'github', backupOrigin: 'geoportal' }).fuente, /GitHub, bajada del Geoportal/);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'github', backupOrigin: 'excel' }).fuente, /GitHub, del Excel del Geoportal/);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'github', backupOrigin: 'ministerio' }).fuente, /copia buena del Ministerio/);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'excel' }).fuente, /Excel del Geoportal/);
+  assert.match(fuentePrecios({ stale: true, backupVia: 'gps' }).fuente, /ficheros GPS.*una vez al día/);
+});
