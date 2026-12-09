@@ -50,3 +50,18 @@ export function parsePhoton(data) {
   }
   return out;
 }
+
+/**
+ * Búsqueda con respaldo: primero `directo` (desde el móvil, con su propia IP) y, si falla, no contesta o no encuentra
+ * nada, `servidor` (que prueba Nominatim y, si no, Photon). Un «sin resultados» del primero no es definitivo: a veces
+ * Nominatim limita las peticiones y devuelve una lista vacía.
+ */
+export async function buscarConRespaldo(q, { directo, servidor }) {
+  try {
+    const results = await directo(q);
+    if (Array.isArray(results) && results.length) return { results };
+  } catch {
+    /* sin conexión directa o bloqueado: se pregunta al servidor */
+  }
+  return servidor(q);
+}

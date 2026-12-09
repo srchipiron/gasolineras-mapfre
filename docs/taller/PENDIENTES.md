@@ -41,8 +41,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
 - ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
-- Avisar dentro de la app cuando las condiciones de tréboles han caducado (hoy la app sigue calculando con las viejas
-  sin decirlo claro).
+- (Hecho: la app avisa cuando la oferta ha caducado —cabecera «puede haber caducado»— y el workflow «Avisos» abre una incidencia
+  14 días antes del 31/12.)
 - Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions
   calcule cada 30 minutos y publique en GitHub Pages, para no depender de que Render esté despierto.
 - `render.yaml` en el repositorio para que la configuración de Render (web y pruebas) quede escrita.
