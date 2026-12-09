@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.20.4',
+    date: '2026-12-09',
+    changes: [
+      'En «Mis rutas», los botones «Planificar», «⇄» y la papelera son más grandes y fáciles de pulsar con el móvil.',
+    ],
+  },
+  {
     version: '1.20.3',
     date: '2026-12-08',
     changes: [
