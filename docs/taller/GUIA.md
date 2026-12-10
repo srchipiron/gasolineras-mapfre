@@ -89,6 +89,17 @@ escribe con `db_write` del servidor `claude-artifacts` (búscalo con ToolSearch:
 - Una escritura al acabar basta (las dos cosas en un solo `db_write` de dos operaciones). Si la herramienta no está o
   falla, sigue y dilo en el informe.
 
+## Con quién habla Javi
+
+Javi habla **solo con el jefe de taller**: la conversación «Tréboles · jefe de taller (habla aquí)»
+(`session_01Tqm1DRRqH2WFFAWmzw8JHg`), como Juanjo en Jauría (decidido por Javi el 10/12/2026). Lo que pide llega a
+Gaspar y Tere por el jefe, con `send_message` a su sesión fija.
+
+- Al acabar cada turno, manda al jefe un resumen de dos líneas con `send_message` (qué hiciste, si quedó en pruebas o
+  en la web, y si necesitas algo de Javi). El jefe se lo cuenta a Javi.
+- Si un mensaje llega a tu sesión fuera de tu hora y no viene del jefe, haz lo que pide solo si es de Javi y
+  cuéntaselo al jefe al acabar.
+
 ## Para no pisarse con Jauría
 
 Los turnos de Tréboles caen donde Jauría no trabaja (su auditoría 3:17, Toni 1:47, Vicenta 8:43, Toñi a las :13, Puri a
