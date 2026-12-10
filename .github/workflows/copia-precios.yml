@@ -1,26 +1,23 @@
-# Copia de precios: cada media hora descarga los precios (del Ministerio o, si no responde, del Geoportal de
-# Gasolineras, su web oficial) y guarda la última lista buena en la rama
-# `datos` (una sola confirmación, que se reescribe: el repositorio no crece). Si el Ministerio cae y Render se
-# reinicia, la app lee esta copia en vez de quedarse en blanco. Gratis y sin gastar créditos de Claude.
-# Si el Ministerio no responde, el trabajo avisa pero no falla (no manda un correo cada media hora).
+# Copia de precios: descarga los precios (del Ministerio o, si no responde, del Geoportal de Gasolineras, su web
+# oficial) y guarda la última lista buena en la rama `datos` (una sola confirmación, que se reescribe: el repositorio
+# no crece). Si el Ministerio cae y Render se reinicia, la app lee esta copia en vez de quedarse en blanco.
+# Gratis (repositorio público) y sin gastar créditos de Claude.
+#
+# Cómo se mantiene sola: GitHub se salta casi todas las ejecuciones programadas, así que no se depende de ellas.
+# Cada ejecución da vueltas durante unas 5 horas y media (una copia cada 30 minutos; si no hay precios, vuelve a
+# probar a los 15) y, antes de acabar, lanza la siguiente. Es una cadena: las ejecuciones programadas solo sirven
+# para arrancarla otra vez si algún día se rompe. El grupo `concurrency` asegura que nunca hay dos a la vez.
 name: Copia de precios
 
-# GitHub lanza los trabajos programados cuando puede (a veces se salta casi todos), así que hay varias entradas por
-# hora, y si una ejecución no consigue precios se vuelve a lanzar sola unos minutos después, hasta 5 veces seguidas
-# (la entrada `reintento` cuenta; nunca hay un bucle sin fin).
 on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
-    inputs:
-      reintento:
-        description: "Número de reintento encadenado (0 = ejecución normal; se para en 5)"
-        required: false
-        default: "0"
 
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: copia-precios
@@ -30,41 +27,58 @@ jobs:
   copiar:
     name: Copiar los precios
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DURACION_MIN: "330"
+      CADA_OK_S: "1800"
+      CADA_FALLO_S: "900"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Descargar
-        id: bajar
+      - name: Copiar cada media hora durante unas horas
         run: |
-          if node scripts/copia-precios.mjs "$RUNNER_TEMP/copia/estaciones.json"; then
-            echo "ok=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::Ni el Ministerio ni el Geoportal responden: se queda la copia anterior."
-          fi
-      - name: Publicar en la rama datos
-        if: steps.bajar.outputs.ok == '1'
+          fin=$(( $(date +%s) + DURACION_MIN * 60 ))
+          vuelta=0
+          while :; do
+            vuelta=$((vuelta + 1))
+            dir="$RUNNER_TEMP/copia"
+            rm -rf "$dir"
+            espera=$CADA_FALLO_S
+            echo "::group::Vuelta $vuelta ($(date -u +%H:%M) UTC)"
+            if node scripts/copia-precios.mjs "$dir/estaciones.json"; then
+              origen=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).origen)' "$dir/estaciones.json")
+              (
+                cd "$dir" && git init -q -b datos &&
+                git config user.name "srchipiron" &&
+                git config user.email "36317679+srchipiron@users.noreply.github.com" &&
+                git add estaciones.json && git commit -q -m "Copia de precios [skip ci]" &&
+                git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" datos
+              ) && echo "Copia publicada (origen: $origen)." && espera=$CADA_OK_S \
+                || echo "::warning::No se ha podido publicar la copia; se prueba en la siguiente vuelta."
+              # Aviso único cuando vuelve la API del Ministerio (Javi lo ve en la pestaña Issues).
+              if [ "$origen" = "ministerio" ] && [ -z "$(gh issue list --repo "$REPO" --state open --search 'in:title "Ha vuelto el Ministerio"' --json number --jq '.[].number')" ] && [ ! -f "$RUNNER_TEMP/avisado" ]; then
+                gh issue create --repo "$REPO" --title "Ha vuelto el Ministerio" \
+                  --body "La API de precios del Ministerio vuelve a responder ($(date -u '+%d/%m/%Y %H:%M') UTC). La copia ya sale de ella. Ciérralo cuando lo hayas visto." \
+                  && touch "$RUNNER_TEMP/avisado" || true
+              fi
+            else
+              echo "::warning::Ninguna fuente ha dado precios en esta vuelta: se queda la copia anterior."
+            fi
+            echo "::endgroup::"
+            if [ $(( $(date +%s) + espera )) -ge "$fin" ]; then break; fi
+            echo "Siguiente vuelta dentro de $((espera / 60)) minutos."
+            sleep "$espera"
+          done
+      - name: Lanzar la siguiente de la cadena
+        if: always()
         run: |
-          cd "$RUNNER_TEMP/copia"
-          git init -q -b datos
-          git config user.name "srchipiron"
-          git config user.email "36317679+srchipiron@users.noreply.github.com"
-          git add estaciones.json
-          git commit -q -m "Copia de precios [skip ci]"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
-      - name: Volver a intentarlo si no ha habido precios
-        if: steps.bajar.outputs.ok != '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REINTENTO: ${{ inputs.reintento || '0' }}
-        run: |
-          n=$((REINTENTO + 1))
-          if [ "$n" -le 5 ]; then
-            echo "Reintento $n de 5 dentro de 3 minutos."
-            sleep 180
-            gh workflow run copia-precios.yml --repo "${{ github.repository }}" --ref main -f reintento="$n"
-          else
-            echo "::warning::Cinco reintentos seguidos sin precios: se espera a la siguiente ejecución programada."
-          fi
+          for i in 1 2 3; do
+            gh workflow run copia-precios.yml --repo "$REPO" --ref main && exit 0
+            sleep 30
+          done
+          echo "::error::No se ha podido lanzar la siguiente ejecución; la arrancará la próxima programada."
+          exit 1

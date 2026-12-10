@@ -33,7 +33,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Vigilar (copia de precios)
 
-- La copia de GitHub (`datos`) debe tener fecha de hoy: si el trabajo «Copia de precios» falla muchas veces seguidas, mira su registro.
+  El cron de GitHub se salta ejecuciones; por eso el trabajo es una cadena: cada ejecución copia cada 30 min durante ~5 h 30 y lanza la siguiente (las programadas solo la rearrancan si se rompe). Ya no hace falta ninguna tarea de Claude que lo empuje.
   El cron de GitHub se salta ejecuciones; por eso hay una cada 10 min y reintentos encadenados (máx. 5).
 - Fuentes de reserva del Geoportal y del Ministerio (Excel, ficheros GPS): interfaces internas sin documentar. Si cambia el formato
   o contestan 403/429, se para y se apunta aquí; no se rodea.
