@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.27.1',
+    date: '2026-12-12',
+    changes: [
+      'En el ordenador, el lema de arriba («La gasolinera que menos te cuesta con Club MAPFRE») ya no sale cortado con puntos suspensivos.',
+    ],
+  },
+  {
     version: '1.27.0',
     date: '2026-12-09',
     changes: [
