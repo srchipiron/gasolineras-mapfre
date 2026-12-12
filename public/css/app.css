@@ -606,7 +606,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .brand h1 small { display: block; margin-bottom: 3px; color: rgba(255, 255, 255, 0.75); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .brand h1 b { font-weight: 900; }
 @media (max-width: 599px) { .subtitle { display: none; } }
-.subtitle { margin: 3px 0 0; color: rgba(255, 255, 255, 0.72); font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subtitle { margin: 3px 0 0; color: rgba(255, 255, 255, 0.72); font-size: 0.76rem; line-height: 1.25; } /* sin cortar: pasa de línea */
 .top-actions { display: flex; flex: none; gap: 6px; }
 .btn.round {
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%;
