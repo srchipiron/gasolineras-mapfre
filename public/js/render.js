@@ -2,7 +2,7 @@
 
 import { brandStyle, brandWord } from '/shared/marcas.js';
 import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents } from './format.js';
-import { openStatus } from '/shared/horario.js';
+import { openStatus, closedNote } from '/shared/horario.js';
 import { FUELS, fuelLabel } from '/shared/fuels.js';
 import {
   findRule, percentFor, effectivePrice, treblesFor, fuelEligible, eligibleAmount, isApprox, DEFAULT_PROGRAM,
@@ -126,7 +126,7 @@ export function summaryHtml(s, {
     ? html`<button class="best ${cls} branded b-${brandStyle(r.station.brand).key}" data-open="${r.station.id}">
         <span class="label">${title}</span>
         <strong>${brandTile(r.station.brand, 'xs')}${r.station.brand}</strong>
-        <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}</span>
+        <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}${closedNote(r.open)}</span>
         <span class="big">${eurL(r.effective)}</span>
         <span class="small">${r.mapfre ? html`surtidor ${eurL(r.price)} · ${pct(r.percent)} en tréboles` : 'precio en surtidor, sin tréboles'}</span>
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>

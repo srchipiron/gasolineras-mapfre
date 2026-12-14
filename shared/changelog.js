@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.27.2',
+    date: '2026-12-14',
+    changes: [
+      'Las tarjetas «Mejor Club MAPFRE» y «Mejor sin Club MAPFRE» ahora avisan con «cerrada ahora» si esa gasolinera está cerrada (antes solo lo decía la lista).',
+    ],
+  },
+  {
     version: '1.27.1',
     date: '2026-12-12',
     changes: [
