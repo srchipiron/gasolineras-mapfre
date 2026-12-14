@@ -1107,3 +1107,26 @@ select option:checked { background-color: var(--surface-2); }
 .sync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.06em; user-select: all; }
 .sync-code-input { flex: 1 1 14em; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
 .best .closed-alt { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed currentColor; opacity: 0.8; }
+
+/* Móviles estrechos (iPhone SE, 375 px): que «Coche de empresa» quepa en una
+   línea y que los desplegables no corten «10 km» ni «Mejor para ti». */
+@media (max-width: 420px) {
+  .mode-switch button { white-space: nowrap; padding-left: 6px; padding-right: 6px; font-size: 0.86rem; }
+  .search input { padding-left: 12px; padding-right: 8px; }
+  .search .btn.primary { padding-left: 14px; padding-right: 14px; }
+  .filters { grid-template-columns: minmax(0, 0.9fr) 78px minmax(0, 1.12fr); }
+  .filters select { padding-left: 8px; padding-right: 2px; font-size: 0.92rem; }
+}
+.more .btn { width: 100%; min-height: 44px; }
+
+details.manual { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; background: var(--surface); }
+details.manual > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+details.manual[open] > summary { margin-bottom: 8px; }
+.cap-row > span:last-child { white-space: nowrap; }
+/* En el móvil, el nombre de la gasolinera a lo ancho y las cifras debajo
+   (antes el nombre se partía en 3-4 líneas en una columna estrecha). */
+@media (max-width: 480px) {
+  .log-item { grid-template-columns: 1fr auto; align-items: start; }
+  .log-item > [data-del] { grid-column: 2; grid-row: 1; }
+  .log-item .right { grid-column: 1 / -1; grid-row: 2; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+}

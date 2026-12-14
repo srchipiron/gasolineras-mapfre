@@ -3,7 +3,7 @@
 
 import { html, raw, eur, eur0, num2, eurL, date, todayISO } from '../format.js';
 import { fuelLabel } from '/shared/fuels.js';
-import { capStatus, trebolStatus } from '/shared/treboles.js';
+import { capStatus, trebolStatus, topeAplicado } from '/shared/treboles.js';
 import { saveLog } from '../store.js';
 import { payerOf, splitByPayer } from '/shared/modo.js';
 import { realConsumption, roundConsumption } from '/shared/consumo.js';
@@ -156,6 +156,7 @@ export function renderLog(ctx) {
       <div class="right">
         <strong>${eur(e.amount)}</strong>
         <div class="small">${e.mapfre ? `+${num2(e.treboles)} 🍀 (${num2(e.percent)} %)` : 'sin tréboles'}</div>
+        ${e.mapfre && topeAplicado(e) ? html`<div class="small muted" title="Club MAPFRE da tréboles por un máximo de compra al día y a la semana">recortado por el tope</div>` : ''}
         ${sv != null && Math.abs(sv) >= 0.01 ? html`<div class="small vs-avg ${sv >= 0 ? 'good' : 'bad'}" title="Frente a la media de la zona (${eurL(e.areaAvg)})">${sv >= 0 ? '▼' : '▲'} ${eur(Math.abs(sv))} vs media</div>` : ''}
       </div>
       <button class="btn icon small" data-del="${e.id}" aria-label="Borrar repostaje">🗑</button>

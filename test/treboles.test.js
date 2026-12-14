@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_PROGRAM, cloneProgram, brandMatches, findRule, percentFor, effectivePrice, treblesFor, daysUntilBoost,
   programExpired, fuelEligible, eligibleAmount, cappedAmount, weekStart, activePromos, mergeOfficial, migrateProgram,
-  capStatus, waitAdvice, trebolStatus, percentsIn,
-} from '../shared/treboles.js';
+  capStatus, waitAdvice, trebolStatus, percentsIn, topeAplicado } from '../shared/treboles.js';
 
 const st = (id, brand, idProvincia = '41') => ({ id, brand, idProvincia });
 
@@ -200,4 +199,10 @@ test('Tarjeta Repsol Carburante: se guarda y, sin ella, las «Gasolinera Repsol�
   assert.equal(migrateProgram(cloneProgram()).repsolCard, false);
   assert.ok(needsRepsolCard('6% en Tréboles. Con la tarjeta REPSOL Carburante.'));
   assert.ok(!needsRepsolCard('3% en Tréboles. Del 1 al 5 de cada mes un 3% adicional'));
+});
+
+test('topeAplicado: avisa cuando el repostaje no contó entero para tréboles', () => {
+  assert.equal(topeAplicado({ amount: 56.16, eligibleAmount: 43.84 }), true);
+  assert.equal(topeAplicado({ amount: 56.16, eligibleAmount: 56.16 }), false);
+  assert.equal(topeAplicado({ amount: 56.16 }), false, 'repostajes antiguos sin el dato: sin aviso');
 });

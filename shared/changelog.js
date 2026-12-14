@@ -8,6 +8,16 @@
 
 export const CHANGELOG = [
   {
+    version: '1.37.0',
+    date: '2026-12-14',
+    changes: [
+      'La lista de gasolineras enseña 20 y un botón «Ver 20 más»: antes pintaba hasta 150 de golpe y la página no se acababa nunca.',
+      'En móviles pequeños (iPhone SE) «Coche de empresa» cabe en una línea y los desplegables ya no cortan «10 km» ni «Mejor para ti».',
+      'Ajustes, mucho más corto: de las novedades se ven las 3 últimas (el resto, en «Ver las versiones anteriores») y actualizar a mano la lista de adheridas va plegado, porque ya se actualiza sola.',
+      'Repostajes: en el móvil el nombre de la gasolinera va a lo ancho y las cifras debajo; y si un repostaje dio menos tréboles por el tope de 100 €/día o 300 €/semana, lo dice («recortado por el tope»).',
+    ],
+  },
+  {
     version: '1.36.1',
     date: '2026-12-14',
     changes: [

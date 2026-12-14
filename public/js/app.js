@@ -151,11 +151,22 @@ function summaryOpts(comparison, companyCmp, extra = {}) {
   };
 }
 
-function renderList(el, results, mode) {
+/** Filas que se pintan de golpe; el resto, con «Ver más» (95 tarjetas eran una página de 12.000 px). */
+const PAGINA_LISTA = 20;
+
+function renderList(el, results, mode, limit = PAGINA_LISTA) {
   const s = state.settings;
-  const shown = results.slice(0, 150);
+  const shown = results.slice(0, limit);
+  const quedan = results.length - shown.length;
   el.innerHTML = html`${shown.map((r, i) => resultItem(r, i, { litres: s.litres, mode, markMode: s.markMode, company: isCompany(s), favorite: isFavorite(state.favorites, r.station.id), note: state.notes[r.station.id] }))}${
-    results.length > shown.length ? html`<li class="muted small more">Y ${results.length - shown.length} más… acerca el mapa o reduce el radio.</li>` : ''}`;
+    quedan > 0 ? html`<li class="more"><button type="button" class="btn" data-more>Ver ${Math.min(quedan, PAGINA_LISTA)} más <span class="muted small">(quedan ${quedan})</span></button></li>` : ''}`;
+  bindOpeners(el, results);
+  el.querySelector('[data-more]')?.addEventListener('click', () => {
+    const y = window.scrollY;
+    renderList(el, results, mode, limit + PAGINA_LISTA);
+    window.scrollTo(0, y);
+    el.querySelectorAll('.result')[limit]?.focus({ preventScroll: true });
+  });
 }
 
 function bindOpeners(root, results) {
@@ -225,7 +236,6 @@ function recompute({ fit = false } = {}) {
     renderTrend(ctx);
     renderFavStrip(ctx);
     renderList($('#results'), results, 'nearby');
-    bindOpeners($('#results'), results);
     bindSummaryLinks($('#summary'), all);
     renderBrands($('#brands'), results);
     if (state.tab !== 'route') {
@@ -400,7 +410,6 @@ function renderRoute({ fit }) {
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), results, 'route');
-  bindOpeners($('#route-results'), results);
   bindSummaryLinks($('#route-summary'), all);
   $('#route-summary [data-plan-start]')?.addEventListener('click', () => { state.planFromStart = true; renderRoute({ fit: false }); });
   $('#route-summary [data-plan-fill]')?.addEventListener('click', () => { state.planFromStart = false; renderRoute({ fit: false }); });
@@ -624,7 +633,10 @@ function renderFreshness() {
   el.querySelector('[data-update-list]')?.addEventListener('click', (e) => {
     e.preventDefault();
     selectTab('settings');
-    setTimeout(() => document.getElementById('update-list')?.scrollIntoView({ behavior: 'smooth' }), 50);
+    setTimeout(() => {
+      document.getElementById('actualizar-a-mano')?.setAttribute('open', '');
+      document.getElementById('update-list')?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
   });
 }
 
