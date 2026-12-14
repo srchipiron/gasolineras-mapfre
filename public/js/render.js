@@ -12,12 +12,12 @@ import { provinciaName } from '/shared/provincias.js';
 // Cuadradito con el emblema y los colores de la marca.
 function brandTile(brand, cls = '', extra = '') {
   const b = brandStyle(brand);
-  return html`<span class="brand-tile b-${b.key} ${cls} ${b.logoShape === 'sq' ? 'has-logo' : ''}" aria-hidden="true">${tileFace(b)}${raw(extra)}</span>`;
+  return html`<span class="brand-tile b-${b.key} ${cls} ${b.tile ? 'has-logo' : ''}" aria-hidden="true">${tileFace(b)}${raw(extra)}</span>`;
 }
 
 // Lo de dentro del cuadradito: el logotipo si cabe; si no, el emblema.
-const tileFace = (b) => (b.logoShape === 'sq'
-  ? html`<img src="${b.logo}" alt="" loading="lazy" decoding="async">`
+const tileFace = (b) => (b.tile
+  ? html`<img src="${b.tile}" alt="" loading="lazy" decoding="async">`
   : html`<span class="mono">${b.mono}</span>`);
 
 
@@ -63,7 +63,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
     : km(st.distanceKm);
   return html`
   <li class="result ${r.mapfre ? 'is-mapfre' : ''} ${r.approx ? 'is-approx' : ''}" data-id="${st.id}" tabindex="0">
-    <div class="rank brand-tile b-${bs.key} ${bs.logoShape === 'sq' ? 'has-logo' : ''}" aria-label="Puesto ${i + 1}">${tileFace(bs)}<span class="rank-n">${i + 1}</span></div>
+    <div class="rank brand-tile b-${bs.key} ${bs.tile ? 'has-logo' : ''}" aria-label="Puesto ${i + 1}">${tileFace(bs)}<span class="rank-n">${i + 1}</span></div>
     <div class="info">
       <div class="title">
         <strong>${st.brand}</strong>

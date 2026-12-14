@@ -35,7 +35,8 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **Tu experiencia en cada gasolinera**: «✓ Me dieron tréboles» / «✗ No me los dieron» y notas privadas. El veredicto cuenta como marca de adherida o no adherida.
 
 **Mapa y ficha**
-- Mapa con precios de colores (verde barata, ámbar media, rojo cara) y la mejor opción destacada.
+- Mapa con precios de colores (verde barata, ámbar media, rojo cara) y la mejor opción destacada. Las etiquetas de precio llevan el logotipo de la marca.
+- **Logotipos de las marcas** (Repsol, Cepsa, Moeve, BP, Shell, Galp, Ballenoil, Petronor, Carrefour, Alcampo, Eroski, Naturgy, Tamoil…) en la lista, en el mapa, en la franja «Te aconsejo» y en la ficha. Las que no tienen logotipo llevan sus iniciales con sus colores.
 - Ficha de cada gasolinera: horario y si está abierta, todos los precios con y sin tréboles, y gráfico de los últimos 30 días.
 - Botones para ir con Google Maps, Waze o Apple Maps, y para compartir.
 

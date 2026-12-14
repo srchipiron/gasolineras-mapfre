@@ -343,6 +343,10 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
   border: 6px solid transparent; border-top-color: #fff; border-bottom: 0;
 }
 .pin i { font-style: normal; font-size: 11px; }
+.pin .pin-logo {
+  width: 18px; height: 18px; margin: -1px 3px -1px -3px; padding: 2px; flex: none;
+  border-radius: 50%; background: #fff; object-fit: contain; box-sizing: border-box;
+}
 .pin.cheap { background: var(--pin-cheap); }
 .pin.mid { background: var(--pin-mid); }
 .pin.expensive { background: var(--pin-expensive); }
@@ -1075,14 +1079,19 @@ select option:checked { background-color: var(--surface-2); }
 .best-strip { margin: 10px 12px 0; }
 .best-strip[hidden] { display: none; }
 .best-strip-btn {
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 48px;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
   padding: 8px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--text);
   font: inherit; text-align: left; cursor: pointer;
 }
-.best-strip-btn .lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.best-strip-btn .strip-logo {
+  width: 34px; height: 34px; padding: 4px; flex: none;
+  border-radius: 10px; background: #fff; object-fit: contain; box-sizing: border-box; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.best-strip-btn .txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.best-strip-btn .lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.best-strip-btn .km { font-weight: 500; }
 .best-strip-btn strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.best-strip-btn .pr { font-weight: 800; font-size: 1.05rem; }
-.best-strip-btn .km { font-size: 0.8rem; color: var(--muted); }
+.best-strip-btn .pr { font-weight: 800; font-size: 1.15rem; flex: none; }
 @media (min-width: 900px) { .best-strip { display: none !important; } }
 
 /* ---------- sincronizar entre dispositivos ---------- */
