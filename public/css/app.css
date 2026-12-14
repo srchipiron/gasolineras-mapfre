@@ -1088,3 +1088,4 @@ select option:checked { background-color: var(--surface-2); }
 /* ---------- sincronizar entre dispositivos ---------- */
 .sync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.06em; user-select: all; }
 .sync-code-input { flex: 1 1 14em; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
+.best .closed-alt { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed currentColor; opacity: 0.8; }

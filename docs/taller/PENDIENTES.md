@@ -27,19 +27,22 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - **Dependemos del Geoportal de Gasolineras si el Ministerio cae** (1.21.0): es la web oficial del Ministerio, pero su API no está documentada
   (es la que usa su web) y falla con un 503 la mitad de las veces (se reintenta). Orden: Ministerio → copia de GitHub (si es de menos de 3 h) →
   Geoportal → copia vieja. Si cambia el formato, la app lo detecta y no lo usa. Vigilar: el informe `informes/2026-12-09-geoportal.md`.
-  Mejora posible: que el trabajo `copia-precios.yml` también guarde en la rama `datos` los precios del Geoportal cuando el Ministerio no responde.
 
 - **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 
 ## Vigilar (copia de precios)
 
-  El cron de GitHub se salta ejecuciones; por eso el trabajo es una cadena: cada ejecución copia cada 30 min durante ~5 h 30 y lanza la siguiente (las programadas solo la rearrancan si se rompe). Ya no hace falta ninguna tarea de Claude que lo empuje.
+- El cron de GitHub se salta ejecuciones; por eso el trabajo es una cadena: cada ejecución copia cada 30 min durante ~5 h 30 y lanza la siguiente (las programadas solo la rearrancan si se rompe). Ya no hace falta ninguna tarea de Claude que lo empuje.
 - Histórico propio (1.31.0): el trabajo de la copia guarda en la rama `datos` también `hoy.json`, `ayer.json` y `tendencia.json` (ver `server/historial.js`). El servidor los usa para la flecha de ayer y la tendencia cuando el Ministerio no da sus datos diarios. Empezó el 14/12/2026: la tendencia se completa a los 15 días.
-  El cron de GitHub se salta ejecuciones; por eso hay una cada 10 min y reintentos encadenados (máx. 5).
+- Sincronizar entre dispositivos (1.30.0): Supabase, proyecto `treboles` (vbbgtdbsvrzvxubmvfwo, plan gratuito, en la organización de Javi). Tabla `public.sync` (id = SHA-256 del código, bloque cifrado) con RLS y sin políticas; solo `sync_get` y `sync_put` para `anon`. Si la vigía falla en «Mantener despierta la sincronización», el proyecto se ha pausado: Javi lo reactiva en supabase.com. No cambies la sal ni las vueltas de PBKDF2 de `shared/sincronizar.js`: los códigos de Javi dejarían de leer sus datos.
 - Fuentes de reserva del Geoportal y del Ministerio (Excel, ficheros GPS): interfaces internas sin documentar. Si cambia el formato
   o contestan 403/429, se para y se apunta aquí; no se rodea.
 
 ## Decisiones tomadas (para no repetir el estudio)
+
+- **Tarjetas «Mejor Club MAPFRE» / «Mejor sin Club MAPFRE» (14/12/2026, 1.32.0):** se eligen entre las abiertas ahora (u horario
+  desconocido); si la mejor de todas está cerrada, se dice debajo («🔒 Mejor, pero cerrada ahora»). Si no hay ninguna abierta, la mejor
+  con su «cerrada ahora». Propuesta de Gaspar del 14/12, decidida por el jefe (Javi pidió mejorar sin preguntar).
 
 - **«Valor del tiempo» / margen de ahorro mínimo (9/12/2026): NO.** Se midió con datos reales (300 búsquedas, 13:45): un margen
   de 0,30 / 0,50 / 1,00 € («si la más barata ahorra menos, aconseja la más cercana») cambia la recomendación en el 8 / 12 / 21 %
@@ -54,4 +57,3 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions
   calcule cada 30 minutos y publique en GitHub Pages, para no depender de que Render esté despierto.
 - `render.yaml` en el repositorio para que la configuración de Render (web y pruebas) quede escrita.
-- Sincronizar entre dispositivos (1.30.0): Supabase, proyecto `treboles` (vbbgtdbsvrzvxubmvfwo, plan gratuito, en la organización de Javi). Tabla `public.sync` (id = SHA-256 del código, bloque cifrado) con RLS y sin políticas; solo `sync_get` y `sync_put` para `anon`. Si la vigía falla en «Mantener despierta la sincronización», el proyecto se ha pausado: Javi lo reactiva en supabase.com. No cambies la sal ni las vueltas de PBKDF2 de `shared/sincronizar.js`: los códigos de Javi dejarían de leer sus datos.
