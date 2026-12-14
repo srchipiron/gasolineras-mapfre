@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.32.0',
+    date: '2026-12-14',
+    changes: [
+      'Las tarjetas «Mejor Club MAPFRE» y «Mejor sin Club MAPFRE» (y las del coche de empresa) eligen entre las gasolineras abiertas ahora. Si la más barata está cerrada, lo dicen debajo: «🔒 Mejor, pero cerrada ahora».',
+    ],
+  },
+  {
     version: '1.31.0',
     date: '2026-12-14',
     changes: [

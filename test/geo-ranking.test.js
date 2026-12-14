@@ -232,3 +232,31 @@ test('al abrir: vuelve a buscar cerca de ti solo si te has movido', () => {
   assert.equal(shouldRelocate(null, { lat: 1, lon: 1 }), false);
   assert.equal(shouldRelocate(almeria, { lat: NaN, lon: 1 }), false);
 });
+
+test('las mejores opciones de arriba se eligen entre las abiertas; la cerrada más barata se avisa aparte', async () => {
+  const { bestOpen, compareCompany } = await import('../shared/ranking.js');
+  const r = (id, totalCost, open, inFilter = true) => ({ station: { id, brand: `B${id}` }, totalCost, pumpCost: totalCost, open, treboles: inFilter ? 1 : 0, mapfre: inFilter, official: inFilter ? { kind: 'colaboradora' } : null });
+  const pick = (l) => l.reduce((a, b) => (!a || b.totalCost < a.totalCost ? b : a), null);
+  // La más barata está cerrada: se aconseja la abierta y se devuelve la cerrada para avisar.
+  let [best, closed] = bestOpen([r('1', 50, false), r('2', 52, true), r('3', 51, null)], pick);
+  assert.equal(best.station.id, '3', 'horario desconocido cuenta como abierta');
+  assert.equal(closed.station.id, '1');
+  // La más barata está abierta: nada que avisar.
+  [best, closed] = bestOpen([r('1', 50, true), r('2', 49.9, false)], pick);
+  assert.equal(best.station.id, '1');
+  assert.equal(closed.station.id, '2');
+  [best, closed] = bestOpen([r('1', 50, true), r('2', 52, false)], pick);
+  assert.equal(closed, null);
+  // Todas cerradas: la mejor de todas (con su «cerrada ahora» en la tarjeta), sin aviso aparte.
+  [best, closed] = bestOpen([r('1', 50, false), r('2', 52, false)], pick);
+  assert.equal(best.station.id, '1');
+  assert.equal(closed, null);
+  assert.deepEqual(bestOpen([], pick), [null, null]);
+  // Coche de empresa: igual con la que más tréboles da y con la más barata para la empresa.
+  const list = [{ ...r('1', 50, false), treboles: 3 }, { ...r('2', 60, true), treboles: 2 }, r('3', 40, false, false), r('4', 45, true, false)];
+  const c = compareCompany(list);
+  assert.equal(c.best.station.id, '2');
+  assert.equal(c.closedBest.station.id, '1');
+  assert.equal(c.cheapest.station.id, '4');
+  assert.equal(c.closedCheapest.station.id, '3');
+});
