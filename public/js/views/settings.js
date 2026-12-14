@@ -9,6 +9,8 @@ import { resetSettings, saveLocalOfficial, KEYS } from '../store.js';
 import { cardSettingsHtml, bindCardSettings } from './card.js';
 import { installSectionHtml, promptInstall } from '../install.js';
 import { backupSectionHtml, bindBackup } from './backup.js';
+import { syncSectionHtml, bindSync } from './sincronizar.js';
+import { desvincular } from '../sync.js';
 import { FUELS } from '/shared/fuels.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
 import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle } from '/shared/vehiculos.js';
@@ -274,6 +276,8 @@ export function renderSettings(ctx) {
 
     ${installSectionHtml()}
 
+    ${syncSectionHtml()}
+
     ${backupSectionHtml()}
 
     ${officialSection(ctx)}
@@ -318,6 +322,7 @@ export function renderSettings(ctx) {
   root.querySelector('#settings-form').addEventListener('submit', (e) => e.preventDefault());
   bindCardSettings(root, ctx, () => renderSettings(ctx));
   bindBackup(root, ctx);
+  bindSync(root, ctx, () => renderSettings(ctx));
   root.querySelector('#install-app')?.addEventListener('click', async () => {
     if (await promptInstall()) ctx.toast('App instalada ✓');
     renderSettings(ctx);
@@ -462,6 +467,7 @@ export function renderSettings(ctx) {
   });
   root.querySelector('#wipe').addEventListener('click', () => {
     if (!confirm('¿Borrar ajustes, favoritas, repostajes y la lista importada de este dispositivo?')) return;
+    desvincular(); // si no, el borrado llegaría a los otros dispositivos sincronizados
     try {
       Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
     } catch { /* nada */ }

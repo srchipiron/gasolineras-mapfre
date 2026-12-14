@@ -53,3 +53,4 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - Fase 2 (pedido por Javi el 6/12): que Jauría pueda leer los precios. Un fichero con versión (`v1`) que GitHub Actions
   calcule cada 30 minutos y publique en GitHub Pages, para no depender de que Render esté despierto.
 - `render.yaml` en el repositorio para que la configuración de Render (web y pruebas) quede escrita.
+- Sincronizar entre dispositivos (1.30.0): Supabase, proyecto `treboles` (vbbgtdbsvrzvxubmvfwo, plan gratuito, en la organización de Javi). Tabla `public.sync` (id = SHA-256 del código, bloque cifrado) con RLS y sin políticas; solo `sync_get` y `sync_put` para `anon`. Si la vigía falla en «Mantener despierta la sincronización», el proyecto se ha pausado: Javi lo reactiva en supabase.com. No cambies la sal ni las vueltas de PBKDF2 de `shared/sincronizar.js`: los códigos de Javi dejarían de leer sus datos.
