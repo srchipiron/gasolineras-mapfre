@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.28.0',
+    date: '2026-12-14',
+    changes: [
+      'Fuera el aviso «El Ministerio no responde» cuando los precios son de ahora: llegan de la web del mapa del Ministerio (oficial) y están al día. Solo se avisa («Precios sin actualizar») si tienen más de hora y media o son de los ficheros diarios.',
+    ],
+  },
+  {
     version: '1.27.2',
     date: '2026-12-14',
     changes: [

@@ -93,16 +93,23 @@ export function fuentePrecios(st) {
   return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor', corta: 'última descarga' };
 }
 
+/** Minutos que pueden tener los precios de una fuente de reserva sin que haga falta avisar (el Ministerio los renueva cada media hora). */
+export const AVISO_DESDE_MIN = 90;
+
 /**
  * Aviso de arriba cuando el Ministerio no responde: dos líneas cortas (para no empujar el mapa y la lista fuera de la
- * pantalla). `hhmm` es la hora de los precios ya formateada (o null si no se sabe).
+ * pantalla). `hhmm` es la hora de los precios ya formateada (o null si no se sabe) y `minutos`, su antigüedad.
+ * Devuelve null (sin aviso) si los precios son de ahora aunque vengan de una reserva oficial: lo que importa al que va a
+ * repostar es que estén al día, no por qué puerta del Ministerio han llegado. Los ficheros GPS (diarios) siempre avisan.
  */
-export function avisoMinisterio(st, hhmm) {
+export function avisoMinisterio(st, hhmm, minutos = null) {
   const { fuente, corta } = fuentePrecios(st);
+  const diario = st?.backupVia === 'gps' || st?.backupOrigin === 'gps';
+  if (!diario && Number.isFinite(minutos) && minutos <= AVISO_DESDE_MIN) return null;
   return {
-    titulo: '⚠️ El Ministerio no responde',
+    titulo: '⚠️ Precios sin actualizar',
     detalle: hhmm ? `Precios de las ${hhmm} · ${corta}` : `Pueden no ser de ahora · ${corta}`,
-    ayuda: `Los precios pueden haber cambiado desde entonces. Fuente: ${fuente}`, // el texto completo, al pulsar o pasar el ratón
+    ayuda: `El Ministerio no responde y los precios pueden haber cambiado desde entonces. Fuente: ${fuente}`, // al pulsar o pasar el ratón
   };
 }
 
