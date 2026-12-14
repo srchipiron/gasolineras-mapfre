@@ -11,8 +11,9 @@ Quiero todo GRATIS y que funcione todo perfectamente», y «haz el taller más o
 | **Gaspar** | Prueba la app como Javi, arregla o mejora una cosa y la deja en pruebas | lunes a sábado, 5:29 | `papeles/gaspar.md` |
 | **Tere** | Revisa la semana, pasa pruebas a la web de verdad, vigila Club MAPFRE y mejora el taller | lunes y jueves, 14:52 | `papeles/tere.md` |
 | Vigía (GitHub, sin créditos) | Mira si la web responde y tiene precios de hoy; si no, correo a Javi | cada 3 horas | `.github/workflows/vigia.yml` |
-| Adheridas (GitHub, sin créditos) | Descarga la lista de adheridas del localizador de Club MAPFRE (con permiso de MAPFRE) y la publica en la rama `adheridas` si no viene a medias | cada mañana, 5:41 UTC | `.github/workflows/adheridas.yml` |
+| Adheridas (GitHub, sin créditos) | Descarga la lista de adheridas del localizador de Club MAPFRE (con permiso de MAPFRE) y la publica en la rama `adheridas` (manda siempre el mapa oficial; solo frena una descarga rota) | cada mañana, 5:41 UTC | `.github/workflows/adheridas.yml` |
 | Avisos (GitHub, sin créditos) | Condiciones que caducan, cambios en la web de Club MAPFRE, lista de adheridas vieja | cada mañana | `.github/workflows/avisos.yml` → incidencia «Avisos del taller» |
+| Avisar si algo falla (GitHub, sin créditos) | Si falla la copia de precios, la vigía, los avisos, las adheridas o CI en `main`/`desarrollo`: incidencia «Ha fallado: …» que menciona a Javi (correo); se cierra sola al volver a funcionar | al terminar cada una | `.github/workflows/fallos.yml` |
 | Banco de trampas (sin créditos) | Miles de casos del cálculo de tréboles y el candado de los porcentajes | en cada cambio | `test/trampas.test.js`, `test/candado.test.js` |
 
 Por qué tan pocos: Tréboles es pequeña (sin base de datos ni cuentas) y los créditos del plan de Javi son los mismos
@@ -56,7 +57,8 @@ si Javi ya lo creó en Render) → **`main`** (la de verdad: https://treboles.on
    dato (pasa en las sesiones de los agentes; le pasó a Tere el 7/12), haz tu turno normal, sin nada extra, y pon
    «sin dato de créditos» en tu línea del parte.
 2. **Recordar.** `docs/taller/LECCIONES.md`, `docs/taller/PENDIENTES.md`, tu último informe en `docs/taller/informes/` y
-   la incidencia «Avisos del taller» (`gh api 'repos/srchipiron/gasolineras-mapfre/issues?labels=aviso&state=open'`).
+   la incidencia «Avisos del taller» (`gh api 'repos/srchipiron/gasolineras-mapfre/issues?labels=aviso&state=open'`) y las
+   de «Ha fallado: …» (`labels=fallo`): una abierta es lo primero del turno.
 3. **Pensar antes de tocar**, en tres líneas para ti: qué vas a hacer, cómo sabrás que salió bien, qué podría romper.
 4. **Una causa, no un parche.** Reprodúcelo antes de arreglarlo. Cada arreglo, con su prueba en `test/`.
 5. **Comprobar con pruebas, no con fe.** `npm test` en verde y la app vista a 390×844 (Playwright, ver abajo) antes de
