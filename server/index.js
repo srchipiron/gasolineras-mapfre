@@ -9,7 +9,7 @@ import { StationStore } from './store.js';
 import { createMineturClient, DEFAULT_BASE_URL } from './minetur.js';
 import { createGeocoder, createRouter, createHistory } from './services.js';
 import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse, createDemoGeocoder, createDemoRouter, createDemoHistory } from './demo.js';
-import { createOfficialSource, createReviewedSource } from './adheridas.js';
+import { createOfficialSource, createReviewedSource, createRemoteOfficialSource, createNewestOfficialSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
 import { createCopiaLoader, byPriority, firstSuccess, DEFAULT_COPIA_URL } from './copia.js';
 import { createHistorialLoader } from './historial.js';
@@ -107,7 +107,13 @@ const deps = {
   history: demo ? createDemoHistory() : createHistory({ client, cacheDir: join(DATA_DIR, 'historico'), logger }),
   // Lista compartida de gasolineras adheridas (se versiona en el repositorio),
   // revisada sola con cada descarga del Ministerio (cambios de rótulo a otra cadena).
-  official: createReviewedSource(createOfficialSource(OFFICIAL_FILE), store),
+  // Si hay una más nueva en la rama `adheridas` (la descarga diaria del localizador), se usa esa.
+  official: createReviewedSource(
+    demo || env.ADHERIDAS_URL === 'off'
+      ? createOfficialSource(OFFICIAL_FILE)
+      : createNewestOfficialSource([createOfficialSource(OFFICIAL_FILE), createRemoteOfficialSource({ url: env.ADHERIDAS_URL || undefined, logger })]),
+    store,
+  ),
   // Publicar la lista para todos desde la app (Ajustes). Sin ADMIN_KEY no se puede.
   publish: env.ADMIN_KEY
     ? {

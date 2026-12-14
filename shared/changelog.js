@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.36.0',
+    date: '2026-12-14',
+    changes: [
+      'La lista de gasolineras adheridas se actualiza sola cada día desde el mapa oficial de Club MAPFRE (con permiso de MAPFRE). Si un día llega a medias, se queda la anterior.',
+    ],
+  },
+  {
     version: '1.35.1',
     date: '2026-12-14',
     changes: [
