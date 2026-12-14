@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.31.0',
+    date: '2026-12-14',
+    changes: [
+      'Histórico de precios propio: aunque el Ministerio siga caído, desde mañana vuelven la flecha de si un precio ha subido o bajado desde ayer y la tendencia del precio medio (se irá completando día a día hasta 15 días).',
+      'El recuadro del precio medio ya no se queda en «Recopilando… (1 de 15)»: con un solo día dice que desde mañana verás si sube o baja.',
+    ],
+  },
+  {
     version: '1.30.0',
     date: '2026-12-14',
     changes: [

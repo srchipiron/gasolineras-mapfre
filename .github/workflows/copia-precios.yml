@@ -1,6 +1,8 @@
 # Copia de precios: descarga los precios (del Ministerio o, si no responde, del Geoportal de Gasolineras, su web
 # oficial) y guarda la última lista buena en la rama `datos` (una sola confirmación, que se reescribe: el repositorio
 # no crece). Si el Ministerio cae y Render se reinicia, la app lee esta copia en vez de quedarse en blanco.
+# Junto a ella, un histórico propio (hoy.json, ayer.json, tendencia.json; ver server/historial.js) para la flecha de
+# «sube/baja desde ayer» y la tendencia del precio medio cuando el Ministerio no da sus datos diarios.
 # Gratis (repositorio público) y sin gastar créditos de Claude.
 #
 # Cómo se mantiene sola: GitHub se salta casi todas las ejecuciones programadas, así que no se depende de ellas.
@@ -49,13 +51,13 @@ jobs:
             rm -rf "$dir"
             espera=$CADA_FALLO_S
             echo "::group::Vuelta $vuelta ($(date -u +%H:%M) UTC)"
-            if node scripts/copia-precios.mjs "$dir/estaciones.json"; then
+            if node scripts/copia-precios.mjs "$dir/estaciones.json" && node scripts/historial-precios.mjs "$dir" "$RUNNER_TEMP/historial"; then
               origen=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).origen)' "$dir/estaciones.json")
               (
                 cd "$dir" && git init -q -b datos &&
                 git config user.name "srchipiron" &&
                 git config user.email "36317679+srchipiron@users.noreply.github.com" &&
-                git add estaciones.json && git commit -q -m "Copia de precios [skip ci]" &&
+                git add *.json && git commit -q -m "Copia de precios [skip ci]" &&
                 git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" datos
               ) && echo "Copia publicada (origen: $origen)." && espera=$CADA_OK_S \
                 || echo "::warning::No se ha podido publicar la copia; se prueba en la siguiente vuelta."

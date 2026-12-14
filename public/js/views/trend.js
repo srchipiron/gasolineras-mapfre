@@ -26,7 +26,11 @@ export function trendHtml(t, { fuel, open = false } = {}) {
   if (!t) return '';
   const name = fuelLabel(fuel);
   if (!t.summary?.trend) {
-    return html`<p class="trend-card muted small">📊 Recopilando el precio medio de ${name} en ${t.provinceName} de los últimos días (${t.days} de ${t.series.length})…</p>`;
+    // Con un solo día no hay con qué comparar (pasa cuando el Ministerio no da sus datos diarios y el histórico propio
+    // acaba de empezar): se dice cuándo habrá tendencia en vez de un «recopilando» que parece atascado.
+    return html`<p class="trend-card muted small">📊 Precio medio de ${name} en ${t.provinceName}: ${t.days < 2
+      ? 'a partir de mañana verás aquí si sube o baja.'
+      : html`recopilando los últimos días (${t.days} de ${t.series.length})…`}</p>`;
   }
   const s = t.summary;
   const txt = TREND_TEXT[s.trend];

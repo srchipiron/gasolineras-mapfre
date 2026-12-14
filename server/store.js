@@ -232,10 +232,16 @@ export class StationStore {
         }
         const t0 = Date.now();
         const [y, m, dd] = date.split('-').map(Number);
-        const parsed = parseResponse(await this.loadPrev(new Date(y, m - 1, dd, 12)));
-        this.prev = { date, byId: new Map(parsed.stations.map((s) => [s.id, s.prices])) };
-        try { this.onPrev?.(date, parsed.stations); } catch { /* no debe romper la descarga */ }
-        this.log.info?.(`Precios de ayer (${date}): ${parsed.stations.length} estaciones en ${Date.now() - t0} ms`);
+        const res = await this.loadPrev(new Date(y, m - 1, dd, 12), date);
+        if (res && !res.ListaEESSPrecio && res.prices && typeof res.prices === 'object') {
+          // Ya preparados ({ date, prices }): el histórico propio de la copia, cuando el Ministerio no responde.
+          this.prev = { date, byId: new Map(Object.entries(res.prices)) };
+        } else {
+          const parsed = parseResponse(res);
+          this.prev = { date, byId: new Map(parsed.stations.map((s) => [s.id, s.prices])) };
+          try { this.onPrev?.(date, parsed.stations); } catch { /* no debe romper la descarga */ }
+        }
+        this.log.info?.(`Precios de ayer (${date}): ${this.prev.byId.size} estaciones en ${Date.now() - t0} ms`);
         if (file) {
           await mkdir(dirname(file), { recursive: true });
           await writeFile(file, JSON.stringify({ date, prices: Object.fromEntries(this.prev.byId) })).catch(() => {});
