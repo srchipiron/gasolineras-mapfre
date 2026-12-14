@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.35.1',
+    date: '2026-12-14',
+    changes: [
+      'Arreglado: con la sincronización, un dispositivo con la app sin actualizar se recargaba sin parar al recibir el carnet. Ahora ignora los datos que no conoce y nunca recarga más de una vez cada 2 minutos.',
+    ],
+  },
+  {
     version: '1.35.0',
     date: '2026-12-14',
     changes: [

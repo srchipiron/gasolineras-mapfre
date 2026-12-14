@@ -1222,7 +1222,11 @@ function importFromMap(code) {
 async function init() {
   // Sincronización con otros dispositivos (si hay código): al llegar cambios de otro, se recarga con ellos.
   iniciarSync({
-    onTraer: () => { toast('🔄 Datos traídos de tu otro dispositivo', 2000); setTimeout(() => location.reload(), 900); },
+    onTraer: ({ recargar = true } = {}) => {
+      if (!recargar) return toast('🔄 Han llegado datos de tu otro dispositivo: se verán al volver a abrir la app', 4000);
+      toast('🔄 Datos traídos de tu otro dispositivo', 2000);
+      setTimeout(() => location.reload(), 900);
+    },
     onEstado: pintarEstadoSync,
   });
   // Accesos directos del icono de la app (?accion=carnet|cerca|repostaje|ruta).
