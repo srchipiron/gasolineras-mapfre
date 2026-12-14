@@ -18,6 +18,7 @@ import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle 
 let lastImport = null; // resultado del último emparejado, pendiente de guardar
 let importing = false; // emparejando ahora mismo
 let importError = null; // último error al importar (se mantiene al repintar Ajustes)
+const NOVEDADES_A_LA_VISTA = 3;
 const WAITING = '<p class="muted">⏳ Emparejando con las gasolineras del Ministerio… (si el servidor estaba dormido, tarda hasta un minuto)</p>';
 
 function officialSection(ctx) {
@@ -31,9 +32,9 @@ function officialSection(ctx) {
   const ov = Object.values(state.settings.overrides);
   return html`
     <h3>Gasolineras adheridas a Club MAPFRE</h3>
-    <p class="small">Solo cuentan como adheridas las gasolineras de la <b>lista oficial del mapa de Club MAPFRE</b> («Más EESS colaboradoras» y «Gasolinera Repsol», importadas desde el HAR) y las que marques tú. Nada se deduce por la marca ni de otras webs. En la lista puedes filtrar por tipo, como en el mapa oficial.</p>
+    <p class="small">Solo cuentan como adheridas las gasolineras de la <b>lista oficial del mapa de Club MAPFRE</b> («Más EESS colaboradoras» y «Gasolinera Repsol»), que se descarga sola cada día, y las que marques tú. Nada se deduce por la marca ni de otras webs. En la lista puedes filtrar por tipo, como en el mapa oficial.</p>
     <div class="kpis">
-      <div class="kpi"><span class="label">Más EESS colaboradoras</span><strong>${byTipo.colaboradora ?? 0}</strong><span class="small">${total ? `de ${total} en la lista oficial` : 'sin importar'}</span></div>
+      <div class="kpi"><span class="label" title="Más EESS colaboradoras">Más EESS</span><strong>${byTipo.colaboradora ?? 0}</strong><span class="small">${total ? `colaboradoras, de ${total} en la lista` : 'sin importar'}</span></div>
       <div class="kpi"><span class="label">Gasolinera Repsol</span><strong>${byTipo.repsol ?? 0}</strong><span class="small">del mapa oficial</span></div>
       <div class="kpi"><span class="label">Marcadas a mano</span><strong>${ov.filter((v) => v === 'in').length} / ${ov.filter((v) => v === 'out').length}</strong><span class="small">adheridas / no adheridas</span></div>
     </div>
@@ -44,6 +45,8 @@ function officialSection(ctx) {
 
     <label class="chip"><input type="checkbox" data-k="markMode" ${state.settings.markMode ? 'checked' : ''}> Modo marcar: botón «＋ Adherida» / «✓ Adherida» en cada gasolinera de la lista</label>
 
+    <details class="manual" id="actualizar-a-mano" ${lastImport || importing || importError ? 'open' : ''}>
+    <summary>🛠️ Actualizar la lista a mano <span class="muted">(no hace falta: se actualiza sola cada día)</span></summary>
     <fieldset class="rule on" id="update-list">
       <legend><b>🔄 Actualizar la lista desde el mapa oficial</b></legend>
       <p class="small">Con un clic, en el ordenador (Chrome, Edge o Firefox). La primera vez:</p>
@@ -89,7 +92,8 @@ function officialSection(ctx) {
       <button type="button" class="btn" id="export-list">Descargar lista (adheridas.json)</button>
       ${Object.keys(local.stations).length || local.provinces.length ? html`<button type="button" class="btn danger" id="clear-local">Borrar lo importado aquí</button>` : ''}
     </div>
-    <p class="small muted">«Descargar lista» une la lista compartida, lo importado aquí y tus marcas. Pásame ese fichero y lo subo al repositorio para que lo veas en todos tus dispositivos.</p>`;
+    <p class="small muted">«Descargar lista» une la lista compartida, lo importado aquí y tus marcas. Pásame ese fichero y lo subo al repositorio para que lo veas en todos tus dispositivos.</p>
+    </details>`;
 }
 
 function publishHtml(ctx, merged) {
@@ -231,6 +235,12 @@ const VERSION_TEXT = {
 
 /** Registro de cambios y versión instalada frente a la publicada. */
 function changelogHtml(st) {
+  // Las 3 últimas a la vista; el resto plegado (el historial entero hacía Ajustes de 20.000 px).
+  const entrada = (e) => html`
+        <li class="${e.version === APP_VERSION ? 'current' : ''}">v${e.version} · ${date(e.date)}${e.version === APP_VERSION ? ' (la tuya)' : ''}${
+          published && e.version === published && published !== APP_VERSION ? ' (publicada)' : ''}
+          <ul>${e.changes.map((c) => html`<li>${c}</li>`)}</ul>
+        </li>`;
   const published = st?.version ?? null;
   const status = versionStatus(APP_VERSION, published);
   return html`
@@ -238,11 +248,9 @@ function changelogHtml(st) {
     <p class="small">Esta app: <b>v${APP_VERSION}</b> · Publicada en el servidor: <b>${published ? `v${published}` : '—'}</b><br>
       <span class="${status === 'same' ? 'ok-text' : status === 'unknown' ? 'muted' : 'warn'}">${VERSION_TEXT[status]}</span></p>
     <div class="changelog small">
-      <ol>${CHANGELOG.map((e) => html`
-        <li class="${e.version === APP_VERSION ? 'current' : ''}">v${e.version} · ${date(e.date)}${e.version === APP_VERSION ? ' (la tuya)' : ''}${
-          published && e.version === published && published !== APP_VERSION ? ' (publicada)' : ''}
-          <ul>${e.changes.map((c) => html`<li>${c}</li>`)}</ul>
-        </li>`)}</ol>
+      <ol>${CHANGELOG.slice(0, NOVEDADES_A_LA_VISTA).map(entrada)}</ol>
+      ${CHANGELOG.length > NOVEDADES_A_LA_VISTA ? html`<details><summary>Ver las ${CHANGELOG.length - NOVEDADES_A_LA_VISTA} versiones anteriores</summary>
+        <ol start="${NOVEDADES_A_LA_VISTA + 1}">${CHANGELOG.slice(NOVEDADES_A_LA_VISTA).map(entrada)}</ol></details>` : ''}
     </div>`;
 }
 
