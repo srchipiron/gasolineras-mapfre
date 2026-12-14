@@ -104,6 +104,12 @@ function statsHtml(s) {
     </div>`;
 }
 
+/** Bajo la tarjeta de una abierta: la que habría sido mejor, pero está cerrada ahora. */
+export function closedAlt(r, what) {
+  if (!r) return '';
+  return html`<span class="small closed-alt">🔒 Mejor, pero cerrada ahora: ${r.station.brand} (${what}, ${km(r.station.offRouteKm ?? r.station.distanceKm)})</span>`;
+}
+
 export function summaryHtml(s, {
   litres, fuel, program, capLeft = Infinity, onlyMapfre = false, officialCount = 0, comparison = null, tipo = 'all', radiusKm = null,
   company = false, companyCmp = null,
@@ -122,7 +128,7 @@ export function summaryHtml(s, {
   if (company) return companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp: companyCmp ?? {}, tv, radiusKm });
   const c = comparison ?? {};
   const [inTitle, outTitle] = FILTER_TITLES[tipo] ?? FILTER_TITLES.all;
-  const card = (r, title, cls) => r
+  const card = (r, title, cls, closed = null) => r
     ? html`<button class="best ${cls} branded b-${brandStyle(r.station.brand).key}" data-open="${r.station.id}">
         <span class="label">${title}</span>
         <strong>${brandTile(r.station.brand, 'xs')}${r.station.brand}</strong>
@@ -130,6 +136,7 @@ export function summaryHtml(s, {
         <span class="big">${eurL(r.effective)}</span>
         <span class="small">${r.mapfre ? html`surtidor ${eurL(r.price)} · ${pct(r.percent)} en tréboles` : 'precio en surtidor, sin tréboles'}</span>
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>
+        ${closedAlt(closed, eurL(closed?.effective))}
       </button>`
     : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna en la zona</span></div>`;
 
@@ -149,8 +156,8 @@ export function summaryHtml(s, {
   }
   return html`
     <div class="best-grid">
-      ${card(i, inTitle, 'mapfre')}
-      ${card(o, outTitle, 'other')}
+      ${card(i, inTitle, 'mapfre', c.closedIn)}
+      ${card(o, outTitle, 'other', c.closedOut)}
     </div>
     ${verdict}
     <p class="small muted">Coste real = ${litres} L al precio con tréboles + el combustible de ir y volver a la gasolinera. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>
@@ -168,13 +175,14 @@ export function summaryHtml(s, {
  */
 function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, radiusKm }) {
   const b = cmp.best, ch = cmp.cheapest;
-  const card = (r, title, cls, big, line) => r
+  const card = (r, title, cls, big, line, closed = null, closedWhat = '') => r
     ? html`<button class="best ${cls} branded b-${brandStyle(r.station.brand).key}" data-open="${r.station.id}">
         <span class="label">${title}</span>
         <strong>${brandTile(r.station.brand, 'xs')}${r.station.brand}</strong>
-        <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}</span>
+        <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}${closedNote(r.open)}</span>
         <span class="big">${big}</span>
         <span class="small">${line}</span>
+        ${closedAlt(closed, closedWhat)}
       </button>`
     : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna en la zona</span></div>`;
   let verdict;
@@ -190,8 +198,8 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
   }
   return html`
     <div class="best-grid">
-      ${card(b, 'Mejor para ti (más tréboles)', 'mapfre', b ? `+${num2(b.treboles)} 🍀` : '', b ? html`surtidor ${eurL(b.price)} · ${pct(b.percent)} en tréboles` : '')}
-      ${card(ch, 'Más barata para la empresa', 'other', ch ? eurL(ch.price) : '', ch ? (ch.treboles > 0 ? html`+${num2(ch.treboles)} tréboles para ti` : 'sin tréboles para ti') : '')}
+      ${card(b, 'Mejor para ti (más tréboles)', 'mapfre', b ? `+${num2(b.treboles)} 🍀` : '', b ? html`surtidor ${eurL(b.price)} · ${pct(b.percent)} en tréboles` : '', cmp.closedBest, cmp.closedBest ? `+${num2(cmp.closedBest.treboles)} 🍀` : '')}
+      ${card(ch, 'Más barata para la empresa', 'other', ch ? eurL(ch.price) : '', ch ? (ch.treboles > 0 ? html`+${num2(ch.treboles)} tréboles para ti` : 'sin tréboles para ti') : '', cmp.closedCheapest, cmp.closedCheapest ? eurL(cmp.closedCheapest.price) : '')}
     </div>
     ${verdict}
     <p class="small muted">Coche de empresa: el carburante no sale de tu bolsillo. La lista pone primero las que más tréboles te dan y, entre iguales, la que menos le cuesta a la empresa (${litres} L más el desvío).</p>

@@ -192,11 +192,14 @@ export function inOfficialFilter(r, tipo = 'all') {
 export function compareFilter(list, { tipo = 'all' } = {}) {
   const inside = list.filter((r) => inOfficialFilter(r, tipo));
   const outside = list.filter((r) => !inOfficialFilter(r, tipo));
-  const bestIn = minBy(inside, 'totalCost');
-  const bestOut = minBy(outside, 'totalCost');
+  const [bestIn, closedIn] = bestOpen(inside, (l) => minBy(l, 'totalCost'));
+  const [bestOut, closedOut] = bestOpen(outside, (l) => minBy(l, 'totalCost'));
   return {
     bestIn,
     bestOut,
+    // La mejor de cada lado, si está cerrada ahora (se avisa en la tarjeta de la abierta que se aconseja en su lugar).
+    closedIn,
+    closedOut,
     saving: bestIn && bestOut ? bestOut.totalCost - bestIn.totalCost : null,
     insideCount: inside.length,
     outsideCount: outside.length,
@@ -204,18 +207,33 @@ export function compareFilter(list, { tipo = 'all' } = {}) {
 }
 
 /**
+ * La mejor de una lista entre las que están abiertas ahora (o de horario desconocido). Si la mejor de todas está
+ * cerrada, la devuelve aparte para avisar. Si no hay ninguna abierta, la mejor de todas (con su «cerrada ahora»).
+ * @returns {[object|null, object|null]} [la que se aconseja, la mejor cerrada o null]
+ */
+export function bestOpen(list, pick) {
+  const best = pick(list) ?? null;
+  if (!best || best.open !== false) return [best, null];
+  const open = pick(list.filter((r) => r.open !== false)) ?? null;
+  return open ? [open, best] : [best, null];
+}
+
+/**
  * Coche de empresa: la empresa paga el surtidor (sin descontar tréboles, que
  * son tuyos). La mejor para ti es la del filtro que más tréboles te da; se
  * compara con la que menos le costaría a la empresa para ver la diferencia.
+ * Como en compareFilter, se aconsejan las abiertas ahora.
  */
 export function compareCompany(list, { tipo = 'all' } = {}) {
   const inside = list.filter((r) => inOfficialFilter(r, tipo) && r.treboles > 0)
     .sort(COMPARATORS.treboles);
-  const best = inside[0] ?? null;
-  const cheapest = minBy(list, 'pumpCost');
+  const [best, closedBest] = bestOpen(inside, (l) => l[0]);
+  const [cheapest, closedCheapest] = bestOpen(list, (l) => minBy(l, 'pumpCost'));
   return {
     best,
     cheapest,
+    closedBest,
+    closedCheapest,
     // Lo que paga de más la empresa por ir a la tuya en vez de a la más barata.
     extraForCompany: best && cheapest ? best.pumpCost - cheapest.pumpCost : null,
     insideCount: inside.length,
