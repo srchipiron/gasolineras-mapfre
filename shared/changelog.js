@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.36.1',
+    date: '2026-12-14',
+    changes: [
+      'La lista de adheridas sigue siempre al mapa oficial de Club MAPFRE: cada día se quitan las que MAPFRE quita y se añaden las que añade, aunque sean muchas. Solo se ignora una descarga rota.',
+    ],
+  },
+  {
     version: '1.36.0',
     date: '2026-12-14',
     changes: [

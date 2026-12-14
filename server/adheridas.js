@@ -265,9 +265,10 @@ export const DEFAULT_ADHERIDAS_URL = 'https://raw.githubusercontent.com/srchipir
 /**
  * La lista que descarga cada día GitHub Actions del localizador oficial (rama
  * `adheridas`, ver .github/workflows/adheridas.yml). Se pide como mucho una vez
- * cada `refreshMs`; si falla, se sigue con la última buena.
+ * cada `refreshMs`; si falla, se sigue con la última buena y se reintenta a los
+ * `retryMs` (así un arranque sin red no deja la lista vieja una hora).
  */
-export function createRemoteOfficialSource({ url = DEFAULT_ADHERIDAS_URL, refreshMs = 60 * 60 * 1000, fetchFn = fetch, now = () => Date.now(), logger = console } = {}) {
+export function createRemoteOfficialSource({ url = DEFAULT_ADHERIDAS_URL, refreshMs = 60 * 60 * 1000, retryMs = 5 * 60 * 1000, fetchFn = fetch, now = () => Date.now(), logger = console } = {}) {
   let data = null;
   let at = -Infinity;
   let pending = null;
@@ -275,15 +276,16 @@ export function createRemoteOfficialSource({ url = DEFAULT_ADHERIDAS_URL, refres
     async get() {
       if (now() - at < refreshMs) return data;
       pending ??= (async () => {
+        let ok = false;
         try {
           const r = await fetchFn(url, { signal: AbortSignal.timeout(20000) });
           if (!r.ok) throw new Error(`respondió ${r.status}`);
           const next = normalizeOfficial(await r.json());
-          if (Object.keys(next.stations).length) data = next;
+          if (Object.keys(next.stations).length) { data = next; ok = true; }
         } catch (err) {
           logger.warn?.(`Lista de adheridas diaria: ${err.message}`);
         } finally {
-          at = now();
+          at = ok ? now() : now() - refreshMs + retryMs;
           pending = null;
         }
         return data;
