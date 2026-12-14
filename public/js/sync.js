@@ -5,8 +5,8 @@ import { KEYS, alGuardar } from './store.js';
 import { normalizarCodigo, nuevoCodigo, proyectar, huella, sincronizarUnaVez, crearServidor } from '/shared/sincronizar.js';
 
 const META = 'gm.sync.v1'; // { codigo, ts: { clave: ms }, huellas: { clave: huella }, ultima: iso, error: texto }
-// Todo menos la última búsqueda (se vuelve a descargar) y el carnet (se queda solo en este dispositivo, ver card.js).
-export const CLAVES_SYNC = Object.values(KEYS).filter((k) => k !== KEYS.lastNearby && k !== KEYS.card);
+// Todo menos la última búsqueda (se vuelve a descargar). El carnet también viaja (cifrado, como lo demás).
+export const CLAVES_SYNC = Object.values(KEYS).filter((k) => k !== KEYS.lastNearby);
 const ESPERA_MS = 4000; // tras un cambio, se sube a los pocos segundos (varios cambios seguidos van juntos)
 
 const servidor = crearServidor();
@@ -48,11 +48,15 @@ function apuntarCambios(meta, ahora = Date.now()) {
   meta.huellas ??= {};
   let hay = false;
   for (const k of CLAVES_SYNC) {
-    const h = huella(proyectar(k, leerClave(k), KEYS.settings));
+    const valor = leerClave(k);
+    const h = huella(proyectar(k, valor, KEYS.settings));
     if (meta.huellas[k] !== h) {
+      // Un dato que nunca se había sincronizado y aquí está vacío (el carnet, la primera vez) no es un cambio:
+      // con fecha 0 no pisa lo que haya en el otro dispositivo.
+      const nuevoYVacio = !(k in meta.huellas) && valor == null;
       meta.huellas[k] = h;
-      meta.ts[k] = ahora;
-      hay = true;
+      meta.ts[k] = nuevoYVacio ? 0 : ahora;
+      hay ||= !nuevoYVacio;
     }
   }
   return hay;
