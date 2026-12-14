@@ -1084,3 +1084,7 @@ select option:checked { background-color: var(--surface-2); }
 .best-strip-btn .pr { font-weight: 800; font-size: 1.05rem; }
 .best-strip-btn .km { font-size: 0.8rem; color: var(--muted); }
 @media (min-width: 900px) { .best-strip { display: none !important; } }
+
+/* ---------- sincronizar entre dispositivos ---------- */
+.sync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.06em; user-select: all; }
+.sync-code-input { flex: 1 1 14em; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.06em; }

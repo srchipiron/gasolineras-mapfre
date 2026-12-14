@@ -22,6 +22,8 @@ import { renderLog, exportLogCsv } from './views/log.js';
 import { renderSettings, importEntries } from './views/settings.js';
 import { openRefuel } from './views/refuel.js';
 import { openCard } from './views/card.js';
+import { iniciarSync } from './sync.js';
+import { pintarEstadoSync } from './views/sincronizar.js';
 import {
   enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, byBrand, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
@@ -613,7 +615,9 @@ function renderFreshness() {
   const listDays = o?.updatedAt ? (Date.now() - new Date(`${o.updatedAt}T12:00:00`).getTime()) / 86400000 : null;
   const listOld = listDays != null && listDays > 60;
   el.className = `freshness small ${old ? 'warn' : ''}`;
+  const src = fuentePrecios(state.status);
   el.innerHTML = html`<span title="Precios del Ministerio para la Transición Ecológica${fecha ? `: ${fecha}` : ''}">⏱ Precios: <b>${prices}</b></span>
+    ${src.origen ? html`<span title="${src.fuente}">📡 Origen: <b>${src.origen}</b></span>` : ''}
     <span class="${listOld ? 'warn' : ''}" title="Lista de gasolineras adheridas del mapa oficial de Club MAPFRE">🍀 Adheridas: <b>${list}</b>${listOld ? html` · <a href="#" data-update-list>actualizar</a>` : ''}</span>`;
   renderMinisterioBanner(d, min);
   el.querySelector('[data-update-list]')?.addEventListener('click', (e) => {
@@ -1213,6 +1217,11 @@ function importFromMap(code) {
 }
 
 async function init() {
+  // Sincronización con otros dispositivos (si hay código): al llegar cambios de otro, se recarga con ellos.
+  iniciarSync({
+    onTraer: () => { toast('🔄 Datos traídos de tu otro dispositivo', 2000); setTimeout(() => location.reload(), 900); },
+    onEstado: pintarEstadoSync,
+  });
   // Accesos directos del icono de la app (?accion=carnet|cerca|repostaje|ruta).
   const params = new URLSearchParams(location.search);
   const accion = params.get('accion');

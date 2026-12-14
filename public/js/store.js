@@ -23,13 +23,26 @@ function read(key, fallback) {
   }
 }
 
+// Quien quiera enterarse de cada cambio guardado (la sincronización entre dispositivos, ver sync.js).
+const oyentes = new Set();
+export function alGuardar(fn) {
+  oyentes.add(fn);
+  return () => oyentes.delete(fn);
+}
+function avisar(key, value) {
+  for (const fn of oyentes) {
+    try { fn(key, value); } catch { /* un oyente no rompe el guardado */ }
+  }
+}
+
 function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    return true;
   } catch {
     return false;
   }
+  avisar(key, value);
+  return true;
 }
 
 export const DEFAULT_SETTINGS = {
@@ -121,6 +134,7 @@ export const loadCard = () => read(KEYS.card, null);
 export function saveCard(card) {
   if (!card) {
     try { localStorage.removeItem(KEYS.card); } catch { /* nada */ }
+    avisar(KEYS.card, null);
     return true;
   }
   return write(KEYS.card, card);

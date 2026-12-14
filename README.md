@@ -56,6 +56,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **¿Te llegaron los tréboles?**: a los 10 días de cada repostaje la app te pregunta. Si no llegaron, te dice hasta qué día puedes reclamarlos (30 días) y qué datos pide Club MAPFRE.
 - Todo se guarda en tu dispositivo; no hay cuentas ni se envía nada a terceros.
 - **Copia de seguridad** (Ajustes): guarda en un fichero tu lista oficial importada, favoritas, repostajes, carnet, vehículos y ajustes, y cárgala en otro móvil, otro navegador o la app instalada (en iPhone la app de la pantalla de inicio no comparte datos con Safari). En el móvil se comparte por WhatsApp, correo o Archivos.
+- **Sincronizar entre dispositivos** (Ajustes), sin registro: «Crear código» en uno y abrir el enlace (o escribir el código) en el otro. Favoritas, repostajes, vehículos, ajustes, notas y lista importada se mantienen iguales en el móvil y en el PC. Se cifran en el dispositivo con el código (AES-256) antes de guardarse en Supabase (proyecto gratuito «treboles», tabla `sync`, solo dos funciones públicas); sin el código no se pueden leer. El carnet no viaja. La vigía consulta Supabase cada 3 horas para que no se pause.
 
 **Técnicas**
 - PWA: se instala en la pantalla de inicio y funciona sin conexión con los últimos datos vistos. Al mantener pulsado el icono hay accesos directos («Carnet», «Cerca», «Repostaje», «Ruta»), y la app avisa cuando hay una versión nueva.

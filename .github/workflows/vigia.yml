@@ -45,3 +45,14 @@ jobs:
             ' "$estado" "$sitio" || mal=1
           done
           exit $mal
+      # Supabase gratuito pausa los proyectos que pasan 7 días sin uso: una consulta cada 3 horas lo mantiene despierto
+      # (si se pausa, la sincronización entre dispositivos deja de ir hasta que Javi lo reactiva). Pregunta por un id de
+      # ceros, que no existe: no lee ni escribe datos de nadie.
+      - name: Mantener despierta la sincronización (Supabase)
+        run: |
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST \
+            "https://vbbgtdbsvrzvxubmvfwo.supabase.co/rest/v1/rpc/sync_get" \
+            -H "apikey: sb_publishable_JQod-tymtRkZ7a022LzMOg_qrliZTlg" -H "Content-Type: application/json" \
+            -d '{"p_id":"0000000000000000000000000000000000000000000000000000000000000000"}' || echo 000)
+          if [ "$codigo" != "200" ]; then echo "::error::La sincronización (Supabase) no responde ($codigo): mira si el proyecto «treboles» está pausado."; exit 1; fi
+          echo "Sincronización despierta."
