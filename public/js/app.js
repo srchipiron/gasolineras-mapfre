@@ -35,6 +35,7 @@ import {
 } from '/shared/treboles.js';
 import { boostReminderIcs } from '/shared/ics.js';
 import { selectVehicle, syncActiveVehicle } from '/shared/vehiculos.js';
+import { iniciarAtras } from './atras.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const DEFAULT_CENTER = { lat: 40.4168, lon: -3.7038, label: 'Madrid (ubicación por defecto)' };
@@ -1036,9 +1037,11 @@ function openDetail(st) {
 }
 
 // ---------------------------------------------------------------- pestañas
+let atras = null; // botón «atrás»: ver atras.js
 function selectTab(tab) {
   const prev = state.tab;
   state.tab = tab;
+  atras?.alCambiarPestana(tab);
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   document.querySelectorAll('section.tab').forEach((sec) => { sec.hidden = sec.dataset.tab !== tab; });
   const franja = $('#best-strip');
@@ -1226,6 +1229,7 @@ async function init() {
   const params = new URLSearchParams(location.search);
   const accion = params.get('accion');
   if (accion) history.replaceState(null, '', location.pathname);
+  atras = iniciarAtras({ dialogs: ['detail', 'refuel', 'card'].map((id) => $(`#${id}`)), volverACerca: () => selectTab('results') });
   bindControls();
   if (accion === 'importar-mapa') importFromMap(params.get('captura'));
   // El carnet se abre al momento, sin esperar a los precios.

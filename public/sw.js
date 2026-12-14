@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v63';
+const VERSION = 'v64';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 const SHELL = [
@@ -10,6 +10,7 @@ const SHELL = [
   '/manifest.webmanifest',
   '/css/app.css',
   '/js/app.js',
+  '/js/atras.js',
   '/js/api.js',
   '/js/chart.js',
   '/js/format.js',

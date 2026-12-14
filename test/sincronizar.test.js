@@ -139,3 +139,16 @@ test('el cliente de Supabase llama a las dos funciones con la clave pública y e
   const roto = crearServidor({ fetchFn: async () => ({ ok: false, status: 503 }) });
   await assert.rejects(roto.leer('a'.repeat(64)), /503/);
 });
+
+test('un carnet vacío que nunca se había sincronizado (fecha 0) no borra el del otro dispositivo', () => {
+  const pc = { data: { 'gm.card.v1': null }, ts: { 'gm.card.v1': 0 } };
+  const movil = { data: { 'gm.card.v1': { number: '1' } }, ts: { 'gm.card.v1': 1700 } };
+  // El PC sube primero (sin carnet) y luego llega el móvil: gana el carnet.
+  const tras = mezclar(pc, null);
+  const m = mezclar(movil, { data: tras.data, ts: tras.ts });
+  assert.deepEqual(m.data['gm.card.v1'], { number: '1' });
+  assert.equal(m.subir, true);
+  // Al revés: el móvil ya lo subió y el PC lo recibe.
+  const alPc = mezclar(pc, { data: movil.data, ts: movil.ts });
+  assert.deepEqual(alPc.traer, ['gm.card.v1']);
+});

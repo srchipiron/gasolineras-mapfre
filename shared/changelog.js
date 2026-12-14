@@ -8,6 +8,17 @@
 
 export const CHANGELOG = [
   {
+    version: '1.34.0',
+    date: '2026-12-14',
+    changes: [
+      'El botón «atrás» del móvil cierra la ficha, el repostaje o el carnet, y desde otra pestaña vuelve a «Cerca». Antes te sacaba de la app.',
+      'Ficha: «Cómo llegar», «Repostaje» y «Favorita» arriba del todo, sin tener que bajar.',
+      'La sincronización lleva también el carnet (cifrado, como lo demás).',
+      'Ajustes → Tus vehículos: el botón para elegir el vehículo en uso ya no sale descolocado.',
+      'Los desplegables («Ver 8 marcas más», «Mis rutas»…) son más fáciles de tocar.',
+    ],
+  },
+  {
     version: '1.33.0',
     date: '2026-12-14',
     changes: [
