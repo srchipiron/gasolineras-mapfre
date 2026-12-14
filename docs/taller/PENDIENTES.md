@@ -20,7 +20,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
   workflows only».
 - **Que GitHub borre solo las ramas juntadas** (los agentes no pueden borrarlas desde la nube): repositorio →
   Settings → General → «Automatically delete head branches». Y borrar a mano la rama `taller-autonomo`, que ya está juntada.
-- La lista de adheridas es del 19/11/2026: actualizarla con «Enviar a Tréboles» antes de mediados de enero.
+- La lista de adheridas se descarga sola cada día desde el 14/12/2026 (`adheridas.yml`, permiso de MAPFRE según Javi). Si la acción falla, «Enviar a Tréboles» sigue valiendo.
 
 ## Errores abiertos
 

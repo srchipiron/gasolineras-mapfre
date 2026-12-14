@@ -1,0 +1,54 @@
+# Lista de gasolineras adheridas: cada día la descarga del localizador oficial de Club MAPFRE (con permiso de
+# MAPFRE), la empareja con las gasolineras del Ministerio y la guarda en la rama `adheridas` (una sola confirmación,
+# que se reescribe). El servidor usa esa lista si es más nueva que config/adheridas.json (server/adheridas.js).
+# Si el localizador devuelve una lista a medias (muchas menos que ayer), no se publica y se queda la anterior.
+# Credenciales: secretos MAPFRE_USUARIO y MAPFRE_CLAVE si existen; si no, las de la propia página del mapa.
+name: Adheridas
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adheridas
+  cancel-in-progress: false
+
+jobs:
+  descargar:
+    name: Descargar la lista de adheridas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gasolineras del Ministerio (copia de la rama datos) y lista anterior
+        run: |
+          mkdir -p data salida
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/${REPO}/datos/estaciones.json" -o data/estaciones.json
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/${REPO}/adheridas/adheridas.json" -o anterior.json \
+            || cp config/adheridas.json anterior.json
+      - name: Descargar del localizador de Club MAPFRE
+        env:
+          MAPFRE_USUARIO: ${{ secrets.MAPFRE_USUARIO }}
+          MAPFRE_CLAVE: ${{ secrets.MAPFRE_CLAVE }}
+        run: node scripts/descargar-adheridas.mjs mapa.json
+      - name: Emparejar con el Ministerio y comprobar
+        run: >-
+          node scripts/importar-adheridas.mjs --reemplazar --toda-espana
+          --datos data/estaciones.json --salida salida/adheridas.json --comprobar-con anterior.json mapa.json
+      - name: Publicar en la rama adheridas
+        run: |
+          cd salida && git init -q -b adheridas &&
+          git config user.name "srchipiron" &&
+          git config user.email "36317679+srchipiron@users.noreply.github.com" &&
+          git add adheridas.json && git commit -q -m "Lista de adheridas del $(date -u +%F) [skip ci]" &&
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" adheridas

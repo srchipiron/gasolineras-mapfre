@@ -17,6 +17,9 @@
 //                           cuentan como completas todas las provincias
 //   --reemplazar            empieza de cero en vez de añadir a la lista actual
 //   --datos ruta.json       caché de estaciones del Ministerio (data/estaciones.json)
+//   --salida ruta.json      dónde guardar la lista (por defecto config/adheridas.json)
+//   --comprobar-con ruta    lista anterior: si la nueva tiene muchas menos, no se guarda
+//                           (sale con código 2; lo usa la descarga diaria)
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -25,9 +28,10 @@ import { join } from 'node:path';
 import { parseLocatorPayload } from '../shared/locator.js';
 import { matchEntries, provinceSummary, normalizeOfficial } from '../server/adheridas.js';
 import { createMineturClient, parseResponse } from '../server/minetur.js';
+import { motivoParaNoPublicar } from '../server/localizador.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const OUT = join(ROOT, 'config', 'adheridas.json');
+const CONFIG = join(ROOT, 'config', 'adheridas.json');
 
 const args = process.argv.slice(2);
 const opt = (name) => {
@@ -45,6 +49,8 @@ const flag = (name) => {
 };
 const provinciasArg = opt('--provincias');
 const datos = opt('--datos') ?? join(ROOT, 'data', 'estaciones.json');
+const OUT = opt('--salida') ?? CONFIG;
+const comprobarCon = opt('--comprobar-con');
 const reemplazar = flag('--reemplazar');
 const todaEspana = flag('--toda-espana');
 if (!args.length) {
@@ -69,7 +75,7 @@ async function loadStations() {
   return parseResponse(await createMineturClient().fetchAll()).stations;
 }
 
-const current = reemplazar ? normalizeOfficial({}) : normalizeOfficial(JSON.parse(await readFile(OUT, 'utf8')));
+const current = reemplazar ? normalizeOfficial({}) : normalizeOfficial(JSON.parse(await readFile(existsSync(OUT) ? OUT : CONFIG, 'utf8')));
 const entries = [];
 const exported = [];
 for (const f of args) {
@@ -102,6 +108,14 @@ if (todaEspana) stations.forEach((s) => s.idProvincia && provinces.add(s.idProvi
 next.provinces = [...provinces].sort();
 next.updatedAt = new Date().toISOString().slice(0, 10);
 next.source = 'Localizador de Club MAPFRE (mapfretecuidamos.com/gasolineras)';
+if (comprobarCon) {
+  const anterior = existsSync(comprobarCon) ? normalizeOfficial(JSON.parse(await readFile(comprobarCon, 'utf8'))) : null;
+  const motivo = motivoParaNoPublicar(Object.keys(next.stations).length, anterior ? Object.keys(anterior.stations).length : 0);
+  if (motivo) {
+    console.error(`No guardo la lista: ${motivo}. Se queda la anterior.`);
+    process.exit(2);
+  }
+}
 await writeFile(OUT, serialize(next));
 
 const totals = {};
@@ -112,4 +126,4 @@ if (unmatched.length) {
   console.log('Sin emparejar (revísalas a mano):');
   for (const u of unmatched.slice(0, 50)) console.log(`  - ${u.nombre} · ${u.direccion}, ${u.localidad} (${u.lat}, ${u.lon})`);
 }
-console.log(`Lista guardada en config/adheridas.json: ${Object.keys(next.stations).length} estaciones, provincias ${next.provinces.join(', ') || '—'}.`);
+console.log(`Lista guardada en ${OUT === CONFIG ? 'config/adheridas.json' : OUT}: ${Object.keys(next.stations).length} estaciones, provincias ${next.provinces.join(', ') || '—'}.`);

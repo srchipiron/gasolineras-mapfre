@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import {
+  credencialesEnCodigo, scriptsPropios, credencialesDeLaPagina, descargarLocalizador, motivoParaNoPublicar,
+  PAGINA, SERVICIO, MINIMO_ESTACIONES,
+} from '../server/localizador.js';
+import { createRemoteOfficialSource, createNewestOfficialSource } from '../server/adheridas.js';
+import { revisarFechas } from '../scripts/avisos.mjs';
+
+const muestra = readFileSync(new URL('./fixtures/localizador-sample.json', import.meta.url), 'utf8');
+const resp = (body, status = 200) => ({ ok: status < 400, status, text: async () => body, json: async () => JSON.parse(body) });
+
+test('lee el usuario y la contraseña del código de la página', () => {
+  assert.deepEqual(credencialesEnCodigo('var a=1;let username="u1",x;const password=\'p-2\';'), { usuario: 'u1', clave: 'p-2' });
+  assert.equal(credencialesEnCodigo('var nada=1;'), null);
+});
+
+test('solo mira los scripts del propio sitio', () => {
+  const html = '<script src="https://cdn.cookielaw.org/x.js"></script><script id="a" src="/inc/js/app.js?ver=1&amp;b=2"></script>';
+  assert.deepEqual(scriptsPropios(html), ['https://www.mapfretecuidamos.com/inc/js/app.js?ver=1&b=2']);
+});
+
+test('busca las credenciales en los scripts y descarga con autenticación básica', async () => {
+  const pedidas = [];
+  const fetchFn = async (url, init = {}) => {
+    pedidas.push({ url, init });
+    if (url === PAGINA) return resp('<script src="/a.js"></script><script src="/b.js"></script>');
+    if (url.endsWith('/a.js')) return resp('sin nada');
+    if (url.endsWith('/b.js')) return resp('username="usu";password="cla";');
+    if (url === SERVICIO) return resp(muestra);
+    return resp('', 404);
+  };
+  const cred = await credencialesDeLaPagina({ fetchFn });
+  assert.deepEqual(cred, { usuario: 'usu', clave: 'cla' });
+  const data = await descargarLocalizador({ ...cred, fetchFn });
+  assert.ok(data.message.contenido.length > 0);
+  const post = pedidas.find((p) => p.url === SERVICIO);
+  assert.equal(post.init.method, 'POST');
+  assert.equal(post.init.headers.authorization, `Basic ${Buffer.from('usu:cla').toString('base64')}`);
+  assert.equal(JSON.parse(post.init.body).collaboratorType, '3,4');
+});
+
+test('si la respuesta no trae gasolineras, falla en vez de devolver una lista vacía', async () => {
+  await assert.rejects(descargarLocalizador({ usuario: 'a', clave: 'b', fetchFn: async () => resp('{"message":{}}') }), /no ha devuelto/);
+  await assert.rejects(descargarLocalizador({ usuario: 'a', clave: 'b', fetchFn: async () => resp('', 401) }), /401/);
+});
+
+test('no se publica una lista a medias', () => {
+  assert.match(motivoParaNoPublicar(12, 3300), /solo 12/);
+  assert.match(motivoParaNoPublicar(2500, 3300), /más de un 20 % menos/);
+  assert.equal(motivoParaNoPublicar(3200, 3300), null);
+  assert.equal(motivoParaNoPublicar(MINIMO_ESTACIONES, 0), null, 'sin lista anterior basta con el mínimo');
+});
+
+test('el importador no guarda la lista si tiene muchas menos que la anterior', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'adheridas-'));
+  writeFileSync(join(dir, 'mapa.json'), muestra);
+  writeFileSync(join(dir, 'estaciones.json'), JSON.stringify({ stations: [{ id: '1', brand: 'GALP', address: 'C/ PRINCESA 3', lat: 40.42365, lon: -3.7119, idProvincia: '28' }] }));
+  const r = spawnSync(process.execPath, [
+    'scripts/importar-adheridas.mjs', '--reemplazar', '--toda-espana', '--datos', join(dir, 'estaciones.json'),
+    '--salida', join(dir, 'salida.json'), '--comprobar-con', 'config/adheridas.json', join(dir, 'mapa.json'),
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 2, r.stderr + r.stdout);
+  assert.match(r.stderr, /No guardo la lista/);
+  assert.equal(existsSync(join(dir, 'salida.json')), false);
+});
+
+test('el servidor usa la lista diaria si es más nueva, y la última buena si falla', async () => {
+  let t = 0;
+  let respuesta = resp(JSON.stringify({ updatedAt: '2026-12-15', provinces: ['28'], stations: { 9: { tipo: 'repsol', nombre: 'R' } } }));
+  const remota = createRemoteOfficialSource({ fetchFn: async () => respuesta, now: () => t, refreshMs: 1000, logger: {} });
+  const local = { get: async () => ({ updatedAt: '2026-11-19', provinces: [], stations: { 1: { tipo: 'colaboradora', nombre: 'L' } } }) };
+  const fuente = createNewestOfficialSource([local, remota]);
+  assert.equal((await fuente.get()).updatedAt, '2026-12-15');
+  respuesta = resp('', 500);
+  t = 5000;
+  assert.equal((await fuente.get()).updatedAt, '2026-12-15', 'si falla, sigue la última buena');
+  const vieja = createNewestOfficialSource([local, { get: async () => ({ updatedAt: '2026-10-01', stations: { 2: {} } }) }]);
+  assert.equal((await vieja.get()).updatedAt, '2026-11-19');
+});
+
+test('avisos: la descarga diaria parada y la lista vieja', () => {
+  const adheridas = { updatedAt: '2026-11-19' };
+  assert.deepEqual(revisarFechas({ adheridas, diaria: { updatedAt: '2026-12-14' }, hoy: '2026-12-15', program: {} }), []);
+  const parada = revisarFechas({ adheridas, diaria: { updatedAt: '2026-12-10' }, hoy: '2026-12-15', program: {} });
+  assert.match(parada.join(' '), /lleva 5 días sin funcionar/);
+  const sinDiaria = revisarFechas({ adheridas, hoy: '2027-01-20', program: {} });
+  assert.match(sinDiaria.join(' '), /más de 50 días/);
+});

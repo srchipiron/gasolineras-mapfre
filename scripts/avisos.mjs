@@ -12,6 +12,8 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PROGRAM } from '../shared/treboles.js';
 
+const URL_ADHERIDAS_DIARIA = 'https://raw.githubusercontent.com/srchipiron/gasolineras-mapfre/adheridas/adheridas.json';
+
 export const URL_CONDICIONES = 'https://www.mapfretecuidamos.com/particulares/ahorro-y-treboles/ahorro-al-repostar/';
 export const DIAS_AVISO_CADUCIDAD = 30;
 export const DIAS_LISTA_VIEJA = 50; // la app avisa a los 60; el taller, antes
@@ -79,8 +81,16 @@ export function compararCondiciones(leido, program = DEFAULT_PROGRAM) {
 }
 
 /** Avisos de fechas: condiciones que caducan y lista de adheridas vieja. */
-export function revisarFechas({ program = DEFAULT_PROGRAM, adheridas, hoy }) {
+export const DIAS_DESCARGA_PARADA = 3;
+
+export function revisarFechas({ program = DEFAULT_PROGRAM, adheridas, diaria = null, hoy }) {
   const avisos = [];
+  // La descarga diaria del localizador (rama `adheridas`): si es más nueva, manda ella.
+  if (diaria?.updatedAt) {
+    const edad = dias(diaria.updatedAt, hoy);
+    if (edad >= DIAS_DESCARGA_PARADA) avisos.push(`La descarga diaria de la lista de adheridas lleva ${edad} días sin funcionar (última: ${diaria.updatedAt}). Mira la acción «Adheridas» en GitHub.`);
+    if (!adheridas?.updatedAt || diaria.updatedAt > adheridas.updatedAt) adheridas = diaria;
+  }
   if (program.validUntil) {
     const quedan = dias(hoy, program.validUntil);
     if (quedan < 0) avisos.push(`**Las condiciones de tréboles de la app caducaron el ${program.validUntil}.** Hay que ponerlas al día con las nuevas de Club MAPFRE (las confirma Javi).`);
@@ -99,7 +109,14 @@ async function main() {
   const sinRed = process.argv.includes('--sin-red');
   const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   const adheridas = JSON.parse(readFileSync(new URL('../config/adheridas.json', import.meta.url), 'utf8'));
-  const avisos = revisarFechas({ adheridas, hoy });
+  let diaria = null;
+  if (!sinRed) {
+    try {
+      const r = await fetch(URL_ADHERIDAS_DIARIA, { signal: AbortSignal.timeout(30000) });
+      if (r.ok) diaria = await r.json();
+    } catch { /* sin la diaria, cuenta la del repositorio */ }
+  }
+  const avisos = revisarFechas({ adheridas, diaria, hoy });
   if (!sinRed) {
     try {
       const r = await fetch(URL_CONDICIONES, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'Mozilla/5.0 (taller de Repostar con Treboles)' } });
