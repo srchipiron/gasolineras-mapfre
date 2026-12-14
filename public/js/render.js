@@ -10,7 +10,7 @@ import {
 import { provinciaName } from '/shared/provincias.js';
 
 // Cuadradito con el emblema y los colores de la marca.
-function brandTile(brand, cls = '', extra = '') {
+export function brandTile(brand, cls = '', extra = '') {
   const b = brandStyle(brand);
   return html`<span class="brand-tile b-${b.key} ${cls} ${b.tile ? 'has-logo' : ''}" aria-hidden="true">${tileFace(b)}${raw(extra)}</span>`;
 }
@@ -111,7 +111,7 @@ export function closedAlt(r, what) {
 }
 
 export function summaryHtml(s, {
-  litres, fuel, program, capLeft = Infinity, onlyMapfre = false, officialCount = 0, comparison = null, tipo = 'all', radiusKm = null,
+  litres, fuel, program, capLeft = Infinity, onlyMapfre = false, officialCount = 0, comparison = null, tipo = 'all', radiusKm = null, enRuta = false,
   company = false, companyCmp = null,
 }) {
   if (!fuelEligible(program, fuel)) {
@@ -125,9 +125,10 @@ export function summaryHtml(s, {
       ${s.count ? statsHtml(s) : ''}`;
   }
   const tv = program?.trebolValue ?? 1;
-  if (company) return companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp: companyCmp ?? {}, tv, radiusKm });
+  if (company) return companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp: companyCmp ?? {}, tv, radiusKm, enRuta });
   const c = comparison ?? {};
   const [inTitle, outTitle] = FILTER_TITLES[tipo] ?? FILTER_TITLES.all;
+  const zona = donde(radiusKm, enRuta);
   const card = (r, title, cls, closed = null) => r
     ? html`<button class="best ${cls} branded b-${brandStyle(r.station.brand).key}" data-open="${r.station.id}">
         <span class="label">${title}</span>
@@ -138,7 +139,7 @@ export function summaryHtml(s, {
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>
         ${closedAlt(closed, eurL(closed?.effective))}
       </button>`
-    : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna en la zona</span></div>`;
+    : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna ${enRuta ? 'en la ruta' : 'en la zona'}</span></div>`;
 
   let verdict = '';
   const i = c.bestIn, o = c.bestOut;
@@ -150,7 +151,7 @@ export function summaryHtml(s, {
       : html`<p class="verdict bad">❌ <b>No te merecen la pena:</b> ${o.station.brand} te sale <b>${eur(-c.saving)} más barata</b> que ${i.station.brand}
           aunque cuentes sus ${eur(tre)} en tréboles (${eur(o.totalCost)} frente a ${eur(i.totalCost)}, desvío incluido).</p>`;
   } else if (!i) {
-    verdict = html`<p class="verdict bad">No hay ninguna gasolinera del filtro en ${radiusKm ? html`${km(radiusKm)} a la redonda` : 'esta zona'}: amplía el radio o cambia el filtro.</p>`;
+    verdict = html`<p class="verdict bad">No hay ninguna gasolinera del filtro ${zona.en}: ${zona.amplia} o cambia el filtro.</p>`;
   } else if (!o) {
     verdict = html`<p class="small muted">Todas las gasolineras de la zona están en el filtro: no hay con qué comparar.</p>`;
   }
@@ -173,7 +174,14 @@ export function summaryHtml(s, {
  * que la mejor para ti es la que más tréboles te da. Se enseña también cuánto
  * le cuesta a la empresa frente a la más barata, para no pasarse.
  */
-function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, radiusKm }) {
+/** Dónde se busca, para los avisos de «no hay ninguna»: cerca (con su radio) o a lo largo de la ruta. */
+function donde(radiusKm, enRuta) {
+  if (enRuta) return { en: 'a lo largo de la ruta', amplia: 'amplía el desvío máximo' };
+  return { en: radiusKm ? `en ${km(radiusKm)} a la redonda` : 'en esta zona', amplia: 'amplía el radio' };
+}
+
+function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, radiusKm, enRuta }) {
+  const zona = donde(radiusKm, enRuta);
   const b = cmp.best, ch = cmp.cheapest;
   const card = (r, title, cls, big, line, closed = null, closedWhat = '') => r
     ? html`<button class="best ${cls} branded b-${brandStyle(r.station.brand).key}" data-open="${r.station.id}">
@@ -184,7 +192,7 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
         <span class="small">${line}</span>
         ${closedAlt(closed, closedWhat)}
       </button>`
-    : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna en la zona</span></div>`;
+    : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna ${enRuta ? 'en la ruta' : 'en la zona'}</span></div>`;
   let verdict;
   if (b) {
     const extra = cmp.extraForCompany ?? 0;
@@ -194,7 +202,7 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
         ? html`A la empresa le cuesta ${eur(extra)} más que ${ch.station.brand} (${eur(b.pumpCost)} frente a ${eur(ch.pumpCost)}, desvío incluido).`
         : 'Además es la que menos le cuesta a la empresa.'}</p>`;
   } else {
-    verdict = html`<p class="verdict bad">No hay ninguna adherida que dé tréboles en ${radiusKm ? html`${km(radiusKm)} a la redonda` : 'esta zona'}: hoy no ganas nada. Amplía el radio o ve a la que te venga mejor.</p>`;
+    verdict = html`<p class="verdict bad">No hay ninguna adherida que dé tréboles ${zona.en}: hoy no ganas nada. ${zona.amplia[0].toUpperCase() + zona.amplia.slice(1)} o ve a la que te venga mejor.</p>`;
   }
   return html`
     <div class="best-grid">

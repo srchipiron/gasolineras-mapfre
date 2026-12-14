@@ -55,7 +55,8 @@ function initials(name) {
 
 // Logotipos oficiales (public/img/marcas, sacados de Wikimedia). «sq» cabe en
 // un cuadradito; «wide» es un rótulo alargado que solo luce en la ficha. El
-// tercer dato, si lo hay, es el símbolo recortado para el cuadradito.
+// tercer dato, si lo hay, es el símbolo recortado para el cuadradito. Cada
+// fichero va también en la lista de public/sw.js (un test lo comprueba).
 export const LOGOS = {
   repsol: ['repsol.svg', 'sq'],
   bp: ['bp.svg', 'sq'],

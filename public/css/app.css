@@ -303,7 +303,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 }
 .result:hover { border-color: var(--accent); }
 .result.is-mapfre { border-left: 4px solid var(--accent); }
-.result.fav { grid-template-columns: 1fr auto; cursor: default; }
+.result.fav { grid-template-columns: auto 1fr auto; cursor: default; }
 .result.fav .info { cursor: pointer; }
 .result.hit { box-shadow: 0 0 0 2px var(--accent); }
 .rank {
@@ -506,6 +506,7 @@ details ol, details ul { padding-left: 18px; }
 .fav-row { width: 100%; display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fav-strip li:first-child .fav-row { border-top: 0; }
 .fav-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.fav-name .brand-tile.xs { display: inline-flex; vertical-align: middle; margin-right: 6px; width: 22px; height: 22px; }
 .fav-price { font-weight: 700; font-variant-numeric: tabular-nums; }
 .fav-row.hit .fav-price { color: var(--cheap); }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 0.88rem; cursor: pointer; text-decoration: underline; }

@@ -6,6 +6,7 @@ import { isCompany } from '/shared/modo.js';
 import { haversineKm } from '/shared/geo.js';
 import { fuelLabel } from '/shared/fuels.js';
 import { saveFavorites } from '../store.js';
+import { brandTile } from '../render.js';
 
 // Precios de las favoritas: se reutilizan unos minutos para no pedirlos en cada repintado.
 let cache = { key: null, stations: null, at: 0 };
@@ -70,7 +71,7 @@ export async function renderFavStrip(ctx) {
         const hit = t != null && r.effective <= t;
         return html`
       <li><button type="button" class="fav-row ${hit ? 'hit' : ''}" data-open="${r.station.id}">
-        <span class="fav-name">${r.mapfre ? '🍀 ' : ''}<b>${r.station.brand}</b> · ${r.station.locality}${r.station.distanceKm != null ? ` · ${km(r.station.distanceKm)}` : ''}${hit ? ' 🔔' : ''}</span>
+        <span class="fav-name">${brandTile(r.station.brand, 'xs')}${r.mapfre ? '🍀 ' : ''}<b>${r.station.brand}</b> · ${r.station.locality}${r.station.distanceKm != null ? ` · ${km(r.station.distanceKm)}` : ''}${hit ? ' 🔔' : ''}</span>
         <span class="fav-price">${company ? (r.treboles > 0 ? `+${num2(r.treboles)} 🍀` : eurL(r.price)) : eurL(r.effective)}</span>
       </button></li>`;
       })}
@@ -100,6 +101,7 @@ export async function renderFavorites(ctx) {
     const hit = r && f.target != null && r.effective <= f.target;
     return html`
     <li class="result fav ${r?.mapfre ? 'is-mapfre' : ''} ${hit ? 'hit' : ''}" data-id="${f.id}">
+      ${brandTile(f.brand, 'rank')}
       <div class="info" data-open="${f.id}" tabindex="0">
         <div class="title"><strong>${f.brand}</strong>
           ${r?.mapfre ? html`<span class="badge mapfre">🍀 ${r.percent} %</span>` : ''}
