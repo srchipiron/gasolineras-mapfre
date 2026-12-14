@@ -11,6 +11,7 @@ import { installSectionHtml, promptInstall } from '../install.js';
 import { backupSectionHtml, bindBackup } from './backup.js';
 import { syncSectionHtml, bindSync } from './sincronizar.js';
 import { desvincular } from '../sync.js';
+import { VISTA_KEY } from '../vista-mapa.js';
 import { FUELS } from '/shared/fuels.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
 import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle } from '/shared/vehiculos.js';
@@ -478,6 +479,7 @@ export function renderSettings(ctx) {
     desvincular(); // si no, el borrado llegaría a los otros dispositivos sincronizados
     try {
       Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
+      localStorage.removeItem(VISTA_KEY); // dónde quedó el mapa: no se sincroniza ni va en la copia
     } catch { /* nada */ }
     location.reload();
   });

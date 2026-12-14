@@ -303,7 +303,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 }
 .result:hover { border-color: var(--accent); }
 .result.is-mapfre { border-left: 4px solid var(--accent); }
-.result.fav { grid-template-columns: auto 1fr auto; cursor: default; }
+.result.fav { grid-template-columns: auto 1fr auto; cursor: pointer; }
+.result.fav input, .result.fav label { cursor: auto; }
 .result.fav .info { cursor: pointer; }
 .result.hit { box-shadow: 0 0 0 2px var(--accent); }
 .rank {
