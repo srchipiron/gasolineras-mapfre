@@ -135,3 +135,6 @@ export function openStatus(text, date = new Date()) {
   }
   return { open: false, label: 'Cerrada' };
 }
+
+/** Aviso corto para las tarjetas de resumen: solo si SABEMOS que está cerrada (open === false). */
+export const closedNote = (open) => (open === false ? ' · cerrada ahora' : '');
