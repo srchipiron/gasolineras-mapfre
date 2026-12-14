@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v67';
+const VERSION = 'v68';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
@@ -16,6 +16,7 @@ const SHELL = [
   '/js/chart.js',
   '/js/format.js',
   '/js/map.js',
+  '/js/vista-mapa.js',
   '/js/render.js',
   '/js/store.js',
   '/js/pump.js',

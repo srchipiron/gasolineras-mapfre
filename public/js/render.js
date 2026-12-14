@@ -87,6 +87,13 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
   </li>`;
 }
 
+/** Cómo se llaman las del filtro en los avisos de «no hay ninguna». */
+const FILTER_NOUNS = {
+  all: 'adherida a Club MAPFRE',
+  colaboradora: '«Más EESS colaboradoras»',
+  repsol: '«Gasolinera Repsol»',
+};
+
 const FILTER_TITLES = {
   all: ['Mejor Club MAPFRE', 'Mejor sin Club MAPFRE'],
   colaboradora: ['Mejor «Más EESS colaboradoras»', 'Mejor fuera del filtro'],
@@ -151,14 +158,15 @@ export function summaryHtml(s, {
       : html`<p class="verdict bad">❌ <b>No te merecen la pena:</b> ${o.station.brand} te sale <b>${eur(-c.saving)} más barata</b> que ${i.station.brand}
           aunque cuentes sus ${eur(tre)} en tréboles (${eur(o.totalCost)} frente a ${eur(i.totalCost)}, desvío incluido).</p>`;
   } else if (!i) {
-    verdict = html`<p class="verdict bad">No hay ninguna gasolinera del filtro ${zona.en}: ${zona.amplia} o cambia el filtro.</p>`;
+    verdict = html`<p class="verdict bad">No hay ninguna gasolinera ${FILTER_NOUNS[tipo] ?? FILTER_NOUNS.all} ${zona.en}: ${zona.amplia}${tipo !== 'all' ? ' o cambia el filtro' : ''}. Debajo tienes las demás.</p>`;
   } else if (!o) {
     verdict = html`<p class="small muted">Todas las gasolineras de la zona están en el filtro: no hay con qué comparar.</p>`;
   }
+  // Si falta una de las dos, la otra a lo ancho (sin un recuadro vacío al lado).
   return html`
-    <div class="best-grid">
-      ${card(i, inTitle, 'mapfre', c.closedIn)}
-      ${card(o, outTitle, 'other', c.closedOut)}
+    <div class="best-grid ${i && o ? '' : 'single'}">
+      ${i || !o ? card(i, inTitle, 'mapfre', c.closedIn) : ''}
+      ${o || !i ? card(o, outTitle, 'other', c.closedOut) : ''}
     </div>
     ${verdict}
     <p class="small muted">Coste real = ${litres} L al precio con tréboles + el combustible de ir y volver a la gasolinera. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>
