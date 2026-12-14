@@ -613,7 +613,9 @@ function renderFreshness() {
   const listDays = o?.updatedAt ? (Date.now() - new Date(`${o.updatedAt}T12:00:00`).getTime()) / 86400000 : null;
   const listOld = listDays != null && listDays > 60;
   el.className = `freshness small ${old ? 'warn' : ''}`;
+  const src = fuentePrecios(state.status);
   el.innerHTML = html`<span title="Precios del Ministerio para la Transición Ecológica${fecha ? `: ${fecha}` : ''}">⏱ Precios: <b>${prices}</b></span>
+    ${src.origen ? html`<span title="${src.fuente}">📡 Origen: <b>${src.origen}</b></span>` : ''}
     <span class="${listOld ? 'warn' : ''}" title="Lista de gasolineras adheridas del mapa oficial de Club MAPFRE">🍀 Adheridas: <b>${list}</b>${listOld ? html` · <a href="#" data-update-list>actualizar</a>` : ''}</span>`;
   renderMinisterioBanner(d, min);
   el.querySelector('[data-update-list]')?.addEventListener('click', (e) => {

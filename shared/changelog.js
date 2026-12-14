@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.29.1',
+    date: '2026-12-14',
+    changes: [
+      'Debajo de la hora de los precios, «📡 Origen»: de dónde salen ahora (Ministerio en directo, web del mapa del Ministerio, copia guardada…). Al pulsar o pasar el ratón, el detalle.',
+    ],
+  },
+  {
     version: '1.29.0',
     date: '2026-12-14',
     changes: [

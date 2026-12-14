@@ -74,23 +74,26 @@ export function todayISO(d = new Date()) {
 
 /**
  * De dónde vienen los precios que se ven, según /api/status. `stale` = el Ministerio no responde ahora.
- * Devuelve { stale, fuente } con `fuente` en palabras llanas.
+ * Devuelve { stale, fuente, corta, origen }: `fuente` en palabras llanas y completa, `corta` para el aviso y `origen` para
+ * la línea «Origen» de debajo de la hora de los precios.
  */
 export function fuentePrecios(st) {
-  if (!st) return { stale: false, fuente: '', corta: '' };
-  if (st.demo) return { stale: false, fuente: 'datos inventados de demostración', corta: 'demostración' };
-  if (!st.stale) return { stale: false, fuente: 'Ministerio para la Transición Ecológica (oficial)', corta: 'Ministerio' };
+  if (!st) return { stale: false, fuente: '', corta: '', origen: '' };
+  if (st.demo) return { stale: false, fuente: 'datos inventados de demostración', corta: 'demostración', origen: 'demostración (inventados)' };
+  if (!st.stale) return { stale: false, fuente: 'Ministerio para la Transición Ecológica (oficial)', corta: 'Ministerio', origen: 'Ministerio (oficial, en directo)' };
+  const mapa = 'web del mapa del Ministerio';
   const por = {
-    geoportal: ['Geoportal de Gasolineras del Ministerio (su web oficial)', 'Geoportal'],
-    excel: ['Excel del Geoportal de Gasolineras del Ministerio', 'Excel del Geoportal'],
-    gps: ['ficheros GPS del Ministerio (se actualizan una vez al día)', 'ficheros GPS, diarios'],
+    geoportal: ['Geoportal de Gasolineras del Ministerio (su web oficial)', 'Geoportal', mapa],
+    excel: ['Excel del Geoportal de Gasolineras del Ministerio', 'Excel del Geoportal', `Excel de la ${mapa}`],
+    gps: ['ficheros GPS del Ministerio (se actualizan una vez al día)', 'ficheros GPS, diarios', 'ficheros diarios del Ministerio'],
   };
-  if (por[st.backupVia]) return { stale: true, fuente: por[st.backupVia][0], corta: por[st.backupVia][1] };
+  if (por[st.backupVia]) { const [fuente, corta, origen] = por[st.backupVia]; return { stale: true, fuente, corta, origen }; }
   if (st.backupVia === 'github') {
     const de = { geoportal: 'bajada del Geoportal de Gasolineras', excel: 'del Excel del Geoportal', gps: 'de los ficheros GPS del Ministerio (diarios)' }[st.backupOrigin];
-    return { stale: true, fuente: de ? `copia guardada en GitHub, ${de}` : 'última copia buena del Ministerio, guardada en GitHub', corta: 'copia guardada' };
+    const origen = `${{ geoportal: mapa, excel: `Excel de la ${mapa}`, gps: 'ficheros diarios del Ministerio' }[st.backupOrigin] ?? 'Ministerio'} (copia guardada)`;
+    return { stale: true, fuente: de ? `copia guardada en GitHub, ${de}` : 'última copia buena del Ministerio, guardada en GitHub', corta: 'copia guardada', origen };
   }
-  return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor', corta: 'última descarga' };
+  return { stale: true, fuente: 'última descarga buena del Ministerio, guardada en el servidor', corta: 'última descarga', origen: 'última descarga del Ministerio' };
 }
 
 /** Minutos que pueden tener los precios de una fuente de reserva sin que haga falta avisar (el Ministerio los renueva cada media hora). */
