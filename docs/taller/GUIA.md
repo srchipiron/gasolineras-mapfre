@@ -11,6 +11,7 @@ Quiero todo GRATIS y que funcione todo perfectamente», y «haz el taller más o
 | **Gaspar** | Prueba la app como Javi, arregla o mejora una cosa y la deja en pruebas | lunes a sábado, 5:29 | `papeles/gaspar.md` |
 | **Tere** | Revisa la semana, pasa pruebas a la web de verdad, vigila Club MAPFRE y mejora el taller | lunes y jueves, 14:52 | `papeles/tere.md` |
 | Vigía (GitHub, sin créditos) | Mira si la web responde y tiene precios de hoy; si no, correo a Javi | cada 3 horas | `.github/workflows/vigia.yml` |
+| Adheridas (GitHub, sin créditos) | Descarga la lista de adheridas del localizador de Club MAPFRE (con permiso de MAPFRE) y la publica en la rama `adheridas` si no viene a medias | cada mañana, 5:41 UTC | `.github/workflows/adheridas.yml` |
 | Avisos (GitHub, sin créditos) | Condiciones que caducan, cambios en la web de Club MAPFRE, lista de adheridas vieja | cada mañana | `.github/workflows/avisos.yml` → incidencia «Avisos del taller» |
 | Banco de trampas (sin créditos) | Miles de casos del cálculo de tréboles y el candado de los porcentajes | en cada cambio | `test/trampas.test.js`, `test/candado.test.js` |
 

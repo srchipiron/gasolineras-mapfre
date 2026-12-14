@@ -259,3 +259,51 @@ export function createOfficialSource(file) {
     },
   };
 }
+
+export const DEFAULT_ADHERIDAS_URL = 'https://raw.githubusercontent.com/srchipiron/gasolineras-mapfre/adheridas/adheridas.json';
+
+/**
+ * La lista que descarga cada día GitHub Actions del localizador oficial (rama
+ * `adheridas`, ver .github/workflows/adheridas.yml). Se pide como mucho una vez
+ * cada `refreshMs`; si falla, se sigue con la última buena.
+ */
+export function createRemoteOfficialSource({ url = DEFAULT_ADHERIDAS_URL, refreshMs = 60 * 60 * 1000, fetchFn = fetch, now = () => Date.now(), logger = console } = {}) {
+  let data = null;
+  let at = -Infinity;
+  let pending = null;
+  return {
+    async get() {
+      if (now() - at < refreshMs) return data;
+      pending ??= (async () => {
+        try {
+          const r = await fetchFn(url, { signal: AbortSignal.timeout(20000) });
+          if (!r.ok) throw new Error(`respondió ${r.status}`);
+          const next = normalizeOfficial(await r.json());
+          if (Object.keys(next.stations).length) data = next;
+        } catch (err) {
+          logger.warn?.(`Lista de adheridas diaria: ${err.message}`);
+        } finally {
+          at = now();
+          pending = null;
+        }
+        return data;
+      })();
+      return pending;
+    },
+  };
+}
+
+/** De varias listas, la más reciente (por `updatedAt`); a igualdad, la primera. */
+export function createNewestOfficialSource(sources) {
+  return {
+    async get() {
+      let best = null;
+      for (const s of sources) {
+        const d = await s.get().catch(() => null);
+        if (!d || !Object.keys(d.stations ?? {}).length) continue;
+        if (!best || String(d.updatedAt ?? '') > String(best.updatedAt ?? '')) best = d;
+      }
+      return best ?? emptyOfficial();
+    },
+  };
+}
