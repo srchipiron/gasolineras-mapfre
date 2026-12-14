@@ -54,8 +54,9 @@ export class TrendStore {
    * @param {number} [o.days] días hacia atrás que se descargan
    * @param {number} [o.delayMs] pausa entre descargas, para no cargar al Ministerio
    */
-  constructor({ loadDay, cacheFile = null, days = TREND_DAYS, delayMs = 20_000, logger = console }) {
+  constructor({ loadDay, loadRemote = null, cacheFile = null, days = TREND_DAYS, delayMs = 20_000, logger = console }) {
     this.loadDay = loadDay;
+    this.loadRemote = loadRemote; // () => { days } del histórico propio (rama datos), para cuando el Ministerio cae
     this.cacheFile = cacheFile;
     this.daysBack = days;
     this.delayMs = delayMs;
@@ -113,6 +114,26 @@ export class TrendStore {
   fill(now = new Date()) {
     if (this.filling) return this.filling;
     this.filling = (async () => {
+      // Primero, lo que ya tenga el histórico propio (no pisa días que ya estén: los del Ministerio son la referencia).
+      if (this.loadRemote && this.missing(now).length) {
+        try {
+          const { days } = await this.loadRemote();
+          let n = 0;
+          for (const [date, avgs] of Object.entries(days ?? {})) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(date) && avgs && typeof avgs === 'object' && !this.days.has(date) && date < madridDate(now)) {
+              this.days.set(date, avgs);
+              n++;
+            }
+          }
+          if (n) {
+            this.prune(now);
+            this.save().catch(() => {});
+            this.log.info?.(`Tendencia: ${n} días del histórico de la copia`);
+          }
+        } catch (err) {
+          this.log.warn?.(`Tendencia: sin histórico de la copia (${err.message})`);
+        }
+      }
       const todo = this.missing(now);
       for (const [i, date] of todo.entries()) {
         try {
