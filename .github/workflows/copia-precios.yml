@@ -73,7 +73,18 @@ jobs:
             echo "::endgroup::"
             if [ $(( $(date +%s) + espera )) -ge "$fin" ]; then break; fi
             echo "Siguiente vuelta dentro de $((espera / 60)) minutos."
-            sleep "$espera"
+            # Mientras espera, mantiene despierta la web (Render gratuito se duerme a los 15 min sin visitas y tarda
+            # hasta un minuto en despertar). Solo de 7:00 a 23:00 (hora de Madrid): unas 500 de las 750 horas gratis
+            # al mes de Render, para que sobren para el sitio de pruebas.
+            hasta=$(( $(date +%s) + espera ))
+            while [ "$(date +%s)" -lt "$hasta" ]; do
+              hora=$(TZ=Europe/Madrid date +%-H)
+              if [ "$hora" -ge 7 ] && [ "$hora" -lt 23 ]; then
+                curl -s -o /dev/null --max-time 90 -A "treboles-copia (despertar)" https://treboles.onrender.com/api/status || true
+              fi
+              falta=$(( hasta - $(date +%s) ))
+              [ "$falta" -gt 0 ] && sleep $(( falta < 600 ? falta : 600 ))
+            done
           done
       - name: Lanzar la siguiente de la cadena
         if: always()
