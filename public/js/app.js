@@ -22,6 +22,8 @@ import { renderLog, exportLogCsv } from './views/log.js';
 import { renderSettings, importEntries } from './views/settings.js';
 import { openRefuel } from './views/refuel.js';
 import { openCard } from './views/card.js';
+import { iniciarSync } from './sync.js';
+import { pintarEstadoSync } from './views/sincronizar.js';
 import {
   enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, byBrand, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
@@ -1215,6 +1217,11 @@ function importFromMap(code) {
 }
 
 async function init() {
+  // Sincronización con otros dispositivos (si hay código): al llegar cambios de otro, se recarga con ellos.
+  iniciarSync({
+    onTraer: () => { toast('🔄 Datos traídos de tu otro dispositivo', 2000); setTimeout(() => location.reload(), 900); },
+    onEstado: pintarEstadoSync,
+  });
   // Accesos directos del icono de la app (?accion=carnet|cerca|repostaje|ruta).
   const params = new URLSearchParams(location.search);
   const accion = params.get('accion');

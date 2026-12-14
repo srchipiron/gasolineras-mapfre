@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.30.0',
+    date: '2026-12-14',
+    changes: [
+      'Sincronizar el móvil y el PC sin registrarte: en Ajustes, «Crear código» y abre el enlace en el otro dispositivo. Favoritas, repostajes, vehículos, ajustes, notas y lista importada van y vienen solos, cifrados con tu código (sin él nadie puede leerlos). El carnet se queda en cada dispositivo.',
+    ],
+  },
+  {
     version: '1.29.1',
     date: '2026-12-14',
     changes: [

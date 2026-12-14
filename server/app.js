@@ -44,7 +44,8 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
-  "connect-src 'self' https://nominatim.openstreetmap.org", // búsqueda de direcciones desde el móvil
+  // búsqueda de direcciones desde el móvil y sincronizar entre dispositivos (shared/sincronizar.js)
+  "connect-src 'self' https://nominatim.openstreetmap.org https://vbbgtdbsvrzvxubmvfwo.supabase.co",
   "manifest-src 'self'",
   "worker-src 'self'",
   "frame-ancestors 'none'",

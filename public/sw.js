@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v59';
+const VERSION = 'v60';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 const SHELL = [
@@ -26,10 +26,13 @@ const SHELL = [
   '/js/views/log.js',
   '/js/views/refuel.js',
   '/js/views/settings.js',
+  '/js/views/sincronizar.js',
+  '/js/sync.js',
   '/shared/capturar.js',
   '/shared/carnet.js',
   '/shared/changelog.js',
   '/shared/backup.js',
+  '/shared/sincronizar.js',
   '/shared/fuels.js',
   '/shared/geo.js',
   '/shared/geocode.js',
