@@ -1166,7 +1166,16 @@ function bindControls() {
 }
 
 // ---------------------------------------------------------------- arranque
-const map = createMap($('#map'), { onSelect: (r) => openDetail(r.station), onHover: hoverRow });
+const map = createMap($('#map'), {
+  onSelect: (r) => openDetail(r.station),
+  onHover: hoverRow,
+  // Doble clic en el mapa (ordenador), en la pestaña Cerca: se busca desde ese punto. En la de Ruta no hace nada.
+  onPick: (lat, lon) => {
+    if (state.tab !== 'results') return;
+    toast('Buscando desde el punto elegido');
+    setCenter(lat, lon, 'Punto elegido en el mapa');
+  },
+});
 
 // «/» lleva al buscador (como en muchas webs), si no estás escribiendo ya.
 document.addEventListener('keydown', (e) => {

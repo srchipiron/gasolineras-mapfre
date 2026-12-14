@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.29.0',
+    date: '2026-12-14',
+    changes: [
+      'En el ordenador, doble clic en el mapa (pestaña Cerca) busca las gasolineras desde ese punto. En el móvil el doble toque sigue acercando el mapa.',
+    ],
+  },
+  {
     version: '1.28.0',
     date: '2026-12-14',
     changes: [

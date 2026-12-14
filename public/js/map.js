@@ -4,13 +4,16 @@ import { priceLevel } from '/shared/ranking.js';
 import { spreadPins, declutterLabels } from '/shared/pins.js';
 import { num3, esc } from './format.js';
 
-export function createMap(el, { onSelect, onHover = () => {} }) {
+export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   const L = window.L;
   if (!L) {
     el.innerHTML = '<p class="map-error">No se pudo cargar el mapa.</p>';
     return { showResults() {}, showRoute() {}, showUser() {}, focus() {}, highlight() {}, invalidate() {}, clearRoute() {} };
   }
-  const map = L.map(el, { zoomControl: true, attributionControl: true, zoomSnap: 0.25 }).setView([40.2, -3.7], 6);
+  // En el ordenador (ratón), doble clic en el mapa = buscar desde ese punto. En el móvil el doble toque sigue acercando.
+  const pickByDblClick = !!onPick && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+  const map = L.map(el, { zoomControl: true, attributionControl: true, zoomSnap: 0.25, doubleClickZoom: !pickByDblClick }).setView([40.2, -3.7], 6);
+  if (pickByDblClick) map.on('dblclick', (e) => onPick(e.latlng.lat, e.latlng.lng));
   // Mapa de OpenStreetMap. Sus servidores exigen el origen de la web
   // (Referer). En modo oscuro se oscurece con un filtro CSS (ver app.css):
   // los proveedores con mapa oscuro propio, como CARTO, piden clave de API.
