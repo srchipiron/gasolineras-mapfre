@@ -20,6 +20,21 @@ test('todos los ficheros que precarga el service worker existen', () => {
   for (const f of ['shared/ics.js', 'shared/locator.js', 'shared/provincias.js']) assert.ok(list.includes(`/${f}`), f);
 });
 
+test('el service worker precarga todos los módulos de la app y todos los logotipos', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { LOGOS } = await import('../shared/marcas.js');
+  const sw = readFileSync(join(ROOT, 'public/sw.js'), 'utf8');
+  const list = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/\/\/.*$/gm, '').replace(/'/g, '"').replace(/,\s*\]/, ']'));
+  for (const dir of ['js', 'js/views']) {
+    for (const f of readdirSync(join(ROOT, 'public', dir)).filter((n) => n.endsWith('.js'))) {
+      assert.ok(list.includes(`/${dir}/${f}`), `falta /${dir}/${f} en sw.js`);
+    }
+  }
+  for (const [file, , tile] of Object.values(LOGOS)) {
+    for (const f of [file, tile].filter(Boolean)) assert.ok(list.includes(`/img/marcas/${f}`), `falta /img/marcas/${f} en sw.js`);
+  }
+});
+
 test('manifiesto: iconos y accesos directos', () => {
   const m = JSON.parse(readFileSync(join(ROOT, 'public/manifest.webmanifest'), 'utf8'));
   for (const i of m.icons) assert.ok(existsSync(join(ROOT, 'public', i.src)), i.src);

@@ -1,8 +1,9 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v64';
+const VERSION = 'v65';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
+// Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
 const SHELL = [
   '/',
   '/index.html',
@@ -57,6 +58,36 @@ const SHELL = [
   '/vendor/jsbarcode/JsBarcode.all.min.js',
   '/icons/icon.svg',
   '/icons/icon-192.png',
+  '/img/marcas/repsol.svg',
+  '/img/marcas/bp.svg',
+  '/img/marcas/shell.svg',
+  '/img/marcas/galp.svg',
+  '/img/marcas/avia.svg',
+  '/img/marcas/esso.svg',
+  '/img/marcas/q8.svg',
+  '/img/marcas/moeve.svg',
+  '/img/marcas/cepsa.svg',
+  '/img/marcas/cepsa-sq.png',
+  '/img/marcas/leclerc.svg',
+  '/img/marcas/leclerc-sq.png',
+  '/img/marcas/costco.svg',
+  '/img/marcas/eni.svg',
+  '/img/marcas/eni-sq.png',
+  '/img/marcas/plenergy.png',
+  '/img/marcas/petroprix.png',
+  '/img/marcas/disa.svg',
+  '/img/marcas/eroski.svg',
+  '/img/marcas/eroski-sq.png',
+  '/img/marcas/petronor.png',
+  '/img/marcas/petronor-sq.png',
+  '/img/marcas/alcampo.png',
+  '/img/marcas/alcampo-sq.png',
+  '/img/marcas/ballenoil.png',
+  '/img/marcas/ballenoil-sq.png',
+  '/img/marcas/naturgy.svg',
+  '/img/marcas/naturgy-sq.png',
+  '/img/marcas/tamoil.svg',
+  '/img/marcas/carrefour.svg',
 ];
 
 self.addEventListener('install', (event) => {
