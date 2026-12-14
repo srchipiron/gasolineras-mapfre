@@ -64,6 +64,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **🔄 Actualizar**: vuelve a descargar los precios, la lista compartida y el estado del servidor, y busca si hay versión nueva de la app. Si el servidor está despertando, la app reintenta sola (hasta unos 4 minutos) aunque falle la conexión.
 - **Al momento al abrir**: la app enseña la última lista guardada en el móvil para esa búsqueda, con la hora de esos precios, mientras el servidor responde. Si Render gratuito está dormido, se actualiza sola en cuanto despierta (sin esperar en blanco).
 - Leyenda del mapa: colores por precio y borde amarillo para las de la lista oficial. En modo oscuro el mapa se oscurece.
+- En el ordenador, **doble clic en el mapa** (pestaña Cerca) busca desde ese punto; en el móvil el doble toque sigue acercando.
 - Modo oscuro automático.
 - Servidor sin dependencias (solo Node.js): descarga los precios del Ministerio cada 30 minutos y los guarda en caché.
 
