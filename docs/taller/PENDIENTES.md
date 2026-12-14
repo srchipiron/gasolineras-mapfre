@@ -11,16 +11,16 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
   `/api/status`: tiene que salir `usingBackup: true` y `backupVia: "geoportal"`. Si sale un error en `backupError` con un 403, avisar a Javi
   (no se rodea nada). GasolAPP ya no se usa: su autor no contestó (9/12) y sus precios eran los mismos del Ministerio.
 
-- **Las condiciones de tréboles de la app caducan el 31/12/2026.** La web de Club MAPFRE todavía dice «válida hasta el
+- **Las condiciones de tréboles de la app caducan el 31/12/2026.** La acción «Avisos» compara cada día las condiciones de la app con la web de Club MAPFRE y abre «Avisos del taller» si cambian; los agentes preparan el cambio y Javi solo lo confirma (regla del candado). La web de Club MAPFRE todavía dice «válida hasta el
   31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Tere te dirá qué cambia; tú lo confirmas.
-- **«Publicar para todos» no funciona en la web** (7/12: `/api/status` dice `canPublish: false`): en Render, servicio
-  `treboles` → Environment, falta `ADMIN_KEY` (y `GITHUB_TOKEN` para que se guarde en el repositorio). Solo si quieres
-  usarlo; la lista empaquetada en la app funciona igual.
-- **Correo si algo falla:** GitHub → tu foto → Settings → Notifications → Actions → «Send notifications for failed
-  workflows only».
 - **Que GitHub borre solo las ramas juntadas** (los agentes no pueden borrarlas desde la nube): repositorio →
   Settings → General → «Automatically delete head branches». Y borrar a mano la rama `taller-autonomo`, que ya está juntada.
 - La lista de adheridas se descarga sola cada día desde el 14/12/2026 (`adheridas.yml`, permiso de MAPFRE según Javi). Si la acción falla, «Enviar a Tréboles» sigue valiendo.
+
+## Hecho por el jefe (14/12/2026)
+
+- ~~Correo si algo falla~~: ya no depende de la configuración de GitHub de Javi. La acción `fallos.yml` abre una incidencia «Ha fallado: …» que le menciona (le llega un correo) y la cierra sola cuando vuelve a funcionar. Los agentes revisan las incidencias con la etiqueta `fallo` al empezar su turno.
+- ~~`ADMIN_KEY` en Render~~: ya no hace falta. La lista de adheridas se publica sola cada día (rama `adheridas`), así que «Publicar para todos» queda solo como herramienta de emergencia.
 
 ## Errores abiertos
 
