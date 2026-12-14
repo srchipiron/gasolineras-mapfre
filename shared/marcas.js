@@ -54,7 +54,8 @@ function initials(name) {
 }
 
 // Logotipos oficiales (public/img/marcas, sacados de Wikimedia). «sq» cabe en
-// un cuadradito; «wide» es un rótulo alargado que solo luce en la ficha.
+// un cuadradito; «wide» es un rótulo alargado que solo luce en la ficha. El
+// tercer dato, si lo hay, es el símbolo recortado para el cuadradito.
 export const LOGOS = {
   repsol: ['repsol.svg', 'sq'],
   bp: ['bp.svg', 'sq'],
@@ -64,17 +65,23 @@ export const LOGOS = {
   esso: ['esso.svg', 'sq'],
   q8: ['q8.svg', 'sq'],
   moeve: ['moeve.svg', 'wide'],
-  cepsa: ['cepsa.svg', 'wide'],
-  leclerc: ['leclerc.svg', 'wide'],
+  cepsa: ['cepsa.svg', 'wide', 'cepsa-sq.png'],
+  leclerc: ['leclerc.svg', 'wide', 'leclerc-sq.png'],
   costco: ['costco.svg', 'wide'],
-  eni: ['eni.svg', 'wide'],
+  eni: ['eni.svg', 'wide', 'eni-sq.png'],
   plenergy: ['plenergy.png', 'wide'],
   petroprix: ['petroprix.png', 'wide'],
   disa: ['disa.svg', 'sq'],
-  eroski: ['eroski.svg', 'wide'],
+  eroski: ['eroski.svg', 'wide', 'eroski-sq.png'],
+  petronor: ['petronor.png', 'wide', 'petronor-sq.png'],
+  alcampo: ['alcampo.png', 'wide', 'alcampo-sq.png'],
+  ballenoil: ['ballenoil.png', 'sq', 'ballenoil-sq.png'],
+  naturgy: ['naturgy.svg', 'wide', 'naturgy-sq.png'],
+  tamoil: ['tamoil.svg', 'sq'],
+  carrefour: ['carrefour.svg', 'sq'],
 };
 
-/** { key, mono, logo, logoShape } de una marca. key = 'otra' si no tiene colores propios. */
+/** { key, mono, logo, logoShape, tile } de una marca (tile: imagen del cuadradito o null). key = 'otra' si no tiene colores propios. */
 const WORDS = BRANDS.map(([key, mono, words]) => [key, mono, words.map(norm)]);
 const memo = new Map(); // se llama por cada gasolinera en cada repintado
 
@@ -83,11 +90,15 @@ export function brandStyle(brand) {
   const hit = memo.get(raw);
   if (hit) return hit;
   const name = norm(raw);
-  let out = { key: 'otra', mono: initials(name), logo: null, logoShape: null };
+  let out = { key: 'otra', mono: initials(name), logo: null, logoShape: null, tile: null };
   for (const [key, mono, words] of WORDS) {
     if (words.some((w) => startsWithWord(name, w))) {
       const l = LOGOS[key];
-      out = { key, mono, logo: l ? `/img/marcas/${l[0]}` : null, logoShape: l?.[1] ?? null };
+      const tile = l?.[2] ?? (l?.[1] === 'sq' ? l[0] : null);
+      out = {
+        key, mono, logo: l ? `/img/marcas/${l[0]}` : null, logoShape: l?.[1] ?? null,
+        tile: tile ? `/img/marcas/${tile}` : null,
+      };
       break;
     }
   }

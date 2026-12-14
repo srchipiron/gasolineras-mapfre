@@ -23,3 +23,13 @@ Antes de guardarlos se revisan (sin scripts ni enlaces externos) y se limpian
 | eroski.svg | commons: File:Eroski logo.svg |
 | plenergy.png | commons: File:Plenergy.png |
 | petroprix.png | commons: File:Logo Petroprix.svg (la imagen PNG que lleva dentro) |
+| petronor.png | commons: File:Petronor logo 2024.png (reducida) |
+| alcampo.png | commons: File:Alcampo.png (reducida) |
+| ballenoil.png | commons: File:Logo Ballenoil.svg (la imagen PNG que lleva dentro, reducida) |
+| naturgy.svg | commons: File:Naturgy.svg |
+| tamoil.svg | commons: File:Tamoil.svg (sin cabecera de Illustrator) |
+| carrefour.svg | en.wikipedia: File:Carrefour Groupe.svg (dominio público por ser solo formas simples) |
+
+Los ficheros `*-sq.png` son el símbolo de cada logotipo recortado para que
+quepa en el cuadradito de la lista (cepsa, eni, eroski, leclerc, petronor,
+alcampo, ballenoil y naturgy).

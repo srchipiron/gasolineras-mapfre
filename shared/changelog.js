@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.33.0',
+    date: '2026-12-14',
+    changes: [
+      'Logotipos nuevos: Ballenoil, Petronor, Carrefour, Alcampo, Naturgy y Tamoil. Cepsa, Eni, Eroski y E.Leclerc ya salen también en el cuadradito de la lista (antes solo en la ficha).',
+      'En el mapa, las etiquetas de precio llevan el logotipo de la marca.',
+      'La franja «Te aconsejo» de arriba se ve mejor: logotipo, nombre entero y distancia en dos líneas.',
+    ],
+  },
+  {
     version: '1.32.0',
     date: '2026-12-14',
     changes: [
