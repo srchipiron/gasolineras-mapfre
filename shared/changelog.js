@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.38.0',
+    date: '2026-12-14',
+    changes: [
+      'El mapa se abre donde lo dejaste, sin pasar antes por toda España: carga antes y gasta menos datos.',
+      'Favoritas: tocar cualquier parte de la tarjeta abre la ficha de la gasolinera (antes solo el nombre).',
+      'Si no hay ninguna gasolinera de Club MAPFRE en la zona o en la ruta, lo dice claro y sin un recuadro vacío al lado.',
+    ],
+  },
+  {
     version: '1.37.0',
     date: '2026-12-14',
     changes: [

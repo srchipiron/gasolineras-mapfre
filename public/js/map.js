@@ -4,6 +4,7 @@ import { priceLevel } from '/shared/ranking.js';
 import { spreadPins, declutterLabels } from '/shared/pins.js';
 import { num3, esc } from './format.js';
 import { brandStyle } from '/shared/marcas.js';
+import { VISTA_KEY, vistaInicial } from './vista-mapa.js';
 
 export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   const L = window.L;
@@ -13,7 +14,13 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   }
   // En el ordenador (ratón), doble clic en el mapa = buscar desde ese punto. En el móvil el doble toque sigue acercando.
   const pickByDblClick = !!onPick && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-  const map = L.map(el, { zoomControl: true, attributionControl: true, zoomSnap: 0.25, doubleClickZoom: !pickByDblClick }).setView([40.2, -3.7], 6);
+  const map = L.map(el, { zoomControl: true, attributionControl: true, zoomSnap: 0.25, doubleClickZoom: !pickByDblClick }).setView(...vistaInicial());
+  // Se recuerda dónde quedó el mapa: al abrir la app empieza ahí y no en toda
+  // España (antes pintaba España y saltaba a tu zona: dos tandas de mapa).
+  map.on('moveend', () => {
+    const c = map.getCenter();
+    try { localStorage.setItem(VISTA_KEY, JSON.stringify({ lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), zoom: map.getZoom() })); } catch { /* sin espacio o privado */ }
+  });
   if (pickByDblClick) map.on('dblclick', (e) => onPick(e.latlng.lat, e.latlng.lng));
   // Mapa de OpenStreetMap. Sus servidores exigen el origen de la web
   // (Referer). En modo oscuro se oscurece con un filtro CSS (ver app.css):

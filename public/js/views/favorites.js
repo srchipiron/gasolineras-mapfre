@@ -121,10 +121,12 @@ export async function renderFavorites(ctx) {
     </li>`;
   })}`;
 
-  list.querySelectorAll('[data-open]').forEach((el) => {
-    const open = () => ctx.openDetailById(el.dataset.open);
-    el.addEventListener('click', open);
-    el.addEventListener('keydown', (e) => e.key === 'Enter' && open());
+  // Toda la tarjeta abre la ficha (como en la lista de «Cerca»), salvo el precio
+  // objetivo y «Quitar».
+  list.querySelectorAll('li.result.fav').forEach((li) => {
+    const open = () => ctx.openDetailById(li.dataset.id);
+    li.addEventListener('click', (e) => { if (!e.target.closest('input, label, button')) open(); });
+    li.querySelector('[data-open]')?.addEventListener('keydown', (e) => e.key === 'Enter' && open());
   });
   list.querySelectorAll('[data-target]').forEach((inp) =>
     inp.addEventListener('change', () => {
