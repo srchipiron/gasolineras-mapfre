@@ -180,13 +180,24 @@ test('el aviso dice la fuente real: la copia lleva su origen y las otras fuentes
 test('el aviso de arriba son dos líneas cortas: título y detalle con hora y fuente corta', async () => {
   const { avisoMinisterio } = await import('../public/js/format.js');
   const a = avisoMinisterio({ stale: true, backupVia: 'github', backupOrigin: 'geoportal' }, '18:05');
-  assert.equal(a.titulo, '⚠️ El Ministerio no responde');
+  assert.equal(a.titulo, '⚠️ Precios sin actualizar');
   assert.equal(a.detalle, 'Precios de las 18:05 · copia guardada');
   assert.match(a.ayuda, /copia guardada en GitHub, bajada del Geoportal/, 'el texto completo, al pulsar');
   assert.ok(a.detalle.length < 50, 'cabe en una línea en un móvil');
   assert.equal(avisoMinisterio({ stale: true, backupVia: 'geoportal' }, null).detalle, 'Pueden no ser de ahora · Geoportal');
   assert.match(avisoMinisterio({ stale: true, backupVia: 'excel' }, '16:00').detalle, /Excel del Geoportal/);
   assert.match(avisoMinisterio({ stale: true, backupVia: 'gps' }, '00:31').detalle, /ficheros GPS, diarios/);
+});
+
+test('sin aviso si los precios de la reserva son de ahora; con aviso si son viejos o de los ficheros diarios', async () => {
+  const { avisoMinisterio, AVISO_DESDE_MIN } = await import('../public/js/format.js');
+  const copia = { stale: true, backupVia: 'github', backupOrigin: 'geoportal' };
+  assert.equal(avisoMinisterio(copia, '09:45', 5), null, 'precios de hace 5 min: nada que avisar');
+  assert.equal(avisoMinisterio({ stale: true, backupVia: 'geoportal' }, '09:45', AVISO_DESDE_MIN), null);
+  assert.match(avisoMinisterio(copia, '06:00', AVISO_DESDE_MIN + 1).titulo, /sin actualizar/);
+  assert.ok(avisoMinisterio(copia, null, null), 'si no se sabe la hora, se avisa');
+  assert.ok(avisoMinisterio({ stale: true, backupVia: 'gps' }, '09:45', 5), 'los diarios siempre avisan');
+  assert.ok(avisoMinisterio({ stale: true, backupVia: 'github', backupOrigin: 'gps' }, '09:45', 5));
 });
 
 test('la franja de arriba muestra la gasolinera aconsejada con su precio y distancia, y se abre con data-open', async () => {

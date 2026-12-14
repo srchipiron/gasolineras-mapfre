@@ -68,3 +68,11 @@ test('hasta las 24:00', () => {
   assert.equal(isOpenAt('L-D: 06:00-24:00', at(3, 23, 59)), true);
   assert.equal(isOpenAt('L-D: 06:00-24:00', at(3, 5)), false);
 });
+
+test('closedNote avisa solo cuando se sabe que está cerrada', async () => {
+  const { closedNote } = await import('../shared/horario.js');
+  assert.equal(closedNote(false), ' · cerrada ahora');
+  assert.equal(closedNote(true), '');
+  assert.equal(closedNote(null), '');
+  assert.equal(closedNote(undefined), '');
+});

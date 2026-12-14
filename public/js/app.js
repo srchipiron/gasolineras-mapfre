@@ -615,7 +615,7 @@ function renderFreshness() {
   el.className = `freshness small ${old ? 'warn' : ''}`;
   el.innerHTML = html`<span title="Precios del Ministerio para la Transición Ecológica${fecha ? `: ${fecha}` : ''}">⏱ Precios: <b>${prices}</b></span>
     <span class="${listOld ? 'warn' : ''}" title="Lista de gasolineras adheridas del mapa oficial de Club MAPFRE">🍀 Adheridas: <b>${list}</b>${listOld ? html` · <a href="#" data-update-list>actualizar</a>` : ''}</span>`;
-  renderMinisterioBanner(d);
+  renderMinisterioBanner(d, min);
   el.querySelector('[data-update-list]')?.addEventListener('click', (e) => {
     e.preventDefault();
     selectTab('settings');
@@ -623,13 +623,14 @@ function renderFreshness() {
   });
 }
 
-/** Aviso fijo arriba: el Ministerio no responde y lo que se ve son los últimos precios que tenemos. */
-function renderMinisterioBanner(d) {
+/** Aviso fijo arriba: el Ministerio no responde y los precios que se ven ya no son de ahora (ver avisoMinisterio). */
+function renderMinisterioBanner(d, min) {
   const el = $('#ministerio-banner');
   if (!el) return;
   if (!state.status?.stale) { el.hidden = true; return; }
   const hhmm = d ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : null;
-  const aviso = avisoMinisterio(state.status, hhmm);
+  const aviso = avisoMinisterio(state.status, hhmm, min);
+  if (!aviso) { el.hidden = true; return; }
   el.innerHTML = html`<b>${aviso.titulo}</b><span class="sub">${aviso.detalle}</span>`;
   el.title = aviso.ayuda;
   el.hidden = false;
@@ -1165,7 +1166,16 @@ function bindControls() {
 }
 
 // ---------------------------------------------------------------- arranque
-const map = createMap($('#map'), { onSelect: (r) => openDetail(r.station), onHover: hoverRow });
+const map = createMap($('#map'), {
+  onSelect: (r) => openDetail(r.station),
+  onHover: hoverRow,
+  // Doble clic en el mapa (ordenador), en la pestaña Cerca: se busca desde ese punto. En la de Ruta no hace nada.
+  onPick: (lat, lon) => {
+    if (state.tab !== 'results') return;
+    toast('Buscando desde el punto elegido');
+    setCenter(lat, lon, 'Punto elegido en el mapa');
+  },
+});
 
 // «/» lleva al buscador (como en muchas webs), si no estás escribiendo ya.
 document.addEventListener('keydown', (e) => {
