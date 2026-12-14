@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.35.0',
+    date: '2026-12-14',
+    changes: [
+      'Sin cobertura, los logotipos de las marcas también se ven (se guardan al instalar la app).',
+      'Favoritas (la pestaña y la franja de arriba) con el logotipo de cada marca.',
+      'En la ruta, si no hay ninguna del filtro, ahora dice «amplía el desvío máximo» (antes decía «el radio», que en la ruta no existe).',
+    ],
+  },
+  {
     version: '1.34.0',
     date: '2026-12-14',
     changes: [

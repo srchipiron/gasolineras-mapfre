@@ -398,7 +398,7 @@ function renderRoute({ fit }) {
     ${planned.html}
     ${tripCostHtml(r.route.distanceKm, summary)}
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true })}
-    ${summaryHtml(summary, summaryOpts(comparison, companyCmp))}`;
+    ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), results, 'route');
   bindOpeners($('#route-results'), results);
   bindSummaryLinks($('#route-summary'), all);
