@@ -351,6 +351,11 @@ export function cappedAmount(amountEur, dateISO, log = [], program = DEFAULT_PRO
   return Math.max(0, Math.min(amountEur, capStatus(dateISO, log, program).left));
 }
 
+/** ¿Contó para tréboles menos importe del pagado? Es que el repostaje llegó al tope de compra diario o semanal. */
+export function topeAplicado(entry) {
+  return entry?.eligibleAmount != null && Number(entry.eligibleAmount) < Number(entry.amount) - 0.005;
+}
+
 /**
  * ¿Compensa esperar al periodo del 6 %? Devuelve, para un repostaje de
  * `litres` a `price`, cuántos tréboles más se ganan en los días bonificados.
