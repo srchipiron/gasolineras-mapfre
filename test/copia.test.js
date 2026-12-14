@@ -230,3 +230,14 @@ test('los minutos de camino se dicen en llano, y la franja de arriba los muestra
   const sin = { ...rec, best: { ...rec.best, etaMin: undefined } };
   assert.ok(!/ min/.test(String(mejorOpcionHtml(sin).value).replace(/min-height/g, '')), 'sin tiempo no se inventa');
 });
+
+test('la línea «Origen» dice de dónde salen los precios en palabras llanas', async () => {
+  const { fuentePrecios } = await import('../public/js/format.js');
+  assert.equal(fuentePrecios({ stale: false }).origen, 'Ministerio (oficial, en directo)');
+  assert.equal(fuentePrecios({ stale: true, backupVia: 'geoportal' }).origen, 'web del mapa del Ministerio');
+  assert.equal(fuentePrecios({ stale: true, backupVia: 'github', backupOrigin: 'geoportal' }).origen, 'web del mapa del Ministerio (copia guardada)');
+  assert.equal(fuentePrecios({ stale: true, backupVia: 'github', backupOrigin: 'ministerio' }).origen, 'Ministerio (copia guardada)');
+  assert.equal(fuentePrecios({ stale: true, backupVia: 'gps' }).origen, 'ficheros diarios del Ministerio');
+  assert.equal(fuentePrecios({ stale: true, backupVia: null }).origen, 'última descarga del Ministerio');
+  assert.equal(fuentePrecios({ demo: true }).origen, 'demostración (inventados)');
+});
