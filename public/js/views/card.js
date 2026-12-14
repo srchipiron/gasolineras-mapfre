@@ -115,7 +115,7 @@ export function bindCardSettings(root, ctx, rerender) {
   });
   root.querySelector('#card-show')?.addEventListener('click', () => openCard(ctx));
   root.querySelector('#card-delete')?.addEventListener('click', () => {
-    if (!confirm('¿Borrar el carnet guardado en este dispositivo?')) return;
+    if (!confirm('¿Borrar el carnet guardado? Si usas la sincronización, se borra también en tus otros dispositivos.')) return;
     saveCard(null);
     rerender();
   });

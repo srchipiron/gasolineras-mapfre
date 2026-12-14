@@ -16,7 +16,7 @@ export function syncSectionHtml() {
   if (!e.codigo) {
     return html`
     <h3 id="sync-titulo">Sincronizar con otros dispositivos</h3>
-    <p class="small muted">Usa los mismos datos en el móvil y en el PC (favoritas, repostajes, vehículos, ajustes, lista importada y tus notas) sin registrarte: con un código. Va cifrado: sin el código nadie puede leerlo. El carnet se queda solo en cada dispositivo.</p>
+    <p class="small muted">Usa los mismos datos en el móvil y en el PC (carnet, favoritas, repostajes, vehículos, ajustes, lista importada y tus notas) sin registrarte: con un código. Va cifrado: sin el código nadie puede leerlo.</p>
     <div class="row wrap">
       <button type="button" class="btn primary" id="sync-crear">🔗 Crear código</button>
     </div>

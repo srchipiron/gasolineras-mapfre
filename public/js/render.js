@@ -368,6 +368,11 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
     </div>
   </form>
   <div class="sheet-body">
+    <div class="quick-actions">
+      <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Cómo llegar</a>
+      <button class="btn" data-action="refuel">⛽ Repostaje</button>
+      <button class="btn ${favorite ? 'sel-fav' : ''}" data-action="fav" aria-pressed="${favorite}" aria-label="${favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}">${favorite ? '★' : '☆'} Favorita</button>
+    </div>
     <p class="small muted">🕒 ${st.schedule || 'Sin horario publicado'}</p>
     ${st.saleType === 'R' ? html`<p class="warn small">Venta restringida: solo para socios o clientes de esta estación (cooperativas, flotas…).</p>` : ''}
 
@@ -410,12 +415,11 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
     <h3>Evolución del precio (${fuelLabel(fuel)}, 30 días)</h3>
     <div id="history-chart" class="history"><p class="muted small">Cargando histórico…</p></div>
 
-    <div class="row wrap actions">
+    <p class="small muted actions">Ir con otro navegador:</p>
+    <div class="row wrap">
       ${raw(navLinks(st).value)}
     </div>
     <div class="row wrap actions">
-      <button class="btn" data-action="fav">${favorite ? '★ Quitar de favoritas' : '☆ Añadir a favoritas'}</button>
-      <button class="btn primary" data-action="refuel">Registrar repostaje</button>
       <button class="btn" data-action="share">Compartir</button>
       <button class="btn" data-action="hide-brand">🙈 Ocultar esta marca</button>
     </div>
