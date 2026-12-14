@@ -3,6 +3,7 @@
 import { priceLevel } from '/shared/ranking.js';
 import { spreadPins, declutterLabels } from '/shared/pins.js';
 import { num3, esc } from './format.js';
+import { brandStyle } from '/shared/marcas.js';
 
 export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   const L = window.L;
@@ -54,12 +55,14 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
 
   // Tamaño y ancla [ancho, alto, ancla vertical] de cada tipo de pin.
   const PIN = [64, 26, 30];
+  const PIN_LOGO = [84, 26, 30]; // con el logotipo de la marca delante del precio
   const DOT = [14, 14, 7];
+  const pinSize = (r, labelled) => (!labelled ? DOT : brandStyle(r.station.brand).tile ? PIN_LOGO : PIN);
 
   function icon(r, summary, { best, labelled, dy = 0 }) {
     const level = priceLevel(r.price, summary);
     const flags = [level, r.mapfre ? 'mapfre' : '', r.mapfre && r.approx ? 'approx' : '', best ? 'top' : '', r.open === false ? 'closed' : '', dy ? 'moved' : ''];
-    const [w, h, ay] = labelled ? PIN : DOT;
+    const [w, h, ay] = pinSize(r, labelled);
     // Si se ha apartado para no tapar a otra muy cercana, el ancla se corre
     // (dy > 0: el pin se dibuja más abajo de su punto).
     const anchor = [w / 2, ay - dy];
@@ -72,9 +75,11 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
       });
     }
     const label = num3(r.mapfre ? r.effective : r.price);
+    const { tile } = brandStyle(r.station.brand);
+    const logo = tile ? `<img class="pin-logo" src="${esc(tile)}" alt="" decoding="async">` : '';
     return L.divIcon({
       className: 'pin-wrap',
-      html: `<div class="${['pin', ...flags].filter(Boolean).join(' ')}">${r.mapfre ? '<i aria-hidden="true">🍀</i>' : ''}${esc(label)}</div>`,
+      html: `<div class="${['pin', ...flags].filter(Boolean).join(' ')}">${logo}${r.mapfre ? '<i aria-hidden="true">🍀</i>' : ''}${esc(label)}</div>`,
       iconSize: [w, h],
       iconAnchor: anchor,
     });
@@ -101,7 +106,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
     const order = info.slice().sort((a, b) => b.best - a.best || b.labelled - a.labelled || a.i - b.i);
     const pts = order.map(({ r }) => map.project([r.station.lat, r.station.lon], zoom));
     const geom = (o, k, labelled) => {
-      const [w, h, ay] = labelled ? PIN : DOT;
+      const [w, h, ay] = pinSize(o.r, labelled);
       return { x: pts[k].x, y: pts[k].y, w, h, ay, lat: o.r.station.lat, lon: o.r.station.lon };
     };
     // Con poco zoom muchas etiquetas caen unas encima de otras: solo se deja

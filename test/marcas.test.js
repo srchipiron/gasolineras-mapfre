@@ -48,9 +48,20 @@ test('ocultar una marca: por su clave o por la primera palabra', async () => {
 test('cada logotipo está en public/img/marcas', async () => {
   const { LOGOS } = await import('../shared/marcas.js');
   const { existsSync } = await import('node:fs');
-  for (const [k, [file, shape]] of Object.entries(LOGOS)) {
+  for (const [k, [file, shape, tile]] of Object.entries(LOGOS)) {
     assert.ok(BRAND_KEYS.includes(k), `marca desconocida ${k}`);
     assert.ok(['sq', 'wide'].includes(shape), `forma ${shape}`);
-    assert.ok(existsSync(new URL(`../public/img/marcas/${file}`, import.meta.url)), `falta ${file}`);
+    for (const f of [file, tile].filter(Boolean)) {
+      assert.ok(existsSync(new URL(`../public/img/marcas/${f}`, import.meta.url)), `falta ${f}`);
+    }
   }
+});
+
+test('el cuadradito usa el símbolo recortado si el logotipo es alargado', () => {
+  assert.equal(brandStyle('CEPSA').tile, '/img/marcas/cepsa-sq.png');
+  assert.equal(brandStyle('CEPSA').logo, '/img/marcas/cepsa.svg');
+  assert.equal(brandStyle('REPSOL').tile, '/img/marcas/repsol.svg');
+  assert.equal(brandStyle('MOEVE').tile, null);
+  assert.equal(brandStyle('PETRONOR').tile, '/img/marcas/petronor-sq.png');
+  assert.equal(brandStyle('LOW COST').tile, null);
 });

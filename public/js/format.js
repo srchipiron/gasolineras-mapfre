@@ -1,5 +1,7 @@
 // Formato de números y textos (es-ES) y escapado de HTML.
 
+import { brandStyle } from '../../shared/marcas.js'; // relativa: este fichero también se carga en los tests
+
 const nf = (d) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 const NF3 = nf(3), NF2 = nf(2), NF1 = nf(1), NF0 = nf(0);
 
@@ -125,10 +127,14 @@ export function mejorOpcionHtml(rec) {
   const b = rec.best;
   const st = b.station;
   const precio = eurL(rec.company ? b.price : b.effective);
+  const { tile } = brandStyle(st.brand);
+  // Dos líneas: arriba «Te aconsejo · km · min», abajo la marca en grande; el precio a la derecha.
   return html`<button type="button" class="best-strip-btn" data-open="${st.id}" aria-label="Abrir la ficha de ${st.brand}, la que te aconsejo: ${precio} por litro">
-    <span class="lbl">${rec.company ? '💼' : '🚗'} Te aconsejo</span>
-    <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
+    ${tile ? html`<img class="strip-logo" src="${tile}" alt="" decoding="async">` : ''}
+    <span class="txt">
+      <span class="lbl">${rec.company ? '💼' : '🚗'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
+      <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
+    </span>
     <span class="pr">${precio}</span>
-    <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span>
   </button>`;
 }
