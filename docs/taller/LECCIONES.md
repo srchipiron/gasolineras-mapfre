@@ -23,3 +23,11 @@ distinto. Como mucho 40; Tere quita las que ya no sirvan y junta las repetidas.
 - 9/12 · Tere — El cron de GitHub Actions se salta casi todas las ejecuciones en un repositorio tranquilo (3 en 2 días con «cada 30 min»): no cuentes con él; pon varias entradas por hora y que el trabajo se relance solo si falla (con contador, sin bucle sin fin).
 - 10/12 · El cron de GitHub no es de fiar (4 ejecuciones programadas en 3 días). Para algo periódico, una cadena: la ejecución trabaja unas horas en bucle y lanza la siguiente con `gh workflow run` (con GITHUB_TOKEN sí arranca otra). No pagues turnos de Claude para pulsar un botón.
 - 14/12 · Gaspar — Cualquier cambio en `public/` (también solo CSS) pide subir `VERSION` de `public/sw.js`; si no, la app instalada puede seguir con la versión vieja.
+
+## 2026-12-14 · Sincronización: un dato nuevo provocó recargas en bucle
+
+Al añadir el carnet a la sincronización (1.34), los dispositivos con la app aún sin
+actualizar «traían» ese dato en cada sincronización (no lo guardan como suyo), y
+cada vez recargaban la página: bucle. Ahora `sync.js` solo trae las claves que
+conoce y recarga como mucho una vez cada 2 minutos. Regla: antes de añadir una
+clave a `CLAVES_SYNC`, comprobar qué hace con ella la versión anterior.

@@ -14,6 +14,17 @@ let enMarcha = null;
 let pendiente = false;
 let temporizador = null;
 let alTraer = () => location.reload();
+// Seguro contra recargas en bucle: como mucho una recarga por sincronización cada 2 minutos.
+const RECARGA = 'gm.sync.recarga';
+const PAUSA_RECARGA_MS = 2 * 60_000;
+function puedeRecargar(ahora = Date.now()) {
+  try {
+    const ultima = Number(sessionStorage.getItem(RECARGA)) || 0;
+    if (ahora - ultima < PAUSA_RECARGA_MS) return false;
+    sessionStorage.setItem(RECARGA, String(ahora));
+  } catch { /* sin sessionStorage: se recarga */ }
+  return true;
+}
 let alEstado = () => {};
 
 function leerMeta() {
@@ -94,11 +105,14 @@ export function sincronizarAhora() {
       const r = await sincronizarUnaVez({ codigo: meta.codigo, local: { data, ts: meta.ts }, servidor });
       const fresca = leerMeta(); // por si se ha desvinculado mientras tanto
       if (fresca.codigo !== meta.codigo) return false;
-      aplicar(meta, r.traer, r.data, r.ts);
+      // Solo lo que esta versión conoce: un dato que trae otra versión más nueva (p. ej. el carnet en la 1.34)
+      // se deja tal cual en el servidor; si se «trajera», se recargaría la página en cada sincronización.
+      const traer = r.traer.filter((k) => CLAVES_SYNC.includes(k));
+      aplicar(meta, traer, r.data, r.ts);
       meta.ultima = new Date().toISOString();
       meta.error = null;
       guardarMeta(meta);
-      return r.traer.length > 0;
+      return traer.length > 0;
     } catch (err) {
       meta.error = navigator.onLine === false ? 'Sin conexión: se sincroniza al volver la cobertura' : err.message;
       guardarMeta(meta);
@@ -107,7 +121,7 @@ export function sincronizarAhora() {
   })().then((traido) => {
     enMarcha = null;
     alEstado();
-    if (traido) alTraer();
+    if (traido) alTraer({ recargar: puedeRecargar() });
     else if (pendiente) {
       pendiente = false;
       sincronizarAhora();
