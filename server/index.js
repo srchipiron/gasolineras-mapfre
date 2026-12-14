@@ -12,6 +12,7 @@ import { generateDemoResponse, generateDemoPrevResponse, generateDemoDayResponse
 import { createOfficialSource, createReviewedSource } from './adheridas.js';
 import { TrendStore } from './tendencia.js';
 import { createCopiaLoader, byPriority, firstSuccess, DEFAULT_COPIA_URL } from './copia.js';
+import { createHistorialLoader } from './historial.js';
 import { createExcelLoader, DEFAULT_EXCEL_URL } from './excel.js';
 import { createGpsLoader, DEFAULT_GPS_URL } from './gps.js';
 import { createGeoportalLoader, DEFAULT_GEOPORTAL_URL } from './geoportal.js';
@@ -53,10 +54,27 @@ function backupLoader() {
 }
 
 const client = createMineturClient({ baseUrl: env.MINETUR_BASE_URL ?? DEFAULT_BASE_URL });
+// Histórico propio guardado con la copia (precios de ayer y medias diarias), para cuando el Ministerio no da los suyos.
+const historial = env.COPIA_URL === 'off' ? null : createHistorialLoader({ copiaUrl: env.COPIA_URL ?? DEFAULT_COPIA_URL });
+
+/** Precios de ayer: los del Ministerio y, si no responde, los del histórico propio. */
+async function loadPrevDay(date, fecha) {
+  try {
+    return await client.fetchHistAll(date);
+  } catch (err) {
+    if (!historial) throw err;
+    try {
+      return await historial.ayer(fecha);
+    } catch (err2) {
+      throw new Error(`${err.message} · histórico de la copia: ${err2.message}`);
+    }
+  }
+}
 
 // Precio medio por provincia de los últimos 14 días (tendencia).
 const trend = new TrendStore({
   loadDay: demo ? async (date) => generateDemoDayResponse(date) : (date) => client.fetchHistAll(date),
+  loadRemote: demo || !historial ? null : () => historial.tendencia(),
   cacheFile: demo ? null : join(DATA_DIR, 'tendencia.json'),
   delayMs: demo ? 0 : 20_000,
   logger,
@@ -71,7 +89,7 @@ const store = new StationStore({
   loadBackup: demo ? null : backupLoader(),
   // Con una copia de GitHub de más de 45 min, se prueba el Geoportal en segundo plano para tener precios en directo.
   loadLive: demo ? null : liveLoader,
-  loadPrev: demo ? async () => generateDemoPrevResponse() : (date) => client.fetchHistAll(date),
+  loadPrev: demo ? async () => generateDemoPrevResponse() : loadPrevDay,
   cacheFile: demo ? null : join(DATA_DIR, 'estaciones.json'),
   prevCacheFile: demo ? null : (date) => join(DATA_DIR, `precios-${date}.json`),
   refreshMs: Number(env.REFRESH_MINUTES ?? 30) * 60 * 1000,

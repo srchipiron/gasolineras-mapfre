@@ -34,6 +34,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 ## Vigilar (copia de precios)
 
   El cron de GitHub se salta ejecuciones; por eso el trabajo es una cadena: cada ejecución copia cada 30 min durante ~5 h 30 y lanza la siguiente (las programadas solo la rearrancan si se rompe). Ya no hace falta ninguna tarea de Claude que lo empuje.
+- Histórico propio (1.31.0): el trabajo de la copia guarda en la rama `datos` también `hoy.json`, `ayer.json` y `tendencia.json` (ver `server/historial.js`). El servidor los usa para la flecha de ayer y la tendencia cuando el Ministerio no da sus datos diarios. Empezó el 14/12/2026: la tendencia se completa a los 15 días.
   El cron de GitHub se salta ejecuciones; por eso hay una cada 10 min y reintentos encadenados (máx. 5).
 - Fuentes de reserva del Geoportal y del Ministerio (Excel, ficheros GPS): interfaces internas sin documentar. Si cambia el formato
   o contestan 403/429, se para y se apunta aquí; no se rodea.
