@@ -51,12 +51,11 @@ test('si la respuesta no trae gasolineras, falla en vez de devolver una lista va
 
 test('no se publica una lista a medias', () => {
   assert.match(motivoParaNoPublicar(12, 3300), /solo 12/);
-  assert.match(motivoParaNoPublicar(2500, 3300), /más de un 20 % menos/);
-  assert.equal(motivoParaNoPublicar(3200, 3300), null);
-  assert.equal(motivoParaNoPublicar(MINIMO_ESTACIONES, 0), null, 'sin lista anterior basta con el mínimo');
+  assert.equal(motivoParaNoPublicar(2000), null, 'si MAPFRE quita muchas, se quitan: manda el localizador');
+  assert.equal(motivoParaNoPublicar(MINIMO_ESTACIONES), null);
 });
 
-test('el importador no guarda la lista si tiene muchas menos que la anterior', () => {
+test('el importador no guarda una descarga rota (casi vacía)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'adheridas-'));
   writeFileSync(join(dir, 'mapa.json'), muestra);
   writeFileSync(join(dir, 'estaciones.json'), JSON.stringify({ stations: [{ id: '1', brand: 'GALP', address: 'C/ PRINCESA 3', lat: 40.42365, lon: -3.7119, idProvincia: '28' }] }));
@@ -79,6 +78,15 @@ test('el servidor usa la lista diaria si es más nueva, y la última buena si fa
   respuesta = resp('', 500);
   t = 5000;
   assert.equal((await fuente.get()).updatedAt, '2026-12-15', 'si falla, sigue la última buena');
+  // Tras un fallo se reintenta pronto (retryMs), no a la hora
+  let pedidas = 0;
+  const arranque = createRemoteOfficialSource({ fetchFn: async () => { pedidas++; return pedidas === 1 ? resp('', 404) : resp(JSON.stringify({ updatedAt: '2026-12-15', stations: { 9: {} } })); }, now: () => t, refreshMs: 60000, retryMs: 300, logger: {} });
+  t = 10000;
+  assert.equal(await arranque.get(), null);
+  t = 10200;
+  assert.equal(await arranque.get(), null, 'aún no toca reintentar');
+  t = 10400;
+  assert.equal((await arranque.get()).updatedAt, '2026-12-15');
   const vieja = createNewestOfficialSource([local, { get: async () => ({ updatedAt: '2026-10-01', stations: { 2: {} } }) }]);
   assert.equal((await vieja.get()).updatedAt, '2026-11-19');
 });

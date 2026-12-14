@@ -65,17 +65,15 @@ export async function descargarLocalizador({ usuario, clave, fetchFn = fetch, la
 }
 
 export const MINIMO_ESTACIONES = 1000; // la lista de toda España ronda las 3.300
-export const CAIDA_MAXIMA = 0.2; // si de un día para otro desaparece más del 20 %, algo raro pasa
 
 /**
- * ¿Se puede publicar la lista nueva? Protege de una respuesta a medias del
- * localizador: sin esto, las que faltasen dejarían de dar tréboles en la app.
+ * ¿Se puede publicar la lista nueva? La lista del localizador manda siempre
+ * (Javi, 14/12/2026): las que quita MAPFRE se quitan y las que añade se añaden,
+ * aunque sean muchas. Solo se frena una descarga rota (una página de error o
+ * una lista casi vacía), que dejaría a toda España sin tréboles.
  * @returns {string|null} el motivo para no publicarla, o null si está bien
  */
-export function motivoParaNoPublicar(nuevas, anteriores = 0) {
-  if (nuevas < MINIMO_ESTACIONES) return `solo ${nuevas} gasolineras (mínimo ${MINIMO_ESTACIONES})`;
-  if (anteriores && nuevas < anteriores * (1 - CAIDA_MAXIMA)) {
-    return `${nuevas} gasolineras frente a ${anteriores} de la lista anterior (más de un ${CAIDA_MAXIMA * 100} % menos)`;
-  }
+export function motivoParaNoPublicar(nuevas) {
+  if (nuevas < MINIMO_ESTACIONES) return `solo ${nuevas} gasolineras (mínimo ${MINIMO_ESTACIONES}): parece una descarga rota`;
   return null;
 }

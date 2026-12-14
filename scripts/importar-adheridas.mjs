@@ -110,13 +110,22 @@ next.updatedAt = new Date().toISOString().slice(0, 10);
 next.source = 'Localizador de Club MAPFRE (mapfretecuidamos.com/gasolineras)';
 if (comprobarCon) {
   const anterior = existsSync(comprobarCon) ? normalizeOfficial(JSON.parse(await readFile(comprobarCon, 'utf8'))) : null;
-  const motivo = motivoParaNoPublicar(Object.keys(next.stations).length, anterior ? Object.keys(anterior.stations).length : 0);
+  const motivo = motivoParaNoPublicar(Object.keys(next.stations).length);
   if (motivo) {
     console.error(`No guardo la lista: ${motivo}. Se queda la anterior.`);
     process.exit(2);
   }
 }
 await writeFile(OUT, serialize(next));
+if (comprobarCon && anterior) {
+  const antes = new Set(Object.keys(anterior.stations));
+  const ahora = new Set(Object.keys(next.stations));
+  const nuevas = [...ahora].filter((id) => !antes.has(id));
+  const quitadas = [...antes].filter((id) => !ahora.has(id));
+  console.log(`Cambios frente a la lista anterior: ${nuevas.length} nuevas, ${quitadas.length} quitadas.`);
+  for (const id of nuevas.slice(0, 30)) console.log(`  + ${next.stations[id].nombre ?? id}`);
+  for (const id of quitadas.slice(0, 30)) console.log(`  - ${anterior.stations[id].nombre ?? id}`);
+}
 
 const totals = {};
 for (const s of stations) totals[s.idProvincia] = (totals[s.idProvincia] ?? 0) + 1;
