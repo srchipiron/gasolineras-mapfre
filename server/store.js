@@ -106,6 +106,9 @@ export class StationStore {
       } catch (err) {
         this.lastError = { message: err.message, at: new Date().toISOString() };
         this.log.error?.(`Error al actualizar precios: ${err.message}`);
+        // Los precios de ayer no dependen de que hoy responda el Ministerio: con él caído salen del histórico propio.
+        // (Antes solo se pedían tras una descarga buena y, con el Ministerio caído todo el día, faltaban.)
+        this.ensurePrev().catch(() => {});
         if (await this.useBackup()) return;
         throw err;
       } finally {
