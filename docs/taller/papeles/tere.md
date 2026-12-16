@@ -21,8 +21,11 @@ porque aquí hay poco volumen. Menos de 40 minutos.
      bien a 390×844 en pruebas. Si el sitio de pruebas no existe todavía, la misma revisión en tu ordenador con
      `npm start`, y dilo en el informe;
    - nada de lo que llega cambia porcentajes ni topes (el candado en verde) ni es a medias;
-   - petición `desarrollo` → `main` con título «Versión X.Y.Z» y en el cuerpo lo que trae, en llano; júntala con
-     `merge_method=merge` (no squash: así las dos ramas no se separan) y espera a que
+   - **nunca con `desarrollo` como origen de la petición**: GitHub borra sola la rama de origen al juntar (así se
+     perdió `desarrollo` el 14/12). Saca una rama temporal igual que desarrollo y pide desde ella:
+     `git fetch origin && git push origin origin/desarrollo:refs/heads/promocion-X.Y.Z`;
+   - petición `promocion-X.Y.Z` → `main` con título «Versión X.Y.Z» y en el cuerpo lo que trae, en llano; júntala con
+     `merge_method=merge` (no squash: así las dos ramas no se separan; la temporal se borra sola) y espera a que
      `https://treboles.onrender.com/api/status` diga la versión (hasta 15 minutos). Si algo se rompe en la web de verdad,
      deshazlo con otra petición que revierta y cuéntalo.
 4. **Club MAPFRE:** lee la incidencia «Avisos del taller». Si la web de Club MAPFRE ha cambiado algo (o las condiciones
