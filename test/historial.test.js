@@ -88,6 +88,21 @@ test('con el Ministerio caído, los precios de ayer salen del histórico propio'
   assert.equal(store.prevFor('1001').gasoleoA, 1.499);
 });
 
+test('con el Ministerio caído todo el día, refrescar también trae los precios de ayer', async () => {
+  const ayer = madridDate(new Date(), -1);
+  const store = new StationStore({
+    load: async () => { throw new Error('503'); },
+    loadBackup: async () => ({ fecha: '15/12/2026 08:00:00', fetchedAt: new Date().toISOString(), via: 'github',
+      stations: [{ id: '1001', lat: 40, lon: -3, prices: { gasoleoA: 1.45 } }] }),
+    loadPrev: async (_date, fecha) => ({ date: fecha, prices: { 1001: { gasoleoA: 1.499 } } }),
+    refreshMs: 0,
+    logger: quiet,
+  });
+  await store.refresh().catch(() => {});
+  await store.loadingPrev;
+  assert.equal(store.prev?.date, ayer, 'sin descarga buena del Ministerio también hay precios de ayer');
+});
+
 test('la tendencia se rellena con el histórico propio antes de pedir días al Ministerio', async () => {
   const now = new Date('2026-12-15T12:00:00Z');
   let pedidosMinisterio = 0;
