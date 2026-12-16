@@ -36,3 +36,4 @@ clave a `CLAVES_SYNC`, comprobar qué hace con ella la versión anterior.
   cuanto se juntó la petición `desarrollo` → `main` (#128), porque era su rama de origen. Gaspar no pudo trabajar el 15/12.
   Arreglo: para pasar a `main` se pide desde una rama temporal `promocion-X.Y.Z` (GUIA y papel de Tere). Lección: antes
   de cambiar un ajuste de GitHub, repasar qué ramas se usan como origen de peticiones.
+- 16/12 · Gaspar — Un script que corre en un workflow tiene que probarse también por el camino que SÍ guarda, no solo por el que falla: `importar-adheridas.mjs` llevaba días sin poder guardar una lista buena (`const` dentro de un `if`).

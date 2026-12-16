@@ -108,8 +108,9 @@ if (todaEspana) stations.forEach((s) => s.idProvincia && provinces.add(s.idProvi
 next.provinces = [...provinces].sort();
 next.updatedAt = new Date().toISOString().slice(0, 10);
 next.source = 'Localizador de Club MAPFRE (mapfretecuidamos.com/gasolineras)';
+// La lista anterior se lee fuera del `if`: se usa también después de guardar, para contar los cambios.
+const anterior = comprobarCon && existsSync(comprobarCon) ? normalizeOfficial(JSON.parse(await readFile(comprobarCon, 'utf8'))) : null;
 if (comprobarCon) {
-  const anterior = existsSync(comprobarCon) ? normalizeOfficial(JSON.parse(await readFile(comprobarCon, 'utf8'))) : null;
   const motivo = motivoParaNoPublicar(Object.keys(next.stations).length);
   if (motivo) {
     console.error(`No guardo la lista: ${motivo}. Se queda la anterior.`);
