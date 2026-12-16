@@ -8,10 +8,17 @@
 
 export const CHANGELOG = [
   {
-    version: '1.38.1',
+    version: '1.38.2',
     date: '2026-12-16',
     changes: [
       'La descarga diaria de la lista de adheridas ya no se rompe al guardar una lista buena (fallaba con «anterior is not defined» y la lista no se actualizaba).',
+    ],
+  },
+  {
+    version: '1.38.1',
+    date: '2026-12-15',
+    changes: [
+      'Arreglado: con la web del Ministerio caída todo el día, la app no enseñaba si el precio había subido o bajado desde ayer. Ahora los precios de ayer salen de la copia propia aunque el Ministerio no responda.',
     ],
   },
   {
