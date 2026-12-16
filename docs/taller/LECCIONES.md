@@ -31,3 +31,4 @@ actualizar «traían» ese dato en cada sincronización (no lo guardan como suyo
 cada vez recargaban la página: bucle. Ahora `sync.js` solo trae las claves que
 conoce y recarga como mucho una vez cada 2 minutos. Regla: antes de añadir una
 clave a `CLAVES_SYNC`, comprobar qué hace con ella la versión anterior.
+- 16/12 · Gaspar — Un script que corre en un workflow tiene que probarse también por el camino que SÍ guarda, no solo por el que falla: `importar-adheridas.mjs` llevaba días sin poder guardar una lista buena (`const` dentro de un `if`).
