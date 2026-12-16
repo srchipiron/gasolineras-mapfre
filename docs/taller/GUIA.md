@@ -46,7 +46,10 @@ si Javi ya lo creó en Render) → **`main`** (la de verdad: https://treboles.on
   `gh api repos/srchipiron/gasolineras-mapfre/pulls -f base=desarrollo -f head=<rama> -f title=… -f body=…`.
 - Juntar: `gh api -X PUT repos/srchipiron/gasolineras-mapfre/pulls/<n>/merge -f merge_method=squash -f commit_title="… (#<n>)"`,
   solo con las comprobaciones de GitHub en verde (`gh api repos/…/commits/<sha>/check-runs`). La rama no se borra a mano
-  (la nube no deja): GitHub la borra sola al juntar si Javi activó «Automatically delete head branches».
+  (la nube no deja): GitHub la borra sola al juntar («Automatically delete head branches», activado el 14/12).
+- **Por eso `desarrollo` nunca es el origen (head) de una petición**: se borraría al juntar. Para pasar a `main` se usa
+  una rama temporal igual que desarrollo (`git push origin origin/desarrollo:refs/heads/promocion-X.Y.Z`) y la petición
+  sale de ella (ver el papel de Tere). Si un día falta `desarrollo`, no la crees tú: avisa al jefe o a Javi.
 - Email de git: `36317679+srchipiron@users.noreply.github.com`, nombre `srchipiron`.
 
 ## Cada turno, en este orden
