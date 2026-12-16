@@ -68,6 +68,25 @@ test('el importador no guarda una descarga rota (casi vacía)', () => {
   assert.equal(existsSync(join(dir, 'salida.json')), false);
 });
 
+// Nueva: 1..1005. Anterior: 4..1013. Nuevas: 1, 2 y 3. Quitadas: 1006..1013 (8).
+test('el importador guarda una descarga buena y cuenta los cambios frente a la anterior', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'adheridas-'));
+  const lista = (n, desde = 0) => ({
+    updatedAt: '2026-12-16', provinces: ['28'],
+    stations: Object.fromEntries(Array.from({ length: n }, (_, i) => [String(desde + i + 1), { tipo: 'colaboradora', nombre: `E${desde + i + 1}` }])),
+  });
+  writeFileSync(join(dir, 'nueva.json'), JSON.stringify(lista(MINIMO_ESTACIONES + 5)));
+  writeFileSync(join(dir, 'anterior.json'), JSON.stringify(lista(MINIMO_ESTACIONES + 10, 3)));
+  writeFileSync(join(dir, 'estaciones.json'), JSON.stringify({ stations: [] }));
+  const r = spawnSync(process.execPath, [
+    'scripts/importar-adheridas.mjs', '--reemplazar', '--datos', join(dir, 'estaciones.json'),
+    '--salida', join(dir, 'salida.json'), '--comprobar-con', join(dir, 'anterior.json'), join(dir, 'nueva.json'),
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /Cambios frente a la lista anterior: 3 nuevas, 8 quitadas/);
+  assert.equal(existsSync(join(dir, 'salida.json')), true);
+});
+
 test('el servidor usa la lista diaria si es más nueva, y la última buena si falla', async () => {
   let t = 0;
   let respuesta = resp(JSON.stringify({ updatedAt: '2026-12-15', provinces: ['28'], stations: { 9: { tipo: 'repsol', nombre: 'R' } } }));
