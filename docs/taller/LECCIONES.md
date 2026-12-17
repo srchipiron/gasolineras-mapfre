@@ -37,3 +37,4 @@ clave a `CLAVES_SYNC`, comprobar qué hace con ella la versión anterior.
   Arreglo: para pasar a `main` se pide desde una rama temporal `promocion-X.Y.Z` (GUIA y papel de Tere). Lección: antes
   de cambiar un ajuste de GitHub, repasar qué ramas se usan como origen de peticiones.
 - 16/12 · Gaspar — Un script que corre en un workflow tiene que probarse también por el camino que SÍ guarda, no solo por el que falla: `importar-adheridas.mjs` llevaba días sin poder guardar una lista buena (`const` dentro de un `if`).
+- 17/12 · Gaspar — Una prueba con fecha fija (`now = 18/11`) falla el día que la fecha real pasa un límite (aquí 31 días): pasa `now` a todo lo que poda o caduca, no solo a la función que llamas.

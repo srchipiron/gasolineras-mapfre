@@ -43,7 +43,7 @@ test('el almacén descarga los días que faltan, uno a uno, y monta la serie', a
     loadDay: async (date) => { asked.push(date.getDate()); return generateDemoDayResponse(date, now); },
     days: 3, delayMs: 0, logger: { info() {}, warn() {} },
   });
-  trend.addDay(madridDate(now, -2), [st('28', { gasoleoA: 1.5 })]);
+  trend.addDay(madridDate(now, -2), [st('28', { gasoleoA: 1.5 })], now);
   assert.deepEqual(trend.missing(now), [madridDate(now, -1), madridDate(now, -3)]);
   await trend.fill(now);
   assert.deepEqual(asked, [17, 15]);
