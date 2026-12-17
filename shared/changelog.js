@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.38.3',
+    date: '2026-12-17',
+    changes: [
+      'Arreglo interno: una prueba de la tendencia de precios dejó de pasar al cumplirse 31 días desde su fecha fija; la app no cambia.',
+    ],
+  },
+  {
     version: '1.38.2',
     date: '2026-12-16',
     changes: [
