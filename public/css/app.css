@@ -1131,3 +1131,9 @@ details.manual[open] > summary { margin-bottom: 8px; }
   .log-item > [data-del] { grid-column: 2; grid-row: 1; }
   .log-item .right { grid-column: 1 / -1; grid-row: 2; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 8px; border-top: 1px solid var(--line); }
 }
+/* Destinos recientes de la ruta */
+.recientes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; }
+.reciente { display: inline-flex; align-items: center; }
+.reciente .chip { min-height: 36px; padding: 4px 10px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.reciente-x { min-height: 36px; min-width: 32px; border: 1px solid var(--line); border-left: 0; background: var(--surface-2); color: var(--muted);
+  border-radius: 0 999px 999px 0; cursor: pointer; font-size: 0.8rem; }

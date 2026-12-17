@@ -12,6 +12,7 @@ import { backupSectionHtml, bindBackup } from './backup.js';
 import { syncSectionHtml, bindSync } from './sincronizar.js';
 import { desvincular } from '../sync.js';
 import { VISTA_KEY } from '../vista-mapa.js';
+import { RECIENTES_KEY } from '../recientes.js';
 import { FUELS } from '/shared/fuels.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
 import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle } from '/shared/vehiculos.js';
@@ -480,6 +481,7 @@ export function renderSettings(ctx) {
     try {
       Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
       localStorage.removeItem(VISTA_KEY); // dónde quedó el mapa: no se sincroniza ni va en la copia
+      localStorage.removeItem(RECIENTES_KEY); // destinos recientes de la ruta, ídem
     } catch { /* nada */ }
     location.reload();
   });
