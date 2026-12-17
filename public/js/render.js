@@ -230,7 +230,7 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
  * Tarjeta «Te aconsejo»: una sola gasolinera, la mejor para ti según el modo,
  * con el porqué en una frase y botones para verla o ir.
  */
-export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null } = {}) {
+export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null, viaje = null } = {}) {
   if (!rec?.best) return '';
   const b = rec.best;
   const st = b.station;
@@ -277,7 +277,10 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     <p class="small">${why}</p>
     <div class="row wrap">
       <button type="button" class="btn small" data-open="${st.id}">Ver ficha</button>
-      <a class="btn small primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Cómo llegar</a>
+      ${viaje
+        ? html`<a class="btn small primary" target="_blank" rel="noopener" href="${viaje}" title="Google Maps hasta el destino, parando en esta gasolinera">🧭 Ir con esta parada</a>
+          <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Solo a la gasolinera</a>`
+        : html`<a class="btn small primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Cómo llegar</a>`}
     </div>
   </div>`;
 }

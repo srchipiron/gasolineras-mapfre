@@ -12,6 +12,8 @@ import {
   loadLastNearby, saveLastNearby, loadTracks, saveTracks, newId,
 } from './store.js';
 import { parseTrack } from '/shared/track.js';
+import { enlaceViaje } from '/shared/viaje.js';
+import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
 import { isOpenAt } from '/shared/horario.js';
 import { cumulativeKm, isHere, shouldRelocate } from '/shared/geo.js';
@@ -382,6 +384,11 @@ function routePlan(r, all) {
         <span><b>${p.km <= doneKm ? '✔️ ' : `${i + 1}. `}km ${Math.round(p.km)} · ${p.r.mapfre ? '🍀 ' : ''}${p.r.station.brand}</b> <span class="muted small">${p.r.station.locality ?? ''}${p.r.station.offRouteKm > 0.3 ? ` · desvío ${km(p.r.station.offRouteKm)}` : ''}</span><br>
         <span class="small">Llegas con ~${String(p.arriveL).replace('.', ',')} L · llenas ~${String(p.fillL).replace('.', ',')} L a ${eurL(p.price)} ≈ <b>${eur(p.cost)}</b> · pasas hacia las ${hm(passAt(p.km))}${isOpenAt(p.r.station.schedule, passAt(p.km)) === null ? ' (horario desconocido)' : ''}</span></span>
       </button></li>`)}</ol>
+      ${(() => {
+        const pendientes = plan.stops.filter((p) => p.km > doneKm).map((p) => p.r.station);
+        const url = pendientes.length ? enlaceViaje(r.route.polyline, pendientes) : null;
+        return url ? html`<p><a class="btn primary small" target="_blank" rel="noopener" href="${url}">🧭 Abrir el viaje en Google Maps (${pendientes.length === 1 ? 'con la parada' : `con las ${pendientes.length} paradas`})</a></p>` : '';
+      })()}
       <p class="small muted">Total en la ruta: ~${Math.round(plan.litres)} L ≈ ${eur(plan.cost)}${plan.refPrice ? ` (a precio típico de la ruta serían ${eur(plan.litres * plan.refPrice)})` : ''}. Llegas al final con ~${String(plan.endLitres).replace('.', ',')} L. Paradas elegidas para gastar menos con el depósito siempre por encima de la reserva.</p>`;
   }
   return { plan, html: html`<div class="plan-card">${head}${timeRow}${where}${body}</div>` };
@@ -407,7 +414,8 @@ function renderRoute({ fit }) {
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
     ${planned.html}
     ${tripCostHtml(r.route.distanceKm, summary)}
-    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true })}
+    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true,
+      viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), results, 'route');
   bindSummaryLinks($('#route-summary'), all);
@@ -858,6 +866,21 @@ async function onSearch(e) {
   }
 }
 
+/** Destinos recientes bajo el formulario de la ruta: un toque y se vuelve a buscar. */
+function renderRecientes() {
+  const el = $('#route-recent');
+  if (!el) return;
+  const lista = leerRecientes();
+  el.hidden = !lista.length;
+  el.innerHTML = lista.length ? html`<span class="small muted">🕘 Recientes:</span>${lista.map((d) => html`<span class="reciente">
+    <button type="button" class="chip" data-reciente="${d.texto}" title="${d.etiqueta}">${d.texto}</button><button type="button" class="reciente-x" data-quitar="${d.texto}" aria-label="Quitar ${d.texto} de recientes">✕</button></span>`)}` : '';
+  el.querySelectorAll('[data-reciente]').forEach((b) => b.addEventListener('click', () => {
+    $('#route-to').value = b.dataset.reciente;
+    $('#route-form').requestSubmit();
+  }));
+  el.querySelectorAll('[data-quitar]').forEach((b) => b.addEventListener('click', () => { quitarReciente(b.dataset.quitar); renderRecientes(); }));
+}
+
 async function onRoute(e) {
   e.preventDefault();
   const fromQ = $('#route-from').value.trim();
@@ -875,6 +898,8 @@ async function onRoute(e) {
     const s = state.settings;
     const res = await api.route({ from, to, corridor: s.corridorKm, fuel: s.fuel, publicOnly: s.hideRestricted });
     state.route = { ...res, fromLabel: (from.label ?? 'Origen').split(',')[0], toLabel: to.label.split(',')[0] };
+    apuntarReciente(toQ, to.label.split(',').slice(0, 2).join(','));
+    renderRecientes();
     state.progress = null;
     stopFollow({ render: false });
     renderRoute({ fit: true });
@@ -1122,6 +1147,7 @@ function bindControls() {
   $('#search-form').addEventListener('submit', onSearch);
   $('#locate').addEventListener('click', () => { selectTab('results'); locate(); });
   $('#route-form').addEventListener('submit', onRoute);
+  renderRecientes();
   $('#track-file').addEventListener('change', onTrackFile);
   renderTracks();
   const s = () => state.settings;
