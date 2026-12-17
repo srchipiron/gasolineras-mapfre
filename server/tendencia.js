@@ -67,10 +67,10 @@ export class TrendStore {
   }
 
   /** Guarda las medias de un día a partir de sus estaciones. */
-  addDay(date, stations) {
+  addDay(date, stations, now = new Date()) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !stations?.length) return;
     this.days.set(date, dayAverages(stations));
-    this.prune();
+    this.prune(now);
     this.save().catch((e) => this.log.warn?.(`No se pudo guardar la tendencia: ${e.message}`));
   }
 
@@ -139,7 +139,7 @@ export class TrendStore {
         try {
           const t0 = Date.now();
           const { stations } = parseResponse(await this.loadDay(noon(date)));
-          this.addDay(date, stations);
+          this.addDay(date, stations, now);
           this.log.info?.(`Tendencia: medias del ${date} (${stations.length} estaciones) en ${Date.now() - t0} ms`);
         } catch (err) {
           this.log.warn?.(`Tendencia: no se pudo descargar el ${date}: ${err.message}`);
