@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.39.0',
+    date: '2026-12-17',
+    changes: [
+      'Ruta: «🧭 Ir con esta parada» abre Google Maps hasta tu destino pasando por la gasolinera aconsejada, sin tener que volver a escribir el destino.',
+      'Plan de repostaje: «Abrir el viaje en Google Maps» lleva todas las paradas que te quedan.',
+      'Ruta: tus 5 últimos destinos aparecen bajo el formulario; un toque y se vuelve a buscar.',
+    ],
+  },
+  {
     version: '1.38.3',
     date: '2026-12-17',
     changes: [
