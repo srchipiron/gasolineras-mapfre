@@ -13,6 +13,7 @@ import {
 } from './store.js';
 import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
+import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
 import { isOpenAt } from '/shared/horario.js';
@@ -503,7 +504,7 @@ function showStale(mode) {
   const what = html`Precios guardados de las ${hhmm} (${agoText(when)})`;
   el.innerHTML = mode === 'error'
     ? html`⚠️ Sin conexión con el servidor. ${what}. <button type="button" class="link" data-retry>Reintentar</button>`
-    : html`🕒 ${what}. ${mode === 'waking' ? 'El servidor se está despertando, se actualizan solos en cuanto responda…' : 'Actualizando…'}`;
+    : html`🕒 ${what}. ${mode === 'waking' ? avisoGuardados(navigator.onLine) : 'Actualizando…'}`;
   el.querySelector('[data-retry]')?.addEventListener('click', () => { retries = 0; loadNearby({ fit: false }); });
   el.classList.toggle('error', mode === 'error');
   el.hidden = false;
@@ -557,7 +558,7 @@ async function loadNearby({ fit = true } = {}) {
       else {
         const secs = Math.round((Date.now() - wakeSince) / 1000);
         $('#summary').innerHTML = '';
-        $('#results').innerHTML = html`<li class="empty">⏳ ${err.status === 503 ? 'El servidor está descargando los precios del Ministerio' : 'El servidor se está despertando'}… se reintenta solo${secs >= 5 ? ` (${secs} s)` : ''}.<br><span class="small muted">La primera vez del día puede tardar hasta un minuto.</span></li>`;
+        $('#results').innerHTML = html`<li class="empty">⏳ ${tituloEspera(navigator.onLine, err.status)}… se reintenta solo${secs >= 5 ? ` (${secs} s)` : ''}.<br><span class="small muted">${notaEspera(navigator.onLine)}</span></li>`;
       }
       setTimeout(() => loadNearby({ fit }), 5000);
       return;
@@ -595,7 +596,7 @@ async function syncNow() {
   const d = parseFecha(state.nearby?.fecha);
   if (state.nearby && !state.staleSince && !retries) {
     toast(d ? `✓ Precios del Ministerio de las ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} (${agoText(d)})` : '✓ Precios actualizados');
-  } else toast('El servidor se está despertando: la lista se actualizará sola en cuanto responda', 5000);
+  } else toast(toastSinRespuesta(navigator.onLine), 5000);
 }
 
 /**

@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.39.1',
+    date: '2026-12-18',
+    changes: [
+      'Sin cobertura (túnel, campo), la app ya no dice «el servidor se está despertando»: dice «Sin cobertura» y que se actualiza sola al volver; seguirás viendo los últimos precios guardados.',
+    ],
+  },
+  {
     version: '1.39.0',
     date: '2026-12-17',
     changes: [
