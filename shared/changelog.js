@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.39.2',
+    date: '2026-12-19',
+    changes: [
+      'Los textos grises (nombres de las pestañas que no están activas, «7,3 km · 11 min», ayudas bajo los campos) son un poco más oscuros en el tema claro para leerse mejor con el sol en el coche.',
+    ],
+  },
+  {
     version: '1.39.1',
     date: '2026-12-18',
     changes: [
