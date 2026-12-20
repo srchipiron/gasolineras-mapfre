@@ -24,3 +24,20 @@ export function savingsSummary(entries) {
   if (!n) return null;
   return { total: round2(total), n, litres: round2(litres), perLitre: litres ? total / litres : 0 };
 }
+
+/**
+ * «Lo que llevas ganado» con la app en unos repostajes: los tréboles (en €, a
+ * `trebolValue` cada uno) más lo que pagaste de menos que la media de la zona.
+ * Lo del surtidor solo cuenta si pagaste tú: con la empresa, ese ahorro es suyo.
+ * Devuelve null si no hay repostajes.
+ */
+export function resumenGanado(entries, trebolValue = 1) {
+  const list = entries ?? [];
+  if (!list.length) return null;
+  const tv = Number.isFinite(Number(trebolValue)) ? Number(trebolValue) : 1;
+  const treboles = round2(list.reduce((s, e) => s + (Number(e.treboles) || 0), 0));
+  const enTreboles = round2(treboles * tv);
+  const surtidor = savingsSummary(list.filter((e) => e.payer !== 'company'));
+  const enSurtidor = surtidor ? surtidor.total : 0;
+  return { n: list.length, treboles, enTreboles, surtidor, total: round2(enTreboles + enSurtidor) };
+}
