@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.45.1',
+    date: '2026-12-21',
+    changes: [
+      'Tema oscuro: «Coche de empresa» seleccionado y el botón «Seguir» tienen ahora texto oscuro sobre el color claro (antes blanco sobre claro, casi ilegible).',
+      'Con el teclado, el desplegable «Todas las adheridas» ya muestra dónde está el foco, y el anillo de los chips ya no se recorta.',
+      'En «La más barata de cada marca», la distancia («la más barata a 9,2 km») ya no se corta con «…» en móviles estrechos: la línea pasa a la siguiente.',
+    ],
+  },
+  {
     version: '1.45.0',
     date: '2026-12-20',
     changes: [
