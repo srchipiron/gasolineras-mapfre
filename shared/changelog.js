@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.45.0',
+    date: '2026-12-20',
+    changes: [
+      'Presentación de la app: la primera vez que se abre, seis pantallas cortas cuentan qué hace y cómo se usa (los dos modos, «Te aconsejo», la ruta, los repostajes y el carnet). Se pasa con «Siguiente» o deslizando, se puede saltar y se vuelve a ver en Ajustes («👋 Ver la presentación de la app»).',
+    ],
+  },
+  {
     version: '1.44.0',
     date: '2026-12-20',
     changes: [

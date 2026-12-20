@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v76';
+const VERSION = 'v77';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
@@ -57,6 +57,7 @@ const SHELL = [
   '/shared/marcas.js',
   '/shared/viaje.js',
   '/shared/cerca.js',
+  '/js/bienvenida.js',
   '/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/leaflet.css',
   '/vendor/qrcode/qrcode.js',
