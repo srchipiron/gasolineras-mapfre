@@ -22,3 +22,33 @@ test('el gris de los textos secundarios (tema claro) llega a 4,5:1 sobre todos l
     assert.ok(c >= 4.5, `--muted sobre --${fondo}: ${c.toFixed(2)} (mínimo 4,5)`);
   }
 });
+
+// ---- Texto sobre el color de acento y el de «coche de empresa», en cada tema ----
+const bloques = [...css.matchAll(/:root[^{]*\{([^{}]*)\}/g)].map((m) => m[1]);
+const valor = (bloque, nombre) => {
+  const m = new RegExp(`--${nombre}:\\s*#([0-9a-f]{6})`, 'i').exec(bloque);
+  return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null;
+};
+
+test('el texto sobre el acento y sobre el azul de empresa se lee en el tema claro y en los dos oscuros', () => {
+  const conAcento = bloques.filter((b) => valor(b, 'accent'));
+  const conEmpresa = bloques.filter((b) => valor(b, 'company'));
+  assert.equal(conEmpresa.length, 3, 'claro + dos bloques oscuros');
+  assert.ok(conAcento.length >= 3);
+  for (const [fondo, tinta, lista] of [['accent', 'accent-text', conAcento], ['company', 'company-text', conEmpresa]]) {
+    for (const b of lista) {
+      assert.ok(valor(b, tinta), `un tema define --${fondo} pero no --${tinta}`);
+      const c = contraste(valor(b, tinta), valor(b, fondo));
+      assert.ok(c >= 4.5, `--${tinta} sobre --${fondo}: ${c.toFixed(2)} (mínimo 4,5)`);
+    }
+  }
+});
+
+test('los botones de acento/empresa no fijan el texto en blanco: usan el token del tema', () => {
+  assert.match(css, /\.btn\.following \{[^}]*color: var\(--accent-text\)/);
+  assert.match(css, /\[data-mode="company"\]\[aria-checked="true"\] \{ background: var\(--company\); color: var\(--company-text\)/);
+});
+
+test('un desplegable dentro de un chip también enseña el foco del teclado', () => {
+  assert.match(css, /\.chip:has\(select:focus-visible\)/);
+});
