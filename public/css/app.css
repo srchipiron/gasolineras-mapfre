@@ -1147,3 +1147,16 @@ details.manual[open] > summary { margin-bottom: 8px; }
 .sin-treb { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 1px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; background: var(--warn-bg); color: var(--warn-text); white-space: nowrap; }
 .sin-treb-aviso b, .advise.branded .sin-treb-aviso b { color: inherit; }
 .sin-treb-aviso { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-text); font-size: 0.85rem; }
+
+/* ---------- presentación de la primera vez (bienvenida.js) ---------- */
+dialog.bienvenida { width: min(440px, 100vw); padding: 22px 20px 18px; }
+@media (max-width: 600px) { dialog.bienvenida { padding-bottom: calc(18px + env(safe-area-inset-bottom)); } }
+.bienvenida-paso { display: flex; flex-direction: column; gap: 8px; min-height: 15rem; }
+.bienvenida-paso h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+.bienvenida-paso p { margin: 0; line-height: 1.45; }
+.bienvenida-icono { font-size: 2.6rem; line-height: 1; }
+.bienvenida-puntos { display: flex; justify-content: center; gap: 6px; margin: 14px 0 12px; }
+.bienvenida-puntos .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.bienvenida-puntos .punto.activo { background: var(--accent); width: 18px; border-radius: 4px; }
+.bienvenida-botones { display: flex; justify-content: space-between; gap: 10px; }
+.bienvenida-botones .btn { min-height: 44px; min-width: 7rem; }
