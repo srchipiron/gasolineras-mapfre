@@ -2,7 +2,8 @@
 // cuentan qué hace y cómo se usa. Se puede volver a ver desde Ajustes.
 // Sin precios ni porcentajes escritos aquí: los de verdad salen en la app.
 
-export const BIENVENIDA_KEY = 'gm.bienvenida.v1';
+// v2: con las pantallas «¿Qué es un trébol?» y «¿Por qué compensa?» (vuelve a salir una vez a quien ya la vio).
+export const BIENVENIDA_KEY = 'gm.bienvenida.v2';
 
 export const PASOS = [
   {
@@ -10,6 +11,18 @@ export const PASOS = [
     titulo: 'Te damos la bienvenida a Repostar con Tréboles',
     texto: 'Te dice en qué gasolinera te sale más barato llenar el depósito <b>contando los tréboles de Club MAPFRE</b>: el precio del surtidor menos lo que te devuelven en tréboles, y el desvío para llegar.',
     nota: 'App no oficial. Precios del Ministerio, cada 30 minutos.',
+  },
+  {
+    icono: '🎁',
+    titulo: '¿Qué es un trébol?',
+    texto: 'Es el premio de <b>Club MAPFRE</b>, el programa de ventajas de MAPFRE para sus clientes. Cuando repostas en una gasolinera adherida y <b>enseñas tu carnet en caja</b>, te devuelven una parte de lo que pagas en tréboles. <b>Cada trébol es un euro de descuento</b> en tu seguro MAPFRE.',
+    nota: 'Solo en gasolineras adheridas con personal en caja, y con un tope de compra al día y a la semana.',
+  },
+  {
+    icono: '💡',
+    titulo: '¿Por qué compensa?',
+    texto: 'Porque es dinero que te ahorras: lo que pagas de seguro baja. Por eso una gasolinera un poco más cara puede salirte <b>más barata de verdad</b> si te da tréboles. Y al revés: a veces una sin tréboles gana. <b>La app hace esa cuenta por ti</b>, con tus litros y el desvío.',
+    nota: 'Los días del mes en que dan más tréboles, la app te lo avisa arriba.',
   },
   {
     icono: '💶',

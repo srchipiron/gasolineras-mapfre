@@ -13,7 +13,7 @@ import {
 } from './store.js';
 import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
-import { pedirCerca } from '/shared/cerca.js';
+import { pedirCerca, historialDeGitHub, juntarSeries, cambioSemana } from '/shared/cerca.js';
 import { abrirBienvenida, debeMostrar } from './bienvenida.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
@@ -1076,14 +1076,27 @@ function openDetail(st) {
   const loadHistory = async () => {
     const token = ++historyToken;
     const box = dlg.querySelector('#history-chart');
-    try {
-      const { series } = await api.history(st.id, 30);
+    // Dos fuentes: el servidor (del Ministerio, hasta 30 días, si responde) y nuestra copia de 14 días en GitHub,
+    // que llega antes y no depende del Ministerio. Se pinta con lo primero que llegue y se completa con lo otro.
+    let servidor = [], github = [], fallos = 0, error = null;
+    const pintar = () => {
       if (token !== historyToken || !box.isConnected) return;
-      const pts = series.map((p) => ({ date: p.date, value: p.prices[s.fuel] ?? null }));
-      box.innerHTML = lineChart(pts, { label: `Histórico de ${fuelLabel(s.fuel)}` });
-    } catch (err) {
-      if (box.isConnected) box.innerHTML = html`<p class="muted small">Histórico no disponible (${err.message}).</p>`;
-    }
+      const pts = juntarSeries(servidor, github).map((p) => ({ date: p.date, value: p.prices[s.fuel] ?? null }));
+      const c = cambioSemana(pts);
+      box.innerHTML = lineChart(pts, { label: `Histórico de ${fuelLabel(s.fuel)}` }) + (c
+        ? html`<p class="small ${c.delta < -0.0005 ? 'ok-text' : c.delta > 0.0005 ? 'warn' : 'muted'}">${Math.abs(c.delta) < 0.0005
+          ? `Lleva ${c.dias} ${c.dias === 1 ? 'día' : 'días'} al mismo precio.`
+          : `${c.delta < 0 ? 'Ha bajado' : 'Ha subido'} ${(Math.abs(c.delta) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })} cts en ${c.dias === 1 ? 'un día' : `${c.dias} días`}.`}</p>`.value
+        : '');
+    };
+    const fin = (err) => {
+      if (err) { fallos++; error = err; }
+      if (fallos === 2 && box.isConnected && token === historyToken) box.innerHTML = html`<p class="muted small">Histórico no disponible (${error.message}).</p>`;
+    };
+    const pedidos = [api.history(st.id, 30).then(({ series }) => { servidor = series ?? []; pintar(); }, fin)];
+    if (COPIA_GITHUB && Number.isFinite(st.lat)) pedidos.push(historialDeGitHub(st).then((serie) => { github = serie; pintar(); }, fin));
+    else fallos++;
+    await Promise.all(pedidos);
   };
   draw();
   if (!dlg.open) dlg.showModal();

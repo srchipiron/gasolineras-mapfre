@@ -432,7 +432,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
       <tbody>${rows}</tbody>
     </table>
 
-    <h3>Evolución del precio (${fuelLabel(fuel)}, 30 días)</h3>
+    <h3>Evolución del precio (${fuelLabel(fuel)})</h3>
     <div id="history-chart" class="history"><p class="muted small">Cargando histórico…</p></div>
 
     <p class="small muted actions">Ir con otro navegador:</p>
