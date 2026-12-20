@@ -13,6 +13,7 @@ import {
 } from './store.js';
 import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
+import { pedirCerca } from '/shared/cerca.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
@@ -43,6 +44,8 @@ import { iniciarAtras } from './atras.js';
 const $ = (sel, el = document) => el.querySelector(sel);
 const DEFAULT_CENTER = { lat: 40.4168, lon: -3.7038, label: 'Madrid (ubicación por defecto)' };
 
+// La copia de GitHub tiene precios de verdad: nunca en el modo demostración (en este ordenador).
+const COPIA_GITHUB = !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 const state = {
   settings: loadSettings(),
   favorites: loadFavorites(),
@@ -532,10 +535,18 @@ async function loadNearby({ fit = true } = {}) {
     }
   }
   try {
-    const data = await api.stations({
-      lat: state.center.lat, lon: state.center.lon, radius: s.radiusKm, fuel: s.fuel, publicOnly: s.hideRestricted,
-    });
+    const params = { lat: state.center.lat, lon: state.center.lon, radius: s.radiusKm, fuel: s.fuel, publicOnly: s.hideRestricted };
+    // Si el servidor está dormido, los precios llegan antes de la copia de GitHub (shared/cerca.js).
+    const { data, servidor } = await pedirCerca(params, { pedirServidor: (p) => api.stations(p), usarGitHub: COPIA_GITHUB });
     if (nearbyKey() !== key) return; // mientras tanto se cambió la búsqueda
+    // Cuando el servidor por fin conteste, sus datos sustituyen a los de la copia sin que se note.
+    servidor?.then((d) => {
+      if (nearbyKey() !== key || !d?.stations) return;
+      state.nearby = d;
+      saveLastNearby({ key, savedAt: new Date().toISOString(), data: d });
+      recompute({ fit: false });
+      refreshStatus();
+    }).catch(() => {});
     state.nearby = data;
     state.nearbyKey = key;
     state.staleSince = null;
@@ -545,7 +556,7 @@ async function loadNearby({ fit = true } = {}) {
     retries = 0;
     wakeSince = null;
     // Si al abrir la app el servidor aún estaba descargando, ahora ya tiene datos.
-    if (!state.status?.ready || state.status.fecha !== state.nearby.fecha) refreshStatus();
+    if (data.via !== 'github' && (!state.status?.ready || state.status.fecha !== state.nearby.fecha)) refreshStatus();
   } catch (err) {
     if (nearbyKey() !== key) return;
     // 503: el servidor está descargando los precios (unos 20 s al arrancar).
@@ -634,7 +645,10 @@ function renderFreshness() {
   const listDays = o?.updatedAt ? (Date.now() - new Date(`${o.updatedAt}T12:00:00`).getTime()) / 86400000 : null;
   const listOld = listDays != null && listDays > 60;
   el.className = `freshness small ${old ? 'warn' : ''}`;
-  const src = fuentePrecios(state.status);
+  // Precios leídos de la copia de GitHub mientras el servidor despierta (shared/cerca.js).
+  const src = state.nearby?.via === 'github'
+    ? { origen: 'copia en GitHub', fuente: 'El servidor está despertando: mientras tanto, los precios salen de la copia que se guarda en GitHub cada 30 minutos' }
+    : fuentePrecios(state.status);
   el.innerHTML = html`<span title="Precios del Ministerio para la Transición Ecológica${fecha ? `: ${fecha}` : ''}">⏱ Precios: <b>${prices}</b></span>
     ${src.origen ? html`<span title="${src.fuente}">📡 Origen: <b>${src.origen}</b></span>` : ''}
     <span class="${listOld ? 'warn' : ''}" title="Lista de gasolineras adheridas del mapa oficial de Club MAPFRE">🍀 Adheridas: <b>${list}</b>${listOld ? html` · <a href="#" data-update-list>actualizar</a>` : ''}</span>`;
