@@ -241,3 +241,13 @@ test('la línea «Origen» dice de dónde salen los precios en palabras llanas',
   assert.equal(fuentePrecios({ stale: true, backupVia: null }).origen, 'última descarga del Ministerio');
   assert.equal(fuentePrecios({ demo: true }).origen, 'demostración (inventados)');
 });
+
+test('la aconsejada sin tréboles lo dice claro (p. ej. un Alcampo)', async () => {
+  const { sinTreboles, mejorOpcionHtml } = await import('../public/js/format.js');
+  assert.equal(sinTreboles({ mapfre: true, treboles: 1.2 }), '');
+  assert.match(sinTreboles({ mapfre: false, treboles: 0 }), /no es de Club MAPFRE/);
+  assert.match(sinTreboles({ mapfre: true, treboles: 0 }), /tope/);
+  const st = { id: '1', brand: 'ALCAMPO', distanceKm: 2 };
+  assert.match(String(mejorOpcionHtml({ best: { station: st, effective: 1.35, price: 1.35, treboles: 0, mapfre: false } }).value), /sin tréboles/);
+  assert.doesNotMatch(String(mejorOpcionHtml({ best: { station: st, effective: 1.35, price: 1.4, treboles: 1.2, mapfre: true } }).value), /sin tréboles/);
+});
