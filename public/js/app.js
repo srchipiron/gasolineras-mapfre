@@ -14,6 +14,7 @@ import {
 import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
 import { pedirCerca } from '/shared/cerca.js';
+import { abrirBienvenida, debeMostrar } from './bienvenida.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
@@ -1286,11 +1287,13 @@ async function init() {
   const params = new URLSearchParams(location.search);
   const accion = params.get('accion');
   if (accion) history.replaceState(null, '', location.pathname);
-  atras = iniciarAtras({ dialogs: ['detail', 'refuel', 'card'].map((id) => $(`#${id}`)), volverACerca: () => selectTab('results') });
+  atras = iniciarAtras({ dialogs: ['detail', 'refuel', 'card', 'bienvenida'].map((id) => $(`#${id}`)), volverACerca: () => selectTab('results') });
   bindControls();
   if (accion === 'importar-mapa') importFromMap(params.get('captura'));
   // El carnet se abre al momento, sin esperar a los precios.
   if (accion === 'carnet') openCard(ctx);
+  // La primera vez, la presentación de la app (no si se entra por un acceso directo).
+  if (!accion && debeMostrar(localStorage)) abrirBienvenida();
   setupInstallBanner({
     el: $('#install-banner'),
     dismissed: () => !!state.settings.installDismissed,
