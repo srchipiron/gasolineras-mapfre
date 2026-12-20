@@ -77,3 +77,39 @@ export function createHistorialLoader({ copiaUrl = DEFAULT_COPIA_URL, timeoutMs 
     },
   };
 }
+
+// ---- Histórico de cada gasolinera (últimos 14 días) ----
+// historico.json: { dias: ['aaaa-mm-dd', ...], prices: { id: { carburante: [precio o null por día] } } }.
+// Lo mantiene el trabajo de la copia a partir de `hoy` (y lo empieza con `ayer`); de él salen los ficheros por
+// tesela (historial/*.json) que lee el móvil para la gráfica de la ficha (ver shared/cerca.js).
+
+export const DIAS_HISTORICO = 14;
+
+/** Añade (o sustituye) el día `dia` ({ date, prices }) al histórico y quita lo de hace más de 14 días. */
+export function actualizarHistorico(previo, dia) {
+  if (!dia?.date || !dia.prices) return previo ?? null;
+  const viejo = previo?.dias?.length ? previo : { dias: [], prices: {} };
+  const dias = [...new Set([...viejo.dias, dia.date])].sort();
+  const desde = restarDias(dias.at(-1), DIAS_HISTORICO - 1);
+  const quedan = dias.filter((d) => d >= desde);
+  const prices = {};
+  const poner = (id, fuel, i, p) => {
+    prices[id] ??= {};
+    prices[id][fuel] ??= new Array(quedan.length).fill(null);
+    prices[id][fuel][i] = p;
+  };
+  viejo.dias.forEach((d, j) => {
+    const i = quedan.indexOf(d);
+    if (i < 0 || d === dia.date) return;
+    for (const [id, porFuel] of Object.entries(viejo.prices)) {
+      for (const [fuel, serie] of Object.entries(porFuel)) if (serie[j] != null) poner(id, fuel, i, serie[j]);
+    }
+  });
+  const i = quedan.indexOf(dia.date);
+  if (i >= 0) {
+    for (const [id, porFuel] of Object.entries(dia.prices)) {
+      for (const [fuel, p] of Object.entries(porFuel ?? {})) if (Number.isFinite(p)) poner(id, fuel, i, p);
+    }
+  }
+  return { dias: quedan, prices };
+}

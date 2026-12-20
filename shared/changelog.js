@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.46.0',
+    date: '2026-12-20',
+    changes: [
+      'La gráfica de precio de cada gasolinera vuelve a funcionar aunque el Ministerio esté caído: ahora guardamos nosotros el precio de cada día (hasta 14 días) y la ficha dice si «Ha bajado» o «Ha subido» en la última semana. Se irá llenando día a día.',
+      'La presentación de la app explica ahora qué es un trébol y por qué compensa conseguirlos. Volverá a salir una vez para que la veas.',
+    ],
+  },
+  {
     version: '1.45.0',
     date: '2026-12-20',
     changes: [
