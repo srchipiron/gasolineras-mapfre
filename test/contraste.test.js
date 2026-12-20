@@ -52,3 +52,10 @@ test('los botones de acento/empresa no fijan el texto en blanco: usan el token d
 test('un desplegable dentro de un chip también enseña el foco del teclado', () => {
   assert.match(css, /\.chip:has\(select:focus-visible\)/);
 });
+
+test('«La más barata de cada marca»: la línea con la distancia pasa de línea, no se corta con «…»', () => {
+  const reglas = [...css.matchAll(/^\.brand-meta\s*\{([^}]*)\}/gm)].map((m) => m[1]);
+  assert.ok(reglas.length > 0);
+  assert.doesNotMatch(reglas.at(-1), /white-space:\s*nowrap/);
+  assert.match(reglas.at(-1), /white-space:\s*normal/);
+});

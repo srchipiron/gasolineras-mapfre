@@ -534,6 +534,8 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .brands ol li:first-child .brand-row { border-top: 0; }
 .brand-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .brand-title, .brand-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* La distancia va al final de la línea: que pase a la siguiente en vez de cortarse con «…». */
+.brand-meta { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
 .brand-price { font-weight: 700; font-variant-numeric: tabular-nums; }
 .brand-row.is-mapfre .brand-price { color: var(--accent); }
 .brands-more > summary { cursor: pointer; color: var(--accent); margin-top: 4px; }
