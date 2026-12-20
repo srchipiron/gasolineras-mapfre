@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { enrich, sortResults, compareCompany, recommend, reachable, usableRangeKm } from '../shared/ranking.js';
 import { cloneProgram } from '../shared/treboles.js';
-import { switchMode, splitByPayer, payerOf, sortKey, routeSortKey, isCompany } from '../shared/modo.js';
+import { MODES, switchMode, splitByPayer, payerOf, sortKey, routeSortKey, isCompany } from '../shared/modo.js';
 import { ensureVehicles, addVehicle, selectVehicle } from '../shared/vehiculos.js';
 import { CHANGELOG, APP_VERSION, compareVersions, versionStatus } from '../shared/changelog.js';
 
@@ -125,4 +125,13 @@ test('registro de cambios: versión actual, orden y comparación con la publicad
   assert.equal(versionStatus('1.2.0', '1.10.0'), 'outdated');
   assert.equal(versionStatus('1.3.0', '1.2.0'), 'ahead');
   assert.equal(versionStatus('1.3.0', null), 'unknown');
+});
+
+test('los modos se llaman «Mejor precio» y «Más tréboles», sin «coche de empresa»', () => {
+  assert.equal(MODES.personal.label, 'Mejor precio');
+  assert.equal(MODES.company.label, 'Más tréboles');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /data-mode="personal"[^>]*>💶 Mejor precio</);
+  assert.match(html, /data-mode="company"[^>]*>🍀 Más tréboles</);
+  assert.doesNotMatch(html, /Coche de empresa|Mi coche/);
 });

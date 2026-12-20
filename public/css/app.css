@@ -200,7 +200,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 }
 .chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
 
-/* ---------- modo: mi coche / coche de empresa ---------- */
+/* ---------- modo: mejor precio / más tréboles ---------- */
 .mode-switch {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; margin-bottom: 8px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -1109,7 +1109,7 @@ select option:checked { background-color: var(--surface-2); }
 .sync-code-input { flex: 1 1 14em; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.06em; }
 .best .closed-alt { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed currentColor; opacity: 0.8; }
 
-/* Móviles estrechos (iPhone SE, 375 px): que «Coche de empresa» quepa en una
+/* Móviles estrechos (iPhone SE, 375 px): que los dos modos quepan en una
    línea y que los desplegables no corten «10 km» ni «Mejor para ti». */
 @media (max-width: 420px) {
   .mode-switch button { white-space: nowrap; padding-left: 6px; padding-right: 6px; font-size: 0.86rem; }

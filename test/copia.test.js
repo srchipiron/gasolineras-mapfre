@@ -207,12 +207,12 @@ test('la franja de arriba muestra la gasolinera aconsejada con su precio y dista
   const rec = { company: false, best: { effective: 1.479, price: 1.499, mapfre: true, station: { id: '9462', brand: 'CEPSA <b>', distanceKm: 1.1 } } };
   const h = String(mejorOpcionHtml(rec).value);
   assert.match(h, /data-open="9462"/);
-  assert.match(h, /🚗 Te aconsejo/);
+  assert.match(h, /💶 Te aconsejo/);
   assert.match(h, /🍀 /);
   assert.match(h, /1,479/, 'en tu coche el precio efectivo (con tréboles)');
   assert.ok(!h.includes('CEPSA <b>'), 'el texto de la marca va escapado');
   const empresa = String(mejorOpcionHtml({ ...rec, company: true }).value);
-  assert.match(empresa, /💼 Te aconsejo/);
+  assert.match(empresa, /🍀 Te aconsejo/);
   assert.match(empresa, /1,499/, 'en el coche de empresa el precio de surtidor');
 });
 
