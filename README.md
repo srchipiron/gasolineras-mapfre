@@ -56,6 +56,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **Gasto del viaje** en el modo ruta: litros y euros del trayecto con el consumo de tu vehículo, al precio de la mejor gasolinera de la ruta y a precio medio, e ida y vuelta.
 - **Mi carnet**: guarda tu número de socio de Club MAPFRE y enséñalo en caja a pantalla completa con QR, código de barras (Code 128, o EAN-13 si tu número lo es) y el número en grande. La pantalla no se apaga mientras está abierto. Botón «🪪 Mi carnet» arriba, en la ficha de cada adherida y como acceso directo del icono.
 - Favoritas con **aviso de precio objetivo**: al abrir la app te avisa si alguna ha bajado de tu precio.
+- **«Lo que llevas ganado»** (1.41.0), arriba de Repostajes: lo que te ha dado la app este año y este mes, sumando los tréboles en euros y lo que pagaste de menos que la media de la zona (esto último solo cuando pagas tú).
 - **Registro de repostajes** con los tréboles ganados este mes, este año y en total, gráfico por meses y exportación a CSV (Excel).
 - **¿Te llegaron los tréboles?**: a los 10 días de cada repostaje la app te pregunta. Si no llegaron, te dice hasta qué día puedes reclamarlos (30 días) y qué datos pide Club MAPFRE.
 - Todo se guarda en tu dispositivo; no hay cuentas ni se envía nada a terceros.
@@ -68,6 +69,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **A simple vista**, bajo los filtros: hace cuánto son los precios («⏱ Precios: hace 12 min») y de cuándo es la lista de adheridas; en ámbar si los precios tienen más de 3 horas.
 - **🔄 Actualizar**: vuelve a descargar los precios, la lista compartida y el estado del servidor, y busca si hay versión nueva de la app. Si el servidor está despertando, la app reintenta sola (hasta unos 4 minutos) aunque falle la conexión.
 - **Al momento al abrir**: la app enseña la última lista guardada en el móvil para esa búsqueda, con la hora de esos precios, mientras el servidor responde. Si Render gratuito está dormido, se actualiza sola en cuanto despierta (sin esperar en blanco).
+- **Carga rápida aunque el servidor duerma** (1.42.0): si el servidor no contesta en 2,5 s, la app lee los precios de tu zona de la copia de GitHub (rama `datos`, carpeta `teselas/`: cuadrados de medio grado que el trabajo «Copia de precios» rehace cada 30 min) y hace allí mismo la búsqueda. Bajo los filtros pone «📡 Origen: copia en GitHub». Cuando el servidor responde, sus datos sustituyen a los de la copia. No se usa en el modo demostración.
 - Leyenda del mapa: colores por precio y borde amarillo para las de la lista oficial. En modo oscuro el mapa se oscurece.
 - En el ordenador, **doble clic en el mapa** (pestaña Cerca) busca desde ese punto; en el móvil el doble toque sigue acercando.
 - Modo oscuro automático.

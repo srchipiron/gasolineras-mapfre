@@ -1,6 +1,6 @@
 // Búsquedas espaciales sobre la lista de estaciones.
 
-import { haversineKm, bboxAround, bboxOfPolyline, inBbox, cumulativeKm, distanceToPolyline } from '../shared/geo.js';
+import { bboxOfPolyline, inBbox, cumulativeKm, distanceToPolyline } from '../shared/geo.js';
 
 function passes(st, { fuel, publicOnly }) {
   if (fuel && st.prices[fuel] == null) return false;
@@ -8,18 +8,8 @@ function passes(st, { fuel, publicOnly }) {
   return true;
 }
 
-/** Estaciones a menos de `radiusKm` de (lat, lon), ordenadas por distancia. */
-export function nearby(stations, { lat, lon, radiusKm = 10, fuel, publicOnly = false, limit = 400 }) {
-  const box = bboxAround(lat, lon, radiusKm);
-  const out = [];
-  for (const st of stations) {
-    if (!inBbox(st.lat, st.lon, box) || !passes(st, { fuel, publicOnly })) continue;
-    const d = haversineKm(lat, lon, st.lat, st.lon);
-    if (d <= radiusKm) out.push({ ...st, distanceKm: round(d, 3) });
-  }
-  out.sort((a, b) => a.distanceKm - b.distanceKm);
-  return out.slice(0, limit);
-}
+// La búsqueda «cerca de» está en shared/ porque el móvil también la hace (copia de GitHub).
+export { nearby } from '../shared/cerca.js';
 
 /**
  * Estaciones a menos de `corridorKm` de una ruta [[lat, lon], ...].

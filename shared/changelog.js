@@ -8,6 +8,20 @@
 
 export const CHANGELOG = [
   {
+    version: '1.42.0',
+    date: '2026-12-20',
+    changes: [
+      'Carga rápida: si el servidor está dormido, la app ya no espera hasta un minuto. A los 2-3 segundos enseña los precios de tu zona desde la copia que se guarda en GitHub cada 30 minutos («📡 Origen: copia en GitHub») y, cuando el servidor despierta, los cambia por los suyos sin que se note.',
+    ],
+  },
+  {
+    version: '1.41.0',
+    date: '2026-12-20',
+    changes: [
+      'Nuevo arriba de Repostajes: «💰 Lo que llevas ganado». Suma lo que te han dado los tréboles (en euros) y lo que pagaste de menos que la media de la zona, este año y este mes. Lo del surtidor solo cuenta cuando pagas tú.',
+    ],
+  },
+  {
     version: '1.40.0',
     date: '2026-12-20',
     changes: [
