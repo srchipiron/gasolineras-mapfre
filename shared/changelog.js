@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.40.0',
+    date: '2026-12-20',
+    changes: [
+      'Los dos modos de arriba se llaman ahora «💶 Mejor precio» (pagas tú: la más barata con los tréboles descontados) y «🍀 Más tréboles» (el carburante lo paga otro, por ejemplo la empresa, y te llevas los tréboles). Funcionan igual que antes y cada uno sigue recordando su vehículo y su orden.',
+    ],
+  },
+  {
     version: '1.39.2',
     date: '2026-12-19',
     changes: [

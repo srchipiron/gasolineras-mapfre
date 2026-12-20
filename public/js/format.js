@@ -132,7 +132,7 @@ export function mejorOpcionHtml(rec) {
   return html`<button type="button" class="best-strip-btn" data-open="${st.id}" aria-label="Abrir la ficha de ${st.brand}, la que te aconsejo: ${precio} por litro">
     ${tile ? html`<img class="strip-logo" src="${tile}" alt="" decoding="async">` : ''}
     <span class="txt">
-      <span class="lbl">${rec.company ? '💼' : '🚗'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
+      <span class="lbl">${rec.company ? '🍀' : '💶'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
       <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
     </span>
     <span class="pr">${precio}</span>
