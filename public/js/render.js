@@ -1,7 +1,7 @@
 // Plantillas HTML de resultados, resumen y ficha de la gasolinera.
 
 import { brandStyle, brandWord } from '/shared/marcas.js';
-import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents } from './format.js';
+import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents, sinTreboles } from './format.js';
 import { openStatus, closedNote } from '/shared/horario.js';
 import { FUELS, fuelLabel } from '/shared/fuels.js';
 import {
@@ -274,6 +274,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
       <span class="small">${st.address} · ${st.locality ?? ''} · ${where}${b.open === true ? ' · abierta' : ''}</span>
       <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(rec.company ? b.price : b.effective)}</span>
     </button>
+    ${sinTreboles(b) ? html`<p class="sin-treb-aviso">⚠️ <b>Aquí no ganas tréboles:</b> ${sinTreboles(b)}.</p>` : ''}
     <p class="small">${why}</p>
     <div class="row wrap">
       <button type="button" class="btn small" data-open="${st.id}">Ver ficha</button>

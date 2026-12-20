@@ -119,6 +119,17 @@ export function avisoMinisterio(st, hhmm, minutos = null) {
 }
 
 /**
+ * Por qué no ganas tréboles en una gasolinera de la lista ('' si sí los ganas).
+ * Para que no pase desapercibido cuando la aconsejada es, por ejemplo, un Alcampo.
+ */
+export function sinTreboles(r) {
+  if (!r || r.treboles > 0) return '';
+  return r.mapfre
+    ? 'hoy ya has llegado al tope de 100 € al día o 300 € a la semana (o este carburante no da tréboles)'
+    : 'no es de Club MAPFRE';
+}
+
+/**
  * Franja «Te aconsejo» de arriba (solo móvil): la mejor gasolinera con su precio y distancia, para verla sin bajar
  * por el formulario y el mapa. Es un botón con `data-open` (abre su ficha). Vacío si no hay recomendación.
  */
@@ -133,7 +144,7 @@ export function mejorOpcionHtml(rec) {
     ${tile ? html`<img class="strip-logo" src="${tile}" alt="" decoding="async">` : ''}
     <span class="txt">
       <span class="lbl">${rec.company ? '🍀' : '💶'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
-      <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
+      <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}${sinTreboles(b) ? html` <span class="sin-treb">sin tréboles</span>` : ''}</strong>
     </span>
     <span class="pr">${precio}</span>
   </button>`;

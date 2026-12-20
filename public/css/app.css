@@ -1139,3 +1139,7 @@ details.manual[open] > summary { margin-bottom: 8px; }
 .reciente .chip { min-height: 36px; padding: 4px 10px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .reciente-x { min-height: 36px; min-width: 32px; border: 1px solid var(--line); border-left: 0; background: var(--surface-2); color: var(--muted);
   border-radius: 0 999px 999px 0; cursor: pointer; font-size: 0.8rem; }
+/* «Sin tréboles» en la aconsejada (p. ej. un Alcampo en «Mejor precio»). */
+.sin-treb { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 1px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; background: var(--warn-bg); color: var(--warn-text); white-space: nowrap; }
+.sin-treb-aviso b, .advise.branded .sin-treb-aviso b { color: inherit; }
+.sin-treb-aviso { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-text); font-size: 0.85rem; }
