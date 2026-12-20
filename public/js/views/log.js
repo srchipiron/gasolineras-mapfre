@@ -8,7 +8,7 @@ import { saveLog } from '../store.js';
 import { payerOf, splitByPayer } from '/shared/modo.js';
 import { realConsumption, roundConsumption } from '/shared/consumo.js';
 import { activeVehicle, updateVehicle } from '/shared/vehiculos.js';
-import { entrySaving, savingsSummary } from '/shared/ahorro.js';
+import { entrySaving, resumenGanado } from '/shared/ahorro.js';
 
 function totals(entries) {
   const t = entries.reduce(
@@ -79,16 +79,30 @@ function consumptionCard(state) {
   </div>`;
 }
 
-/** Tarjeta «Frente a la media»: lo que has pagado de menos este año eligiendo gasolinera. */
-function savingsCard(log, today) {
-  const y = savingsSummary(log.filter((e) => e.date.startsWith(today.slice(0, 4))));
+/**
+ * Tarjeta «Lo que llevas ganado» del año: tréboles en € más lo que pagaste de
+ * menos que la media de la zona (solo cuando pagas tú), y el mes en curso.
+ */
+function ganadoCard(log, today, trebolValue) {
+  const y = resumenGanado(log.filter((e) => e.date.startsWith(today.slice(0, 4))), trebolValue);
   if (!y) return '';
-  const m = savingsSummary(log.filter((e) => e.date.startsWith(today.slice(0, 7))));
+  const m = resumenGanado(log.filter((e) => e.date.startsWith(today.slice(0, 7))), trebolValue);
+  const s = y.surtidor;
+  const cts = s ? (Math.abs(s.perLitre) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) : '';
+  const surtidor = !s
+    ? ''
+    : s.total >= 0
+      ? html`<li>⛽ <b>${eur(s.total)}</b> por elegir gasolinera <span class="muted">(${cts} cts/L menos que la media de la zona)</span></li>`
+      : html`<li>⛽ <b>${eur(-s.total)}</b> más que la media de la zona <span class="muted">(${cts} cts/L por encima)</span></li>`;
   const good = y.total >= 0;
   return html`<div class="consumo ahorro ${good ? 'good' : 'bad'}">
-    <span class="label">💰 Frente a la media de la zona · ${today.slice(0, 4)}</span>
-    <div class="consumo-main"><strong>${eur(Math.abs(y.total))}</strong><span>${good ? 'menos' : 'más'} en el surtidor</span></div>
-    <p class="small muted">${y.n} ${y.n === 1 ? 'repostaje' : 'repostajes'} · ${num2(y.litres)} L · ${(Math.abs(y.perLitre) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })} cts/L ${good ? 'por debajo' : 'por encima'} de la media${m ? ` · este mes ${m.total >= 0 ? '−' : '+'}${eur(Math.abs(m.total))}` : ''}. Los tréboles van aparte.</p>
+    <span class="label">💰 Lo que llevas ganado · ${today.slice(0, 4)}</span>
+    <div class="consumo-main"><strong>${good ? '' : '−'}${eur(Math.abs(y.total))}</strong><span>${y.n} ${y.n === 1 ? 'repostaje' : 'repostajes'}</span></div>
+    <ul class="ganado">
+      <li>🍀 <b>${eur(y.enTreboles)}</b> en tréboles <span class="muted">(${num2(y.treboles)} tréboles)</span></li>
+      ${raw(surtidor)}
+    </ul>
+    <p class="small muted">${m ? `Este mes: ${m.total >= 0 ? '' : '−'}${eur(Math.abs(m.total))}. ` : 'Este mes aún no has repostado. '}${s ? '' : 'Lo que ahorras frente a la media sale en los repostajes que registras desde la ficha de una gasolinera. '}Cada trébol vale ${eur(trebolValue)} de descuento en el seguro.</p>
   </div>`;
 }
 
@@ -109,6 +123,7 @@ export function renderLog(ctx) {
       <span class="small muted">${t.litres ? `Media ${eurL(t.amount / t.litres)}/L` : ''}</span>
     </div>`;
   document.getElementById('log-summary').innerHTML = html`
+    ${raw(ganadoCard(state.log, today, state.settings.program?.trebolValue ?? 1))}
     <div class="kpis">
       ${card(month, 'Este mes')}
       ${card(year, `Año ${today.slice(0, 4)}`)}
@@ -119,7 +134,6 @@ export function renderLog(ctx) {
       ${capBar('Tope esta semana (lunes a domingo)', cap.week)}
     </div>
     ${pending.length ? html`<p class="verdict bad">Tienes ${pending.length} ${pending.length === 1 ? 'repostaje' : 'repostajes'} con más de 10 días: confirma abajo si te llegaron los tréboles.</p>` : ''}
-    ${raw(savingsCard(state.log, today))}
     ${raw(consumptionCard(state))}
     ${raw(monthlyChart(state.log, today))}`;
   document.getElementById('use-real')?.addEventListener('click', (ev) => {

@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.41.0',
+    date: '2026-12-20',
+    changes: [
+      'Nuevo arriba de Repostajes: «💰 Lo que llevas ganado». Suma lo que te han dado los tréboles (en euros) y lo que pagaste de menos que la media de la zona, este año y este mes. Lo del surtidor solo cuenta cuando pagas tú.',
+    ],
+  },
+  {
     version: '1.40.0',
     date: '2026-12-20',
     changes: [

@@ -854,6 +854,8 @@ dialog.sheet::backdrop { background: rgba(8, 16, 12, 0.55); -webkit-backdrop-fil
 .consumo p { margin: 0; }
 .consumo.ahorro.good strong { color: var(--accent); }
 .consumo.ahorro.bad strong { color: var(--danger); }
+.ganado { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 0.92rem; }
+.ganado b { font-variant-numeric: tabular-nums; }
 .vs-avg.good { color: var(--accent); font-weight: 700; }
 .vs-avg.bad { color: var(--danger); font-weight: 700; }
 .consumo.hint { background: var(--surface-2); border-style: dashed; }
