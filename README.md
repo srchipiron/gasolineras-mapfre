@@ -69,6 +69,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **A simple vista**, bajo los filtros: hace cuánto son los precios («⏱ Precios: hace 12 min») y de cuándo es la lista de adheridas; en ámbar si los precios tienen más de 3 horas.
 - **🔄 Actualizar**: vuelve a descargar los precios, la lista compartida y el estado del servidor, y busca si hay versión nueva de la app. Si el servidor está despertando, la app reintenta sola (hasta unos 4 minutos) aunque falle la conexión.
 - **Al momento al abrir**: la app enseña la última lista guardada en el móvil para esa búsqueda, con la hora de esos precios, mientras el servidor responde. Si Render gratuito está dormido, se actualiza sola en cuanto despierta (sin esperar en blanco).
+- **Carga rápida aunque el servidor duerma** (1.42.0): si el servidor no contesta en 2,5 s, la app lee los precios de tu zona de la copia de GitHub (rama `datos`, carpeta `teselas/`: cuadrados de medio grado que el trabajo «Copia de precios» rehace cada 30 min) y hace allí mismo la búsqueda. Bajo los filtros pone «📡 Origen: copia en GitHub». Cuando el servidor responde, sus datos sustituyen a los de la copia. No se usa en el modo demostración.
 - Leyenda del mapa: colores por precio y borde amarillo para las de la lista oficial. En modo oscuro el mapa se oscurece.
 - En el ordenador, **doble clic en el mapa** (pestaña Cerca) busca desde ese punto; en el móvil el doble toque sigue acercando.
 - Modo oscuro automático.
