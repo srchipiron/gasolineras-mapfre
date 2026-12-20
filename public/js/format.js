@@ -119,6 +119,18 @@ export function avisoMinisterio(st, hhmm, minutos = null) {
 }
 
 /**
+ * Nombre de una gasolinera para una frase. Si la otra con la que se compara es
+ * de la misma marca, se añade la calle para distinguirlas: «Repsol (Calle Mayor, 3)».
+ */
+export function nombreFrase(st, otra = null) {
+  if (!st) return '';
+  const misma = otra && otra.id !== st.id && String(otra.brand ?? '').trim().toUpperCase() === String(st.brand ?? '').trim().toUpperCase();
+  if (!misma || !st.address) return st.brand;
+  const calle = st.address.length > 40 ? `${st.address.slice(0, 39).trimEnd()}…` : st.address;
+  return `${st.brand} (${calle})`;
+}
+
+/**
  * Por qué no ganas tréboles en una gasolinera de la lista ('' si sí los ganas).
  * Para que no pase desapercibido cuando la aconsejada es, por ejemplo, un Alcampo.
  */

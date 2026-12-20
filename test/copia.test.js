@@ -251,3 +251,17 @@ test('la aconsejada sin tréboles lo dice claro (p. ej. un Alcampo)', async () =
   assert.match(String(mejorOpcionHtml({ best: { station: st, effective: 1.35, price: 1.35, treboles: 0, mapfre: false } }).value), /sin tréboles/);
   assert.doesNotMatch(String(mejorOpcionHtml({ best: { station: st, effective: 1.35, price: 1.4, treboles: 1.2, mapfre: true } }).value), /sin tréboles/);
 });
+
+test('en «Más tréboles», si las dos son de la misma marca, se dice la calle', async () => {
+  const { nombreFrase } = await import('../public/js/format.js');
+  const a = { id: '1', brand: 'REPSOL', address: 'Calle Mayor, 3' };
+  const b = { id: '2', brand: 'Repsol ', address: 'Avenida de América, 100' };
+  const c = { id: '3', brand: 'CEPSA', address: 'Calle Real, 1' };
+  assert.equal(nombreFrase(a, b), 'REPSOL (Calle Mayor, 3)');
+  assert.equal(nombreFrase(a, c), 'REPSOL');
+  assert.equal(nombreFrase(a, a), 'REPSOL', 'la misma gasolinera no se compara consigo');
+  assert.equal(nombreFrase(a, null), 'REPSOL');
+  const larga = { id: '4', brand: 'REPSOL', address: 'Carretera Nacional N-VI Madrid-A Coruña, punto kilométrico 23,500' };
+  assert.ok(nombreFrase(larga, a).length <= 'REPSOL ()'.length + 40);
+  assert.match(nombreFrase(larga, a), /…\)$/);
+});
