@@ -1,7 +1,7 @@
 // Plantillas HTML de resultados, resumen y ficha de la gasolinera.
 
 import { brandStyle, brandWord } from '/shared/marcas.js';
-import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents, sinTreboles } from './format.js';
+import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents, sinTreboles, nombreFrase } from './format.js';
 import { openStatus, closedNote } from '/shared/horario.js';
 import { FUELS, fuelLabel } from '/shared/fuels.js';
 import {
@@ -204,10 +204,10 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
   let verdict;
   if (b) {
     const extra = cmp.extraForCompany ?? 0;
-    verdict = html`<p class="verdict good">💼 <b>Paga la empresa:</b> reposta en ${b.station.brand} y te llevas <b>${num2(b.treboles)} tréboles</b>
+    verdict = html`<p class="verdict good">💼 <b>Paga la empresa:</b> reposta en ${nombreFrase(b.station, ch?.station)} y te llevas <b>${num2(b.treboles)} tréboles</b>
       (${eur(b.treboles * tv)} de descuento en tu seguro) sin poner un euro.
       ${extra > 0.005 && ch
-        ? html`A la empresa le cuesta ${eur(extra)} más que ${ch.station.brand} (${eur(b.pumpCost)} frente a ${eur(ch.pumpCost)}, desvío incluido).`
+        ? html`A la empresa le cuesta ${eur(extra)} más que ${nombreFrase(ch.station, b.station)} (${eur(b.pumpCost)} frente a ${eur(ch.pumpCost)}, desvío incluido).`
         : 'Además es la que menos le cuesta a la empresa.'}</p>`;
   } else {
     verdict = html`<p class="verdict bad">No hay ninguna adherida que dé tréboles ${zona.en}: hoy no ganas nada. ${zona.amplia[0].toUpperCase() + zona.amplia.slice(1)} o ve a la que te venga mejor.</p>`;
@@ -242,7 +242,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     why = b.treboles > 0
       ? html`Paga la empresa y tú te llevas <b>${num2(b.treboles)} tréboles</b> (${eur(b.treboles * tv)}) con ${litres} L.
         ${rec.extraForCompany > 0.005
-          ? html`A la empresa le cuesta ${eur(rec.extraForCompany)} más que la más barata (${rec.cheapestForCompany.station.brand}).`
+          ? html`A la empresa le cuesta ${eur(rec.extraForCompany)} más que la más barata (${nombreFrase(rec.cheapestForCompany.station, st)}).`
           : 'Y es la que menos le cuesta a la empresa.'}`
       : html`Ninguna abierta da tréboles por aquí: esta es la que menos le cuesta a la empresa (${eur(b.pumpCost)} con ${litres} L).`;
   } else {

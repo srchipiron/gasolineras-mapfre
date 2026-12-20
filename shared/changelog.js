@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.44.0',
+    date: '2026-12-20',
+    changes: [
+      'En «Más tréboles», si la que más tréboles te da y la más barata para la empresa son de la misma marca, el resumen añade la calle de cada una para distinguirlas: «reposta en Repsol (Calle Mayor, 3)… le cuesta 0,40 € más que Repsol (Avenida de América, 100)».',
+    ],
+  },
+  {
     version: '1.43.0',
     date: '2026-12-20',
     changes: [
