@@ -38,3 +38,5 @@ clave a `CLAVES_SYNC`, comprobar qué hace con ella la versión anterior.
   de cambiar un ajuste de GitHub, repasar qué ramas se usan como origen de peticiones.
 - 16/12 · Gaspar — Un script que corre en un workflow tiene que probarse también por el camino que SÍ guarda, no solo por el que falla: `importar-adheridas.mjs` llevaba días sin poder guardar una lista buena (`const` dentro de un `if`).
 - 17/12 · Gaspar — Una prueba con fecha fija (`now = 18/11`) falla el día que la fecha real pasa un límite (aquí 31 días): pasa `now` a todo lo que poda o caduca, no solo a la función que llamas.
+- 21/12 · Gaspar — Antes de decir «pendiente de pasar a main», mira `git log origin/main..origin/desarrollo`: puede que Tere/jefe ya lo hayan pasado (pasó con la 1.39.1).
+- 21/12 · Gaspar — Un `color: #fff` fijo sobre `var(--accent)` o `var(--company)` falla en el tema oscuro (ahí esos colores son claros): usa el token de texto del tema (`--accent-text`, `--company-text`).
