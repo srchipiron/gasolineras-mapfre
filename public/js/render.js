@@ -218,9 +218,9 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
       ${card(ch, 'Más barata para la empresa', 'other', ch ? eurL(ch.price) : '', ch ? (ch.treboles > 0 ? html`+${num2(ch.treboles)} tréboles para ti` : 'sin tréboles para ti') : '', cmp.closedCheapest, cmp.closedCheapest ? eurL(cmp.closedCheapest.price) : '')}
     </div>
     ${verdict}
-    <p class="small muted">Coche de empresa: el carburante no sale de tu bolsillo. La lista pone primero las que más tréboles te dan y, entre iguales, la que menos le cuesta a la empresa (${litres} L más el desvío).</p>
+    <p class="small muted">Más tréboles: el carburante no sale de tu bolsillo. La lista pone primero las que más tréboles te dan y, entre iguales, la que menos le cuesta a la empresa (${litres} L más el desvío).</p>
     ${Number.isFinite(capLeft) && b && !b.rule?.noCap && capLeft < b.price * litres
-      ? html`<p class="small warn">El tope de 100 € al día y 300 € a la semana es de tu carnet, también con el coche de empresa: hoy solo te quedan ${eur(capLeft)} con tréboles.</p>`
+      ? html`<p class="small warn">El tope de 100 € al día y 300 € a la semana es de tu carnet, también en «Más tréboles»: hoy solo te quedan ${eur(capLeft)} con tréboles.</p>`
       : ''}
     ${s.count ? statsHtml(s) : html`<div class="empty">Ninguna gasolinera en esta zona con ${fuelLabel(fuel)}.
       ${onlyMapfre ? html`<button type="button" class="btn small" data-show-all="1">Ver todas las gasolineras</button>` : ''}</div>`}`;
@@ -268,7 +268,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
   return html`
   <div class="advise branded b-${brandStyle(st.brand).key} ${rec.company ? 'company' : ''}">
     <span class="hero-mark" aria-hidden="true">${brandWord(st.brand)}</span>
-    <span class="label">${rec.company ? '💼 Te aconsejo (coche de empresa)' : '🚗 Te aconsejo (tu coche)'}${rangeKm != null && route ? ` · antes del km ${Math.round(rangeKm)}` : ''}</span>
+    <span class="label">${rec.company ? '🍀 Te aconsejo (más tréboles)' : '💶 Te aconsejo (mejor precio)'}${rangeKm != null && route ? ` · antes del km ${Math.round(rangeKm)}` : ''}</span>
     <button type="button" class="advise-main" data-open="${st.id}">
       <strong>${brandTile(st.brand, 'sm')}${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
       <span class="small">${st.address} · ${st.locality ?? ''} · ${where}${b.open === true ? ' · abierta' : ''}</span>

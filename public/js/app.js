@@ -1185,7 +1185,7 @@ function bindControls() {
     if (s().fuel !== before) refetch();
     else { persist(); recompute(); }
     refreshTab('log');
-    toast(`${MODES[s().mode].icon} ${MODES[s().mode].long}${isCompany(s()) ? ': paga la empresa, los tréboles son tuyos' : ': pagas tú'}`);
+    toast(`${MODES[s().mode].icon} ${MODES[s().mode].long}: ${MODES[s().mode].hint}`);
   }));
   $('#sort').addEventListener('change', (e) => { s()[sortKey(s())] = e.target.value; persist(); recompute(); });
   $('#only-mapfre').addEventListener('change', (e) => { s().onlyMapfre = e.target.checked; persist(); recompute(); });

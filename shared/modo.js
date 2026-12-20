@@ -1,12 +1,14 @@
-// Dos modos: «Voy en mi coche» (el carburante lo pagas tú) y «Voy en el coche
-// de empresa» (lo paga la empresa, pero los tréboles van a tu carnet).
+// Dos modos: «Mejor precio» (el carburante lo pagas tú: manda lo que te cuesta
+// con los tréboles descontados) y «Más tréboles» (lo paga otro, por ejemplo la
+// empresa, y los tréboles van a tu carnet). Por dentro siguen llamándose
+// 'personal' y 'company' para no perder los ajustes guardados.
 // Cada modo recuerda su vehículo y su orden de la lista.
 
 import { selectVehicle } from './vehiculos.js';
 
 export const MODES = {
-  personal: { icon: '🚗', label: 'Mi coche', long: 'Voy en mi coche' },
-  company: { icon: '💼', label: 'Coche de empresa', long: 'Voy en el coche de empresa' },
+  personal: { icon: '💶', label: 'Mejor precio', long: 'Mejor precio', hint: 'pagas tú, manda lo que te cuesta con los tréboles' },
+  company: { icon: '🍀', label: 'Más tréboles', long: 'Más tréboles', hint: 'el carburante lo paga otro (la empresa) y los tréboles son tuyos' },
 };
 
 export const isCompany = (s) => s?.mode === 'company';
