@@ -124,3 +124,63 @@ export async function pedirCerca(params, { pedirServidor, pedirGitHub = estacion
   if (primero.e) throw primero.e;
   return { data: await servidor };
 }
+
+// ---- Histórico de cada gasolinera (gráfica de la ficha) ----
+
+export const HISTORIAL_URL = 'https://raw.githubusercontent.com/srchipiron/gasolineras-mapfre/datos/historial/';
+
+/** Parte historico.json ({ dias, prices }) en teselas, con la posición de cada gasolinera de la copia. */
+export function historialPorTesela(historico, copia) {
+  const out = {};
+  if (!historico?.dias?.length) return out;
+  for (const st of copia?.stations ?? []) {
+    const p = historico.prices?.[st.id];
+    if (!p) continue;
+    const k = claveTesela(st.lat, st.lon);
+    out[k] ??= { dias: historico.dias, prices: {} };
+    out[k].prices[st.id] = p;
+  }
+  return out;
+}
+
+/** Serie de una gasolinera como la da /api/history: [{ date, prices: { carburante: precio } }]. */
+export function serieDeHistorial(tesela, id) {
+  const p = tesela?.prices?.[id];
+  if (!p) return [];
+  return tesela.dias.map((date, i) => {
+    const prices = {};
+    for (const [fuel, serie] of Object.entries(p)) if (serie[i] != null) prices[fuel] = serie[i];
+    return { date, prices };
+  }).filter((x) => Object.keys(x.prices).length);
+}
+
+/** Histórico de una gasolinera desde GitHub ([] si no hay). */
+export async function historialDeGitHub(st, { fetchFn = globalThis.fetch, base = HISTORIAL_URL, timeoutMs = 15000 } = {}) {
+  const res = await fetchFn(`${base}${claveTesela(st.lat, st.lon)}.json`, { signal: AbortSignal.timeout(timeoutMs) });
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`La copia de GitHub respondió ${res.status}`);
+  return serieDeHistorial(await res.json(), st.id);
+}
+
+/** Junta dos series por fecha; la primera manda si coinciden. */
+export function juntarSeries(a = [], b = []) {
+  const m = new Map();
+  for (const p of b) m.set(p.date, p);
+  for (const p of a) m.set(p.date, p);
+  return [...m.values()].sort((x, y) => (x.date < y.date ? -1 : 1));
+}
+
+/**
+ * Cambio de precio en la última semana a partir de los puntos de la gráfica
+ * ([{ date, value }], de más viejo a más nuevo): { delta, dias } o null.
+ */
+export function cambioSemana(pts) {
+  const v = (pts ?? []).filter((p) => p.value != null);
+  if (v.length < 2) return null;
+  const ultimo = v.at(-1);
+  const t = (d) => Date.parse(`${d}T12:00:00Z`);
+  const hace7 = t(ultimo.date) - 7 * 86400000;
+  const base = v.find((p) => t(p.date) >= hace7) ?? v[0];
+  if (base === ultimo) return null;
+  return { delta: ultimo.value - base.value, dias: Math.round((t(ultimo.date) - t(base.date)) / 86400000) };
+}

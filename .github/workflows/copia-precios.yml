@@ -3,7 +3,8 @@
 # no crece). Si el Ministerio cae y Render se reinicia, la app lee esta copia en vez de quedarse en blanco.
 # Junto a ella, un histórico propio (hoy.json, ayer.json, tendencia.json; ver server/historial.js) para la flecha de
 # «sube/baja desde ayer» y la tendencia del precio medio cuando el Ministerio no da sus datos diarios. Y la copia
-# partida en teselas (teselas/*.json; ver shared/cerca.js), que lee el móvil si Render está dormido.
+# partida en teselas (teselas/*.json; ver shared/cerca.js), que lee el móvil si Render está dormido, y el histórico de
+# 14 días de cada gasolinera (historico.json, y por teselas en historial/*.json) para la gráfica de la ficha.
 # Gratis (repositorio público) y sin gastar créditos de Claude.
 #
 # Cómo se mantiene sola: GitHub se salta casi todas las ejecuciones programadas, así que no se depende de ellas.

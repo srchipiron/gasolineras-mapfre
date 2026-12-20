@@ -19,7 +19,7 @@ test('sin almacenamiento no molesta', () => {
 });
 
 test('cada paso tiene sus botones: Saltar al principio, Empezar al final', () => {
-  assert.ok(PASOS.length >= 4 && PASOS.length <= 7, 'corta: unas pocas pantallas');
+  assert.ok(PASOS.length >= 4 && PASOS.length <= 8, 'corta: unas pocas pantallas');
   const primero = pasoHtml(0);
   assert.match(primero, /data-bv="saltar"/);
   assert.match(primero, /data-bv="siguiente"/);
@@ -35,4 +35,12 @@ test('no escribe porcentajes ni topes en euros (los de verdad salen en la app)',
   assert.doesNotMatch(todo, /\d+\s*€/);
   assert.match(todo, /Mejor precio/);
   assert.match(todo, /Más tréboles/);
+});
+
+test('explica qué es un trébol y por qué compensa', () => {
+  const todo = PASOS.map((p) => `${p.titulo} ${p.texto}`).join(' ');
+  assert.match(todo, /¿Qué es un trébol\?/);
+  assert.match(todo, /carnet en caja/);
+  assert.match(todo, /descuento/);
+  assert.match(todo, /¿Por qué compensa\?/);
 });
