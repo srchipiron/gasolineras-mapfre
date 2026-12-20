@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.43.0',
+    date: '2026-12-20',
+    changes: [
+      'Si la gasolinera que te aconsejo no da tréboles (por ejemplo, un Alcampo que sale más barato en «Mejor precio»), ahora lo pone bien claro: una etiqueta «sin tréboles» en la franja de arriba y un aviso ⚠️ «Aquí no ganas tréboles» en la tarjeta, con el motivo (no es de Club MAPFRE, o ya has llegado al tope).',
+    ],
+  },
+  {
     version: '1.42.0',
     date: '2026-12-20',
     changes: [
