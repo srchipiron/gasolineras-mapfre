@@ -41,6 +41,7 @@ import {
 import { boostReminderIcs } from '/shared/ics.js';
 import { selectVehicle, syncActiveVehicle } from '/shared/vehiculos.js';
 import { iniciarAtras } from './atras.js';
+import { apuntarIda, leerIda, olvidarIda, aPreguntar, caducada } from './vuelta.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const DEFAULT_CENTER = { lat: 40.4168, lon: -3.7038, label: 'Madrid (ubicación por defecto)' };
@@ -1008,6 +1009,45 @@ function afterRefuel(entry) {
   else toast(`✅ Con este depósito acabas la ruta (te sobran ~${String(plan.endLitres).replace('.', ',')} L).`, 6000);
 }
 
+// ---------------------------------------------------------------- «¿Has repostado en …?»
+let fichaAbierta = null;
+/** La gasolinera de un enlace «Cómo llegar», esté en la ficha, la lista o la ruta. */
+function estacionPorId(id) {
+  if (fichaAbierta?.id === id) return fichaAbierta;
+  for (const r of [...state.computed.nearby, ...state.computed.route]) if (r.station.id === id) return r.station;
+  return state.nearby?.stations?.find((x) => x.id === id) ?? null;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[data-ir]');
+  if (!a) return;
+  const st = estacionPorId(a.dataset.ir);
+  if (st) apuntarIda(localStorage, st);
+}, true);
+
+function preguntarVuelta() {
+  const box = $('#vuelta');
+  const ida = leerIda(localStorage);
+  if (caducada(ida)) olvidarIda(localStorage);
+  const st = aPreguntar(ida, state.log);
+  if (!st) { box.hidden = true; return; }
+  // Lo normal es volver con la ficha abierta (de ahí salió «Cómo llegar»): se cierra para preguntar.
+  // Con otra ventana abierta (repostaje, carnet…) se pregunta la próxima vez.
+  const abiertas = [...document.querySelectorAll('dialog[open]')];
+  if (abiertas.some((d) => d.id !== 'detail')) { box.hidden = true; return; }
+  abiertas.forEach((d) => d.close());
+  box.innerHTML = html`<p>⛽ ¿Has repostado en <b>${brandWord(st.brand)}</b> <span class="muted">(${(st.address ?? '').slice(0, 40)})</span>?</p>
+    <div class="vuelta-botones">
+      <button type="button" class="btn small" data-vuelta="no">No</button>
+      <button type="button" class="btn small primary" data-vuelta="si">Apuntar repostaje</button>
+    </div>`;
+  box.hidden = false;
+  box.querySelectorAll('[data-vuelta]').forEach((b) => b.addEventListener('click', () => {
+    olvidarIda(localStorage);
+    box.hidden = true;
+    if (b.dataset.vuelta === 'si') openRefuel(ctx, st);
+  }));
+}
+
 // ---------------------------------------------------------------- ficha
 async function openDetailById(id) {
   try {
@@ -1019,6 +1059,7 @@ async function openDetailById(id) {
 }
 
 function openDetail(st) {
+  fichaAbierta = st;
   const dlg = $('#detail');
   const s = state.settings;
   const draw = () => {
@@ -1367,12 +1408,13 @@ async function init() {
   if (accion === 'repostaje') openRefuel(ctx, null);
   if (accion === 'ruta') selectTab('route');
   checkAlerts(ctx);
+  preguntarVuelta();
 }
 
 init();
 setInterval(renderFreshness, 60_000); // «hace X min» se mantiene al día
 setInterval(checkLive, 2 * 60_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLive(); keepAwake(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkLive(); keepAwake(); preguntarVuelta(); } });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hadController = !!navigator.serviceWorker.controller;
