@@ -34,3 +34,15 @@ test('los diálogos no usan 100vw (se pasaría con barra de desplazamiento en es
     for (const r of reglas) assert.doesNotMatch(r, /100vw/, `${sel} usa 100vw`);
   }
 });
+
+test('Android no pinta el recuadro azul al tocar (tap highlight transparente)', () => {
+  assert.match(css, /html\s*\{\s*-webkit-tap-highlight-color:\s*transparent;?\s*\}/);
+});
+
+test('en el móvil, Favoritas, Repostajes y Ajustes no llevan buscador ni mapa encima', () => {
+  for (const tab of ['favorites', 'log', 'settings']) {
+    assert.match(css, new RegExp(`body\\[data-tab="${tab}"\\] \\.controls`));
+    assert.match(css, new RegExp(`body\\[data-tab="${tab}"\\] #map`));
+  }
+  assert.match(js, /document\.body\.dataset\.tab = tab/);
+});

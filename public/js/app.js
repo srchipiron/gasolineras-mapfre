@@ -1147,10 +1147,16 @@ function openDetail(st) {
 
 // ---------------------------------------------------------------- pestañas
 let atras = null; // botón «atrás»: ver atras.js
+const SIN_MAPA = new Set(['favorites', 'log', 'settings']);
 function selectTab(tab) {
   const prev = state.tab;
   state.tab = tab;
   atras?.alCambiarPestana(tab);
+  // En el móvil, Favoritas, Repostajes y Ajustes no llevan buscador ni mapa (ver app.css):
+  // se empieza arriba y, al volver a Cerca o Ruta, el mapa recoloca su tamaño.
+  document.body.dataset.tab = tab;
+  if (SIN_MAPA.has(tab) && !SIN_MAPA.has(prev ?? 'results')) window.scrollTo(0, 0);
+  if (!SIN_MAPA.has(tab) && SIN_MAPA.has(prev ?? 'results')) map.invalidate();
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   document.querySelectorAll('section.tab').forEach((sec) => { sec.hidden = sec.dataset.tab !== tab; });
   const franja = $('#best-strip');
