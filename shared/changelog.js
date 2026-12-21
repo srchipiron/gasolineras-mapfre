@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.49.0',
+    date: '2026-12-21',
+    changes: [
+      'En el móvil, los filtros van plegados en una sola línea («⛽ Diésel · 10 km · Mejor para ti»): el mapa y «Te aconsejo» suben y se ven sin bajar. Toca la línea para cambiar carburante, radio, orden o los chips; si tienes alguno marcado, sale «+1». Plegado, debajo solo queda la hora de los precios (y cualquier aviso).',
+    ],
+  },
+  {
     version: '1.48.0',
     date: '2026-12-21',
     changes: [
