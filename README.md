@@ -58,6 +58,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **Mi carnet**: guarda tu número de socio de Club MAPFRE y enséñalo en caja a pantalla completa con QR, código de barras (Code 128, o EAN-13 si tu número lo es) y el número en grande. La pantalla no se apaga mientras está abierto. Botón «🪪 Mi carnet» arriba, en la ficha de cada adherida y como acceso directo del icono.
 - Favoritas con **aviso de precio objetivo**: al abrir la app te avisa si alguna ha bajado de tu precio.
 - **«Lo que llevas ganado»** (1.41.0), arriba de Repostajes: lo que te ha dado la app este año y este mes, sumando los tréboles en euros y lo que pagaste de menos que la media de la zona (esto último solo cuando pagas tú).
+- **«¿Has repostado en …?»** (1.47.0): al pulsar «Cómo llegar» se apunta a qué gasolinera vas (solo en ese móvil). Si vuelves a la app entre 3 min y 6 h después, sale una pregunta abajo; «Apuntar repostaje» abre el registro con la gasolinera y su precio ya puestos. Una sola vez por viaje, y no si ya está apuntado ese día.
 - **Registro de repostajes** con los tréboles ganados este mes, este año y en total, gráfico por meses y exportación a CSV (Excel).
 - **¿Te llegaron los tréboles?**: a los 10 días de cada repostaje la app te pregunta. Si no llegaron, te dice hasta qué día puedes reclamarlos (30 días) y qué datos pide Club MAPFRE.
 - Todo se guarda en tu dispositivo; no hay cuentas ni se envía nada a terceros.

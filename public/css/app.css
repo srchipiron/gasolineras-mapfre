@@ -1174,3 +1174,17 @@ dialog.bienvenida { width: min(440px, 100%); padding: 22px 20px 18px; }
 .btn:disabled:not(.round), .btn.primary:disabled:not(.round) {
   background: var(--surface-2); border-color: var(--border); color: var(--muted); filter: none; opacity: 1; cursor: progress;
 }
+
+/* ---------- «¿Has repostado en …?» al volver de «Cómo llegar» (vuelta.js) ---------- */
+.vuelta {
+  position: fixed; z-index: 2500; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
+  max-width: 520px; margin: 0 auto; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--accent); box-shadow: var(--shadow);
+}
+.vuelta[hidden] { display: none; }
+.vuelta p { margin: 0 0 10px; line-height: 1.35; }
+.vuelta-botones { display: flex; justify-content: flex-end; gap: 8px; }
+@media (min-width: 900px) { .vuelta { left: calc(var(--side) + 12px); bottom: calc(18px + env(safe-area-inset-bottom)); } }
+/* Si sale un aviso a la vez, va encima de la pregunta, sin taparla. */
+.vuelta:not([hidden]) ~ .toast { bottom: calc(var(--nav-h) + 140px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { .vuelta:not([hidden]) ~ .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } }
