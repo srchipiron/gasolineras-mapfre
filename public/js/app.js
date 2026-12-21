@@ -47,6 +47,8 @@ const DEFAULT_CENTER = { lat: 40.4168, lon: -3.7038, label: 'Madrid (ubicación 
 
 // La copia de GitHub tiene precios de verdad: nunca en el modo demostración (en este ordenador).
 const COPIA_GITHUB = !/^(localhost|127\.|\[::1\])/.test(location.hostname);
+// En iPhone, :active (botón «pulsado») solo se pinta si la página escucha toques.
+document.addEventListener('touchstart', () => {}, { passive: true });
 const state = {
   settings: loadSettings(),
   favorites: loadFavorites(),
