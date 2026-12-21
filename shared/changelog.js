@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.46.1',
+    date: '2026-12-21',
+    changes: [
+      'Al tocar un botón, ahora se hunde un poco: en el coche o con guantes se nota que lo has pulsado.',
+      'Los botones que no se pueden usar en ese momento (por ejemplo, mientras busca) se ven en gris, no solo más claritos.',
+      'En el ordenador, las ventanas (ficha, presentación, carnet) ya no se pasan unos píxeles del ancho cuando hay barra de desplazamiento.',
+    ],
+  },
+  {
     version: '1.46.0',
     date: '2026-12-21',
     changes: [
