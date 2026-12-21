@@ -67,6 +67,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 
 **Técnicas**
 - PWA: se instala en la pantalla de inicio y funciona sin conexión con los últimos datos vistos. Al mantener pulsado el icono hay accesos directos («Carnet», «Cerca», «Repostaje», «Ruta»), y la app avisa cuando hay una versión nueva.
+- En el móvil, **filtros plegados** (1.49.0): una línea «⛽ Diésel · 10 km · Mejor para ti» (con «+N» si hay chips marcados) que al tocarla abre carburante, radio, orden y chips. En el ordenador, siempre abiertos.
 - En el móvil, **Favoritas, Repostajes y Ajustes van sin buscador ni mapa** encima (1.48.0); en el ordenador el mapa sigue al lado. Sin el recuadro azul de Android al tocar.
 - **Instalar la app**: botón «Instalar» en Android y aviso con los pasos en iPhone (Safari no deja instalar desde un botón). También en Ajustes.
 - **A simple vista**, bajo los filtros: hace cuánto son los precios («⏱ Precios: hace 12 min») y de cuándo es la lista de adheridas; en ámbar si los precios tienen más de 3 horas.

@@ -41,6 +41,7 @@ import {
 import { boostReminderIcs } from '/shared/ics.js';
 import { selectVehicle, syncActiveVehicle } from '/shared/vehiculos.js';
 import { iniciarAtras } from './atras.js';
+import { resumenFiltros, leerFiltros } from './filtros.js';
 import { apuntarIda, leerIda, olvidarIda, aPreguntar, caducada } from './vuelta.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -1218,11 +1219,31 @@ function syncControls() {
   $('#open-now').checked = s.openNow;
   $('#route-corridor').value = String(s.corridorKm);
   $('#route-sort').value = s[routeSortKey(s)];
+  pintarResumenFiltros();
+}
+
+/** Línea de filtros plegados (solo se ve en el móvil). */
+function pintarResumenFiltros() {
+  const btn = $('#filtros-btn');
+  if (!btn) return;
+  const r = resumenFiltros(leerFiltros());
+  btn.querySelector('.filtros-txt').textContent = `⛽ ${r.texto}`;
+  const n = btn.querySelector('.filtros-n');
+  n.hidden = !r.extras;
+  n.textContent = `+${r.extras}`;
+  btn.title = r.titulo;
+  btn.setAttribute('aria-label', `Filtros: ${r.titulo}. ${btn.getAttribute('aria-expanded') === 'true' ? 'Ocultar' : 'Cambiar'}`);
 }
 
 function bindControls() {
   $('#official-filter').innerHTML = html`${Object.entries(OFFICIAL_FILTERS).map(([k, v]) => html`<option value="${k}">${v}</option>`)}`;
   $('#search-form').addEventListener('submit', onSearch);
+  $('#filtros-btn').addEventListener('click', () => {
+    const abierto = $('.controls').classList.toggle('filtros-abiertos');
+    $('#filtros-btn').setAttribute('aria-expanded', String(abierto));
+    pintarResumenFiltros();
+  });
+  $('.controls').addEventListener('change', pintarResumenFiltros);
   $('#locate').addEventListener('click', () => { selectTab('results'); locate(); });
   $('#route-form').addEventListener('submit', onRoute);
   renderRecientes();
