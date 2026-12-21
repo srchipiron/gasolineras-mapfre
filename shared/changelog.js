@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.47.0',
+    date: '2026-12-21',
+    changes: [
+      'Apuntar un repostaje es ahora casi automático: cuando pulsas «Cómo llegar» (Google Maps, Waze o Apple Maps) y vuelves a la app un rato después, te pregunta «¿Has repostado en …?». Con «Apuntar repostaje» se abre ya rellenado con la gasolinera y su precio; solo tienes que comprobar los litros y guardar. Pregunta una sola vez, entre 3 minutos y 6 horas después, y no si ya lo apuntaste.',
+    ],
+  },
+  {
     version: '1.46.1',
     date: '2026-12-21',
     changes: [

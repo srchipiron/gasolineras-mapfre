@@ -13,6 +13,7 @@ import { syncSectionHtml, bindSync } from './sincronizar.js';
 import { desvincular } from '../sync.js';
 import { VISTA_KEY } from '../vista-mapa.js';
 import { RECIENTES_KEY } from '../recientes.js';
+import { IDA_KEY } from '../vuelta.js';
 import { abrirBienvenida } from '../bienvenida.js';
 import { FUELS } from '/shared/fuels.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
@@ -485,6 +486,7 @@ export function renderSettings(ctx) {
       Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
       localStorage.removeItem(VISTA_KEY); // dónde quedó el mapa: no se sincroniza ni va en la copia
       localStorage.removeItem(RECIENTES_KEY); // destinos recientes de la ruta, ídem
+      localStorage.removeItem(IDA_KEY); // a qué gasolinera ibas («¿Has repostado en …?»), ídem
     } catch { /* nada */ }
     location.reload();
   });

@@ -279,9 +279,9 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     <div class="row wrap">
       <button type="button" class="btn small" data-open="${st.id}">Ver ficha</button>
       ${viaje
-        ? html`<a class="btn small primary" target="_blank" rel="noopener" href="${viaje}" title="Google Maps hasta el destino, parando en esta gasolinera">🧭 Ir con esta parada</a>
-          <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Solo a la gasolinera</a>`
-        : html`<a class="btn small primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Cómo llegar</a>`}
+        ? html`<a class="btn small primary" data-ir="${st.id}" target="_blank" rel="noopener" href="${viaje}" title="Google Maps hasta el destino, parando en esta gasolinera">🧭 Ir con esta parada</a>
+          <a class="btn small" data-ir="${st.id}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Solo a la gasolinera</a>`
+        : html`<a class="btn small primary" data-ir="${st.id}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">Cómo llegar</a>`}
     </div>
   </div>`;
 }
@@ -322,9 +322,9 @@ export function adviceHtml(a, { litres }) {
 function navLinks(st) {
   const ll = `${st.lat},${st.lon}`;
   return html`
-    <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Google Maps</a>
-    <a class="btn" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${ll}&navigate=yes">Waze</a>
-    <a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${ll}">Apple Maps</a>`;
+    <a class="btn" data-ir="${st.id}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Google Maps</a>
+    <a class="btn" data-ir="${st.id}" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${ll}&navigate=yes">Waze</a>
+    <a class="btn" data-ir="${st.id}" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${ll}">Apple Maps</a>`;
 }
 
 /** Píldora «▼ 4,2 cts vs media»: cuánto se aparta del precio medio de la zona que ves. */
@@ -389,7 +389,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
   </form>
   <div class="sheet-body">
     <div class="quick-actions">
-      <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Cómo llegar</a>
+      <a class="btn primary" data-ir="${st.id}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Cómo llegar</a>
       <button class="btn" data-action="refuel">⛽ Repostaje</button>
       <button class="btn ${favorite ? 'sel-fav' : ''}" data-action="fav" aria-pressed="${favorite}" aria-label="${favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}">${favorite ? '★' : '☆'} Favorita</button>
     </div>
