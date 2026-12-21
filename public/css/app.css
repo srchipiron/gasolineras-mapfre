@@ -1188,3 +1188,16 @@ dialog.bienvenida { width: min(440px, 100%); padding: 22px 20px 18px; }
 /* Si sale un aviso a la vez, va encima de la pregunta, sin taparla. */
 .vuelta:not([hidden]) ~ .toast { bottom: calc(var(--nav-h) + 140px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .vuelta:not([hidden]) ~ .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } }
+
+/* ---------- toque en Android: sin el recuadro azul del navegador (1.47.2) ---------- */
+/* Chrome pinta un rectángulo azul translúcido sobre lo que tocas; ya hay estado de pulsado propio. */
+html { -webkit-tap-highlight-color: transparent; }
+.tabs button:active .ti { transform: scale(0.92); }
+@media (prefers-reduced-motion: no-preference) { .tabs .ti { transition: background-color 0.2s, color 0.2s, transform 0.08s ease-out; } }
+
+/* En el móvil, Favoritas, Repostajes y Ajustes van directos a lo suyo: sin buscador ni mapa encima. */
+@media (max-width: 899px) {
+  body[data-tab="favorites"] .controls, body[data-tab="favorites"] #map,
+  body[data-tab="log"] .controls, body[data-tab="log"] #map,
+  body[data-tab="settings"] .controls, body[data-tab="settings"] #map { display: none; }
+}

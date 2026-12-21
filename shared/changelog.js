@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.48.0',
+    date: '2026-12-21',
+    changes: [
+      'En Android ya no sale un recuadro azul al tocar las pestañas de abajo ni los botones: solo se hunden un poco.',
+      'En el móvil, Favoritas, Repostajes y Ajustes van directos a lo suyo, sin el buscador ni el mapa encima. Al volver a Cerca o Ruta, todo sigue como lo dejaste.',
+    ],
+  },
+  {
     version: '1.47.1',
     date: '2026-12-21',
     changes: [
