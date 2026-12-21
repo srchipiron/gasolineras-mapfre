@@ -1201,3 +1201,24 @@ html { -webkit-tap-highlight-color: transparent; }
   body[data-tab="log"] .controls, body[data-tab="log"] #map,
   body[data-tab="settings"] .controls, body[data-tab="settings"] #map { display: none; }
 }
+
+/* ---------- filtros plegados en el móvil (1.49.0) ---------- */
+/* Una línea con lo elegido; al tocarla se abren carburante, radio, orden y chips.
+   Plegado, de «Precios / Origen / Adheridas» solo queda la hora de los precios (y lo que avise). */
+.filtros-btn { display: none; }
+@media (max-width: 899px) {
+  .filtros-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 14px;
+    font: inherit; font-size: 0.9rem; font-weight: 600; text-align: left; color: var(--text); cursor: pointer;
+    background: var(--surface-2); border: 1px solid transparent; border-radius: 14px;
+  }
+  .filtros-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filtros-n { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 0.78rem; font-weight: 800; }
+  .filtros-n[hidden] { display: none; }
+  .filtros-ver { flex: none; color: var(--muted); font-size: 0.82rem; }
+  .filtros-ver::after { content: " ▾"; }
+  .controls.filtros-abiertos .filtros-ver::after { content: " ▴"; }
+  .controls:not(.filtros-abiertos) .filters { display: none; }
+  .controls:not(.filtros-abiertos) .freshness > span:not(:first-child):not(.warn) { display: none; }
+  .filtros-btn:active { transform: scale(0.98); }
+}

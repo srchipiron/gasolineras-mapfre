@@ -52,7 +52,10 @@
       </button>
     </form>
     <ul id="suggestions" class="suggestions" hidden></ul>
-    <div class="filters">
+    <button type="button" id="filtros-btn" class="filtros-btn" aria-expanded="false" aria-controls="filtros">
+      <span class="filtros-txt"></span><span class="filtros-n" hidden></span><span class="filtros-ver">Filtros</span>
+    </button>
+    <div class="filters" id="filtros">
       <label class="field"><span>Carburante</span><select id="fuel"></select></label>
       <label class="field"><span>Radio</span>
         <select id="radius">
