@@ -51,7 +51,7 @@ test('si todas cerrarán antes de que llegues, se vuelve a las abiertas ahora (m
   assert.equal(recommend(lista([est('1', 'A', 1.45, 1, 'L-D: 07:00-21:00')])), null);
 });
 
-test('el coche de empresa también se salta la que cierra antes de llegar', () => {
+test('el modo «Más tréboles» también se salta la que cierra antes de llegar', () => {
   const l = lista([est('1', 'LEJOS', 1.45, 15, 'L-D: 07:00-22:00'), est('2', 'CERCA', 1.5, 1, 'L-D: 24H')]);
   assert.equal(recommend(l, { company: true }).best.station.brand, 'CERCA');
 });

@@ -28,7 +28,7 @@ export function savingsSummary(entries) {
 /**
  * «Lo que llevas ganado» con la app en unos repostajes: los tréboles (en €, a
  * `trebolValue` cada uno) más lo que pagaste de menos que la media de la zona.
- * Lo del surtidor solo cuenta si pagaste tú: con la empresa, ese ahorro es suyo.
+ * Lo del surtidor solo cuenta si pagaste tú: con un tercero, ese ahorro es suyo.
  * Devuelve null si no hay repostajes.
  */
 export function resumenGanado(entries, trebolValue = 1) {

@@ -48,7 +48,7 @@ function noteBadges(note) {
     note.note ? html`<span class="note-icon" title="${note.note}">📝</span>` : ''}`;
 }
 
-/** Columna de precio en el coche de empresa: lo que importa son tus tréboles. */
+/** Columna de precio en el modo «Más tréboles»: lo que importa son tus tréboles. */
 function companyPrice(r) {
   return r.treboles > 0
     ? html`<div class="gain">+${num2(r.treboles)} 🍀</div><div class="pump">surtidor ${eurL(r.price)}</div>`
@@ -75,7 +75,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
       </div>
       <div class="addr">${st.address} · ${st.locality}</div>
       <div class="meta">${company
-        ? html`${where} · ${litres} L: la empresa paga ${eur(r.pumpCost)}`
+        ? html`${where} · ${litres} L: el tercero paga ${eur(r.pumpCost)}`
         : html`${where} · ${litres} L: ${eur(r.totalCost)}${r.detourCost > 0.005 ? html` <span class="muted">(desvío ${eur(r.detourCost)})</span>` : ''}`}</div>
     </div>
     <div class="price">
@@ -178,9 +178,9 @@ export function summaryHtml(s, {
 }
 
 /**
- * Resumen en el coche de empresa: el carburante no sale de tu bolsillo, así
+ * Resumen en el modo «Más tréboles»: el carburante no sale de tu bolsillo, así
  * que la mejor para ti es la que más tréboles te da. Se enseña también cuánto
- * le cuesta a la empresa frente a la más barata, para no pasarse.
+ * le cuesta al tercero frente a la más barata, para no pasarse.
  */
 /** Dónde se busca, para los avisos de «no hay ninguna»: cerca (con su radio) o a lo largo de la ruta. */
 function donde(radiusKm, enRuta) {
@@ -204,21 +204,21 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
   let verdict;
   if (b) {
     const extra = cmp.extraForCompany ?? 0;
-    verdict = html`<p class="verdict good">💼 <b>Paga la empresa:</b> reposta en ${nombreFrase(b.station, ch?.station)} y te llevas <b>${num2(b.treboles)} tréboles</b>
+    verdict = html`<p class="verdict good">🤝 <b>Paga un tercero:</b> reposta en ${nombreFrase(b.station, ch?.station)} y te llevas <b>${num2(b.treboles)} tréboles</b>
       (${eur(b.treboles * tv)} de descuento en tu seguro) sin poner un euro.
       ${extra > 0.005 && ch
-        ? html`A la empresa le cuesta ${eur(extra)} más que ${nombreFrase(ch.station, b.station)} (${eur(b.pumpCost)} frente a ${eur(ch.pumpCost)}, desvío incluido).`
-        : 'Además es la que menos le cuesta a la empresa.'}</p>`;
+        ? html`Al tercero le cuesta ${eur(extra)} más que ${nombreFrase(ch.station, b.station)} (${eur(b.pumpCost)} frente a ${eur(ch.pumpCost)}, desvío incluido).`
+        : 'Además es la que menos le cuesta al tercero.'}</p>`;
   } else {
     verdict = html`<p class="verdict bad">No hay ninguna adherida que dé tréboles ${zona.en}: hoy no ganas nada. ${zona.amplia[0].toUpperCase() + zona.amplia.slice(1)} o ve a la que te venga mejor.</p>`;
   }
   return html`
     <div class="best-grid">
       ${card(b, 'Mejor para ti (más tréboles)', 'mapfre', b ? `+${num2(b.treboles)} 🍀` : '', b ? html`surtidor ${eurL(b.price)} · ${pct(b.percent)} en tréboles` : '', cmp.closedBest, cmp.closedBest ? `+${num2(cmp.closedBest.treboles)} 🍀` : '')}
-      ${card(ch, 'Más barata para la empresa', 'other', ch ? eurL(ch.price) : '', ch ? (ch.treboles > 0 ? html`+${num2(ch.treboles)} tréboles para ti` : 'sin tréboles para ti') : '', cmp.closedCheapest, cmp.closedCheapest ? eurL(cmp.closedCheapest.price) : '')}
+      ${card(ch, 'Más barata para el tercero', 'other', ch ? eurL(ch.price) : '', ch ? (ch.treboles > 0 ? html`+${num2(ch.treboles)} tréboles para ti` : 'sin tréboles para ti') : '', cmp.closedCheapest, cmp.closedCheapest ? eurL(cmp.closedCheapest.price) : '')}
     </div>
     ${verdict}
-    <p class="small muted">Más tréboles: el carburante no sale de tu bolsillo. La lista pone primero las que más tréboles te dan y, entre iguales, la que menos le cuesta a la empresa (${litres} L más el desvío).</p>
+    <p class="small muted">Más tréboles: el carburante no sale de tu bolsillo. La lista pone primero las que más tréboles te dan y, entre iguales, la que menos le cuesta al tercero (${litres} L más el desvío).</p>
     ${Number.isFinite(capLeft) && b && !b.rule?.noCap && capLeft < b.price * litres
       ? html`<p class="small warn">El tope de 100 € al día y 300 € a la semana es de tu carnet, también en «Más tréboles»: hoy solo te quedan ${eur(capLeft)} con tréboles.</p>`
       : ''}
@@ -240,11 +240,11 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
   let why;
   if (rec.company) {
     why = b.treboles > 0
-      ? html`Paga la empresa y tú te llevas <b>${num2(b.treboles)} tréboles</b> (${eur(b.treboles * tv)}) con ${litres} L.
+      ? html`Paga un tercero y tú te llevas <b>${num2(b.treboles)} tréboles</b> (${eur(b.treboles * tv)}) con ${litres} L.
         ${rec.extraForCompany > 0.005
-          ? html`A la empresa le cuesta ${eur(rec.extraForCompany)} más que la más barata (${nombreFrase(rec.cheapestForCompany.station, st)}).`
-          : 'Y es la que menos le cuesta a la empresa.'}`
-      : html`Ninguna abierta da tréboles por aquí: esta es la que menos le cuesta a la empresa (${eur(b.pumpCost)} con ${litres} L).`;
+          ? html`Al tercero le cuesta ${eur(rec.extraForCompany)} más que la más barata (${nombreFrase(rec.cheapestForCompany.station, st)}).`
+          : 'Y es la que menos le cuesta al tercero.'}`
+      : html`Ninguna abierta da tréboles por aquí: esta es la que menos le cuesta al tercero (${eur(b.pumpCost)} con ${litres} L).`;
   } else {
     const nearestIsBest = rec.nearest.station.id === st.id;
     const rv = rec.rival;

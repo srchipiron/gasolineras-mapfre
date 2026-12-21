@@ -22,7 +22,7 @@ test('el valor del trébol cuenta', () => {
   assert.equal(resumenGanado([e({})], 0.5).enTreboles, 0.84);
 });
 
-test('lo del surtidor con la empresa no cuenta (es suyo); los tréboles sí', () => {
+test('lo del surtidor con un tercero no cuenta (es suyo); los tréboles sí', () => {
   const r = resumenGanado([e({ areaAvg: 1.5, payer: 'company' })], 1);
   assert.equal(r.surtidor, null);
   assert.equal(r.total, 1.68);

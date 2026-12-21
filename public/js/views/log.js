@@ -15,7 +15,7 @@ function totals(entries) {
     (t, e) => ({ amount: t.amount + e.amount, litres: t.litres + e.litres, treboles: t.treboles + (e.treboles || 0), n: t.n + 1 }),
     { amount: 0, litres: 0, treboles: 0, n: 0 },
   );
-  // Lo que salió de tu bolsillo y lo que pagó la empresa (los tréboles, tuyos).
+  // Lo que salió de tu bolsillo y lo que pagó el tercero (los tréboles, tuyos).
   return { ...t, ...splitByPayer(entries) };
 }
 
@@ -119,7 +119,7 @@ export function renderLog(ctx) {
       <span class="label">${title}</span>
       <strong>${num2(t.treboles)} 🍀</strong>
       <span class="small">${eur(t.amount)} · ${num2(t.litres)} L · ${t.n} ${t.n === 1 ? 'repostaje' : 'repostajes'}</span>
-      ${t.company > 0 ? html`<span class="small">🚗 Tú ${eur(t.personal)} · 💼 Empresa ${eur(t.company)}</span>` : ''}
+      ${t.company > 0 ? html`<span class="small">🚗 Tú ${eur(t.personal)} · 🤝 Un tercero ${eur(t.company)}</span>` : ''}
       <span class="small muted">${t.litres ? `Media ${eurL(t.amount / t.litres)}/L` : ''}</span>
     </div>`;
   document.getElementById('log-summary').innerHTML = html`
@@ -156,7 +156,7 @@ export function renderLog(ctx) {
     return html`
     <li class="log-item ${st?.kind === 'ask' ? 'ask' : ''}">
       <div>
-        <strong>${e.name || 'Repostaje'}</strong>${payerOf(e) === 'company' ? html`<span class="log-payer">💼 Empresa</span>` : ''}
+        <strong>${e.name || 'Repostaje'}</strong>${payerOf(e) === 'company' ? html`<span class="log-payer">🤝 Tercero</span>` : ''}
         <div class="small muted">${date(e.date)} · ${fuelLabel(e.fuel)} · ${num2(e.litres)} L a ${eurL(e.price)}${Number(e.odometer) > 0 ? ` · ${Number(e.odometer).toLocaleString('es-ES')} km${e.full === false ? '' : ' (lleno)'}` : ''}</div>
         ${st?.kind === 'waiting' ? html`<div class="small muted">Los tréboles llegan antes del ${date(st.until)}.</div>` : ''}
         ${st?.kind === 'ok' ? html`<div class="small ok-text">✓ Tréboles recibidos</div>` : ''}
@@ -213,7 +213,7 @@ export function exportLogCsv(state) {
     e.date, e.name, fuelLabel(e.fuel), dec(e.litres, 2), dec(e.price, 3), dec(e.amount, 2),
     e.mapfre ? 'sí' : 'no', dec(e.percent, 1), dec(e.eligibleAmount ?? (e.mapfre ? e.amount : 0), 2), dec(e.treboles, 2),
     e.confirmed === true ? 'sí' : e.confirmed === false ? 'no' : '',
-    payerOf(e) === 'company' ? 'empresa' : 'yo',
+    payerOf(e) === 'company' ? 'tercero' : 'yo',
     Number(e.odometer) > 0 ? Number(e.odometer) : '',
     Number(e.odometer) > 0 ? (e.full === false ? 'no' : 'sí') : '',
     e.areaAvg > 0 ? dec(e.areaAvg, 3) : '',
