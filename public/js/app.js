@@ -151,7 +151,7 @@ function computeList(stations, sort) {
   };
 }
 
-/** Opciones comunes del resumen (cambian con el modo mi coche / empresa). */
+/** Opciones comunes del resumen (cambian con el modo «Mejor precio» / «Más tréboles»). */
 function summaryOpts(comparison, companyCmp, extra = {}) {
   const s = state.settings;
   return {
@@ -294,9 +294,9 @@ function tripCostHtml(distanceKm, summary) {
   const litres = (distanceKm * s.consumption) / 100;
   const v = s.vehicles?.find((x) => x.id === s.vehicleId);
   if (isCompany(s)) {
-    // La empresa paga el surtidor; los tréboles del repostaje son tuyos.
+    // El tercero paga el surtidor; los tréboles del repostaje son tuyos.
     const cost = litres * best.price;
-    return html`<p class="trip-cost small">💼 <b>Gasto del viaje (lo paga la empresa)</b>${v ? ` (${v.icon} ${v.name}, ${String(s.consumption).replace('.', ',')} L/100 km)` : ''}:
+    return html`<p class="trip-cost small">🤝 <b>Gasto del viaje (lo paga un tercero)</b>${v ? ` (${v.icon} ${v.name}, ${String(s.consumption).replace('.', ',')} L/100 km)` : ''}:
       unos ${Math.round(litres)} L de ${fuelLabel(s.fuel)} ≈ <b>${eur(cost)}</b> en ${best.station.brand} · ida y vuelta ${eur(cost * 2)}.
       ${best.treboles > 0 ? `Tú te llevas unos ${eur(cost * best.percent / 100 * (s.program.trebolValue ?? 1))} en tréboles.` : ''}</p>`;
   }

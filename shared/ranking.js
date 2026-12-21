@@ -18,7 +18,7 @@ export const SORTS = {
   distance: 'Distancia',
 };
 
-// Coche de empresa: el carburante lo paga la empresa y los tréboles son tuyos.
+// Modo «Más tréboles»: el carburante lo paga un tercero y los tréboles son tuyos.
 export const COMPANY_SORTS = {
   treboles: 'Más tréboles',
   price: 'Surtidor',
@@ -77,7 +77,7 @@ export function enrich(stations, opts) {
       detourCost,
       totalCost: fillCost + detourCost,
       // Lo que paga quien paga el surtidor (sin descontar tréboles): en el
-      // coche de empresa, la empresa.
+      // modo «Más tréboles», el tercero.
       pumpCost: amount + detourCost,
       open: isOpenAt(week, now),
       etaMin,
@@ -117,8 +117,8 @@ const COMPARATORS = {
   total: (a, b) => a.totalCost - b.totalCost || dist(a) - dist(b),
   distance: (a, b) => dist(a) - dist(b) || a.effective - b.effective,
   along: (a, b) => (a.station.alongKm ?? 0) - (b.station.alongKm ?? 0),
-  // Coche de empresa: primero las que más % te devuelven en tréboles; entre
-  // iguales, la que menos le cuesta a la empresa (surtidor y desvío).
+  // Modo «Más tréboles»: primero las que más % te devuelven en tréboles; entre
+  // iguales, la que menos le cuesta al tercero (surtidor y desvío).
   treboles: (a, b) => (b.trebolShare ?? 0) - (a.trebolShare ?? 0) || a.pumpCost - b.pumpCost || dist(a) - dist(b),
 };
 
@@ -219,9 +219,9 @@ export function bestOpen(list, pick) {
 }
 
 /**
- * Coche de empresa: la empresa paga el surtidor (sin descontar tréboles, que
+ * Modo «Más tréboles»: el tercero paga el surtidor (sin descontar tréboles, que
  * son tuyos). La mejor para ti es la del filtro que más tréboles te da; se
- * compara con la que menos le costaría a la empresa para ver la diferencia.
+ * compara con la que menos le costaría al tercero para ver la diferencia.
  * Como en compareFilter, se aconsejan las abiertas ahora.
  */
 export function compareCompany(list, { tipo = 'all' } = {}) {
@@ -234,7 +234,7 @@ export function compareCompany(list, { tipo = 'all' } = {}) {
     cheapest,
     closedBest,
     closedCheapest,
-    // Lo que paga de más la empresa por ir a la tuya en vez de a la más barata.
+    // Lo que paga de más el tercero por ir a la tuya en vez de a la más barata.
     extraForCompany: best && cheapest ? best.pumpCost - cheapest.pumpCost : null,
     insideCount: inside.length,
   };
@@ -272,8 +272,8 @@ function sinTreboles(r) {
  * La gasolinera que te aconseja la app, según quién paga.
  * - Mi coche: la que menos te cuesta de verdad (tus litros con los tréboles
  *   descontados, el tope incluido, más el carburante de ir y volver).
- * - Coche de empresa: la que más tréboles te da; entre iguales, la que menos
- *   le cuesta a la empresa (surtidor y desvío).
+ * - Modo «Más tréboles»: la que más tréboles te da; entre iguales, la que menos
+ *   le cuesta al tercero (surtidor y desvío).
  * Solo cuenta las que no están cerradas. `list` debe traer todas las
  * gasolineras (no solo las del filtro «Solo Club MAPFRE»): se busca lo mejor.
  */
@@ -315,7 +315,7 @@ export function recommend(list, { company = false, tipo = 'all' } = {}) {
     // Mi coche: lo que te ahorras frente a la más cercana y frente a la segunda.
     savingVsNearest: company ? null : nearest.totalCost - best.totalCost,
     savingVsNext: company || !next ? null : next.totalCost - best.totalCost,
-    // Coche de empresa: lo que paga de más la empresa por ir a la tuya.
+    // Modo «Más tréboles»: lo que paga de más el tercero por ir a la tuya.
     cheapestForCompany,
     extraForCompany: company ? best.pumpCost - cheapestForCompany.pumpCost : null,
   };

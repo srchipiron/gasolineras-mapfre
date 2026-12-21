@@ -211,9 +211,9 @@ test('la franja de arriba muestra la gasolinera aconsejada con su precio y dista
   assert.match(h, /🍀 /);
   assert.match(h, /1,479/, 'en tu coche el precio efectivo (con tréboles)');
   assert.ok(!h.includes('CEPSA <b>'), 'el texto de la marca va escapado');
-  const empresa = String(mejorOpcionHtml({ ...rec, company: true }).value);
-  assert.match(empresa, /🍀 Te aconsejo/);
-  assert.match(empresa, /1,499/, 'en el coche de empresa el precio de surtidor');
+  const tercero = String(mejorOpcionHtml({ ...rec, company: true }).value);
+  assert.match(tercero, /🍀 Te aconsejo/);
+  assert.match(tercero, /1,499/, 'en el modo «Más tréboles» el precio de surtidor');
 });
 
 test('los minutos de camino se dicen en llano, y la franja de arriba los muestra', async () => {

@@ -54,8 +54,8 @@ export async function renderFavStrip(ctx) {
     return;
   }
   const targets = new Map(state.favorites.map((f) => [f.id, f.target]));
-  // Como «Te aconsejo»: en tu coche, la que menos te cuesta; en el de
-  // empresa, la que más tréboles te da.
+  // Como «Te aconsejo»: en «Mejor precio», la que menos te cuesta; en
+  // «Más tréboles», la que más tréboles te da.
   const company = isCompany(state.settings);
   const top = sortResults([...byId.values()], company ? 'treboles' : 'total').slice(0, 3);
   if (!top.length) {

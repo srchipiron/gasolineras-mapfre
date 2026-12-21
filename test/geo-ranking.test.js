@@ -252,7 +252,7 @@ test('las mejores opciones de arriba se eligen entre las abiertas; la cerrada m�
   assert.equal(best.station.id, '1');
   assert.equal(closed, null);
   assert.deepEqual(bestOpen([], pick), [null, null]);
-  // Coche de empresa: igual con la que más tréboles da y con la más barata para la empresa.
+  // Modo «Más tréboles»: igual con la que más tréboles da y con la más barata para el tercero.
   const list = [{ ...r('1', 50, false), treboles: 3 }, { ...r('2', 60, true), treboles: 2 }, r('3', 40, false, false), r('4', 45, true, false)];
   const c = compareCompany(list);
   assert.equal(c.best.station.id, '2');

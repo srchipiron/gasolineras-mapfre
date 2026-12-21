@@ -27,7 +27,7 @@ export const PASOS = [
   {
     icono: '💶',
     titulo: 'Dos modos, arriba del todo',
-    texto: '<b>💶 Mejor precio</b>: pagas tú, así que manda lo que te cuesta de verdad, con los tréboles ya descontados.<br><b>🍀 Más tréboles</b>: el carburante lo paga otro (por ejemplo, la empresa) y buscas la que más tréboles te da.',
+    texto: '<b>💶 Mejor precio</b>: pagas tú, así que manda lo que te cuesta de verdad, con los tréboles ya descontados.<br><b>🍀 Más tréboles</b>: el carburante lo paga un tercero y buscas la que más tréboles te da.',
     nota: 'Cada modo recuerda su vehículo y su orden.',
   },
   {
