@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.47.1',
+    date: '2026-12-21',
+    changes: [
+      'En «Más tréboles» y en los repostajes, quien paga el carburante es ahora «un tercero» en todos los textos: «🤝 Paga un tercero», «Al tercero le cuesta…», «Más barata para el tercero».',
+    ],
+  },
+  {
     version: '1.47.0',
     date: '2026-12-21',
     changes: [
@@ -51,7 +58,7 @@ export const CHANGELOG = [
     version: '1.44.0',
     date: '2026-12-20',
     changes: [
-      'En «Más tréboles», si la que más tréboles te da y la más barata para la empresa son de la misma marca, el resumen añade la calle de cada una para distinguirlas: «reposta en Repsol (Calle Mayor, 3)… le cuesta 0,40 € más que Repsol (Avenida de América, 100)».',
+      'En «Más tréboles», si la que más tréboles te da y la más barata para el tercero son de la misma marca, el resumen añade la calle de cada una para distinguirlas: «reposta en Repsol (Calle Mayor, 3)… le cuesta 0,40 € más que Repsol (Avenida de América, 100)».',
     ],
   },
   {
@@ -79,7 +86,7 @@ export const CHANGELOG = [
     version: '1.40.0',
     date: '2026-12-20',
     changes: [
-      'Los dos modos de arriba se llaman ahora «💶 Mejor precio» (pagas tú: la más barata con los tréboles descontados) y «🍀 Más tréboles» (el carburante lo paga otro, por ejemplo la empresa, y te llevas los tréboles). Funcionan igual que antes y cada uno sigue recordando su vehículo y su orden.',
+      'Los dos modos de arriba se llaman ahora «💶 Mejor precio» (pagas tú: la más barata con los tréboles descontados) y «🍀 Más tréboles» (el carburante lo paga un tercero y te llevas los tréboles). Funcionan igual que antes y cada uno sigue recordando su vehículo y su orden.',
     ],
   },
   {
@@ -140,7 +147,7 @@ export const CHANGELOG = [
     date: '2026-12-14',
     changes: [
       'La lista de gasolineras enseña 20 y un botón «Ver 20 más»: antes pintaba hasta 150 de golpe y la página no se acababa nunca.',
-      'En móviles pequeños (iPhone SE) «Coche de empresa» cabe en una línea y los desplegables ya no cortan «10 km» ni «Mejor para ti».',
+      'En móviles pequeños (iPhone SE) el nombre de los modos cabe en una línea y los desplegables ya no cortan «10 km» ni «Mejor para ti».',
       'Ajustes, mucho más corto: de las novedades se ven las 3 últimas (el resto, en «Ver las versiones anteriores») y actualizar a mano la lista de adheridas va plegado, porque ya se actualiza sola.',
       'Repostajes: en el móvil el nombre de la gasolinera va a lo ancho y las cifras debajo; y si un repostaje dio menos tréboles por el tope de 100 €/día o 300 €/semana, lo dice («recortado por el tope»).',
     ],
@@ -199,7 +206,7 @@ export const CHANGELOG = [
     version: '1.32.0',
     date: '2026-12-14',
     changes: [
-      'Las tarjetas «Mejor Club MAPFRE» y «Mejor sin Club MAPFRE» (y las del coche de empresa) eligen entre las gasolineras abiertas ahora. Si la más barata está cerrada, lo dicen debajo: «🔒 Mejor, pero cerrada ahora».',
+      'Las tarjetas «Mejor Club MAPFRE» y «Mejor sin Club MAPFRE» (y las de «Más tréboles») eligen entre las gasolineras abiertas ahora. Si la más barata está cerrada, lo dicen debajo: «🔒 Mejor, pero cerrada ahora».',
     ],
   },
   {
@@ -466,7 +473,7 @@ export const CHANGELOG = [
     version: '1.12.1',
     date: '2026-11-24',
     changes: [
-      '«Te aconsejo» se pinta con los colores de la gasolinera que te aconseja (naranja y rojo si es Repsol, rojo si es Alcampo…), con su emblema y su nombre en grande de fondo, también con el coche de empresa.',
+      '«Te aconsejo» se pinta con los colores de la gasolinera que te aconseja (naranja y rojo si es Repsol, rojo si es Alcampo…), con su emblema y su nombre en grande de fondo, también en «Más tréboles».',
       '«Mejor para ti» y «Más barata» llevan una franja y un toque del color de su marca, con su emblema.',
       'Arreglado: el nombre de fondo de la ficha salía con el rótulo entero en vez de solo la marca.',
     ],
@@ -487,7 +494,7 @@ export const CHANGELOG = [
       'Consumo real: al registrar un repostaje puedes apuntar los km del cuentakilómetros y si llenas el depósito. Con dos llenados, en Repostajes ves cuánto gasta de verdad tu vehículo (L/100 km y € cada 100 km), contando los repostajes a medias de en medio.',
       'Si tu consumo real no coincide con el de Ajustes, un botón lo pone en tu vehículo para que el plan de repostaje de la ruta y el gasto del viaje usen lo que gastas de verdad.',
       'Al apuntar los km te dice cuántos llevas desde el último repostaje, y los km salen en el historial y en el CSV.',
-      'Arreglado: en «Registrar repostaje», los botones «Pago yo» / «Paga la empresa» enseñaban un círculo grande además de la marca ✓.',
+      'Arreglado: en «Registrar repostaje», los botones «Pago yo» / «Paga un tercero» enseñaban un círculo grande además de la marca ✓.',
     ],
   },
   {
@@ -510,7 +517,7 @@ export const CHANGELOG = [
     changes: [
       'Diseño nuevo «Trébol»: cabecera verde bosque con un trébol, la búsqueda en una tarjeta encima y colores de papel cálido con verde lima. En oscuro, verde casi negro.',
       'Las pestañas pasan abajo, al alcance del pulgar, con iconos como en una app de Android (Cerca, Ruta, Favoritas, Repostajes, Ajustes).',
-      '«Te aconsejo» es ahora la tarjeta protagonista, en verde oscuro con el precio grande en lima (en azul con el coche de empresa).',
+      '«Te aconsejo» es ahora la tarjeta protagonista, en verde oscuro con el precio grande en lima (en azul en «Más tréboles»).',
       'Precios como en el surtidor: la tercera cifra, pequeña y en alto (1,62⁹ €).',
       'Los filtros son píldoras que se rellenan al activarlos, y el plan de repostaje de la ruta se ve como una línea de tiempo.',
     ],
@@ -521,7 +528,7 @@ export const CHANGELOG = [
     changes: [
       'Diseño nuevo, inspirado en ClaraRed: cabecera flotante de cristal, filtros en píldoras que se deslizan en una fila, mapa en una tarjeta redondeada, pestañas en píldora que se quedan arriba al bajar y fichas que suben desde abajo. Colores azul pizarra con el verde de los tréboles.',
       'Botón de tema arriba (🌗 automático, ☀️ claro, 🌙 oscuro): por defecto sigue al móvil. El mapa también se oscurece en el tema oscuro.',
-      'Arriba, «Mi carnet» y «Actualizar» pasan a ser iconos (🪪 y 🔄, que gira mientras actualiza) y el aviso de tréboles va en su propia línea. Los modos se llaman «Mi coche» y «Coche de empresa».',
+      'Arriba, «Mi carnet» y «Actualizar» pasan a ser iconos (🪪 y 🔄, que gira mientras actualiza) y el aviso de tréboles va en su propia línea. Los modos cambian de nombre.',
     ],
   },
   {
@@ -624,7 +631,7 @@ export const CHANGELOG = [
     version: '1.4.2',
     date: '2026-11-19',
     changes: [
-      '«Tus favoritas hoy» sigue el modo: en tu coche, las que menos te cuestan; en el de empresa, las que más tréboles te dan («+X 🍀»).',
+      '«Tus favoritas hoy» sigue el modo: en tu coche, las que menos te cuestan; en «Más tréboles», las que más tréboles te dan («+X 🍀»).',
       'El gasto del viaje en la ruta se calcula al precio de la gasolinera que te aconseja la app.',
     ],
   },
@@ -639,7 +646,7 @@ export const CHANGELOG = [
     version: '1.4.0',
     date: '2026-11-19',
     changes: [
-      'Tarjeta «Te aconsejo» arriba del todo (cerca y en la ruta): una sola gasolinera, la mejor para ti según el modo, con el porqué y el botón «Cómo llegar». En tu coche, la que menos te cuesta de verdad (tréboles, tope y desvío incluidos); en el de empresa, la que más tréboles te da.',
+      'Tarjeta «Te aconsejo» arriba del todo (cerca y en la ruta): una sola gasolinera, la mejor para ti según el modo, con el porqué y el botón «Cómo llegar». En tu coche, la que menos te cuesta de verdad (tréboles, tope y desvío incluidos); en el de «Más tréboles», la que más tréboles te da.',
       'En tu coche los tréboles cuentan, pero si una sin tréboles te sale más barata, es la aconsejada; la tarjeta dice cuánto ahorras frente a la mejor con (o sin) tréboles.',
       'Busca entre todas las gasolineras abiertas, aunque tengas puesto «Solo Club MAPFRE», y se destaca en el mapa.',
       'La lista se ordena por defecto por «Lo mejor para ti», igual que la recomendación.',
@@ -649,9 +656,9 @@ export const CHANGELOG = [
     version: '1.3.0',
     date: '2026-11-19',
     changes: [
-      'Dos modos: «Voy en mi coche» (pagas tú) y «Voy en el coche de empresa» (paga la empresa y los tréboles son tuyos). En el de empresa la lista pone primero las que más tréboles te dan y enseña cuánto le cuesta a la empresa.',
+      'Dos modos: «Voy en mi coche» (pagas tú) y otro en el que paga un tercero y los tréboles son tuyos. En ese modo la lista pone primero las que más tréboles te dan y enseña cuánto le cuesta al tercero.',
       'Cada modo recuerda su vehículo y su orden.',
-      'Repostajes: «Pago yo» o «Paga la empresa» en cada uno, con lo que salió de tu bolsillo y lo que pagó la empresa por separado (también en el CSV).',
+      'Repostajes: «Pago yo» o «Paga un tercero» en cada uno, con lo que salió de tu bolsillo y lo que pagó el tercero por separado (también en el CSV).',
       'Registro de cambios y versión al final de Ajustes, con aviso si la app instalada no es la publicada.',
     ],
   },

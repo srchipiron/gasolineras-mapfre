@@ -25,7 +25,7 @@ Primera pasada (1.44.0): 384 FAIL · 195 REFLEX · 21 WARN. Pasada final (1.45.1
 ## Hallazgos
 | Página | Qué pasa | Qué hago |
 |---|---|---|
-| Cerca (modo coche de empresa) | **Tema oscuro:** «Coche de empresa» seleccionado era `#fff` sobre `#93a8ff`: contraste **2,26:1**. | **Arreglado**: token `--company-text` (claro `#fff`, oscuro `#0b1230`): 6,56 y 8,12:1. |
+| Cerca (modo modo «Más tréboles») | **Tema oscuro:** «Modo «Más tréboles»» seleccionado era `#fff` sobre `#93a8ff`: contraste **2,26:1**. | **Arreglado**: token `--company-text` (claro `#fff`, oscuro `#0b1230`): 6,56 y 8,12:1. |
 | Ruta (plan de repostaje) | **Tema oscuro:** botón «Seguir» activo (`.btn.following`) era `#fff` sobre el verde claro `#5fd68f`: **1,83:1**. | **Arreglado**: usa `--accent-text` (10,1:1 en oscuro). |
 | Cerca (filtros) | **Teclado:** el desplegable «Todas las adheridas» recibía el foco sin mostrar nada (la regla de foco la pisaba `input:focus` y `.chip.vehicle select` quitaba la sombra). | **Arreglado**: `.chip:has(select:focus-visible)` y el anillo va hacia dentro (la fila de chips recortaba por arriba y abajo, también el de los otros chips). |
 | Cerca («La más barata de cada marca», 375 px) | «4 gasolineras · la más barata a 9,2 …»: la **distancia se cortaba** con «…» (14 de 14 filas). | **Arreglado**: la línea pasa de línea con `text-wrap: balance` (0 cortes a 375 y 320 px). |
@@ -54,6 +54,6 @@ Primera pasada (1.44.0): 384 FAIL · 195 REFLEX · 21 WARN. Pasada final (1.45.1
 - **«Un solo tema/estética»**: Tréboles tiene claro y oscuro a propósito.
 
 ## Pruebas y cierre
-`test/contraste.test.js` (nuevas, fallan con el CSS anterior y pasan con el nuevo): pares texto/fondo ≥ 4,5:1 del acento y del azul de empresa en los tres bloques de tema; botones sin `#fff` fijo; foco del desplegable; distancia que pasa de línea. `npm test` 321/321. `public/sw.js` sube a v78 para que llegue a las apps instaladas.
+`test/contraste.test.js` (nuevas, fallan con el CSS anterior y pasan con el nuevo): pares texto/fondo ≥ 4,5:1 del acento y del azul de «Más tréboles» en los tres bloques de tema; botones sin `#fff` fijo; foco del desplegable; distancia que pasa de línea. `npm test` 321/321. `public/sw.js` sube a v78 para que llegue a las apps instaladas.
 
 Capturas: `2026-12-21-hallmark-foco-desplegable.png` (anillo del desplegable), `2026-12-21-hallmark-marcas.png` (distancia visible a 375 px).

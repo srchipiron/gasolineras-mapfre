@@ -12,7 +12,7 @@ const st = (id, price, distanceKm) => ({ id, brand: `G${id}`, prices: { gasoleoA
 const stations = [st('A', 1.5, 1), st('B', 1.4, 5), st('C', 1.3, 0.5)];
 const opts = { fuel: 'gasoleoA', program: cloneProgram(), overrides: { A: 'in', B: 'in' }, litres: 40, consumption: 6.5, now: new Date('2026-11-10T12:00:00') };
 
-test('coche de empresa: primero las que dan tréboles y, entre iguales, la que menos cuesta a la empresa', () => {
+test('modo «Más tréboles»: primero las que dan tréboles y, entre iguales, la que menos cuesta al tercero', () => {
   const list = enrich(stations, opts);
   assert.deepEqual(sortResults(list, 'treboles').map((r) => r.station.id), ['B', 'A', 'C']);
   // En mi coche manda el precio con tréboles: C (sin tréboles) sigue siendo la más barata.
@@ -21,7 +21,7 @@ test('coche de empresa: primero las que dan tréboles y, entre iguales, la que m
   assert.equal(c.best.station.id, 'B');
   assert.equal(c.cheapest.station.id, 'C');
   assert.ok(c.extraForCompany > 0);
-  // La empresa paga el surtidor entero: los tréboles no se le descuentan.
+  // El tercero paga el surtidor entero: los tréboles no se le descuentan.
   const b = list.find((r) => r.station.id === 'B');
   assert.ok(Math.abs(b.pumpCost - (40 * 1.4 + b.detourCost)) < 1e-9);
 });
@@ -42,7 +42,7 @@ test('te aconseja la mejor para ti según el modo, y nunca una cerrada', () => {
   const r2 = recommend(cheapB);
   assert.equal(r2.best.station.id, 'B');
   assert.equal(r2.rival.station.id, 'C');
-  // Coche de empresa: la que más tréboles te da y menos cuesta a la empresa.
+  // Modo «Más tréboles»: la que más tréboles te da y menos cuesta al tercero.
   const work = recommend(list, { company: true });
   assert.equal(work.best.station.id, 'B');
   assert.equal(work.cheapestForCompany.station.id, 'C');
@@ -94,7 +94,7 @@ test('sin adheridas en la zona no hay «mejor para ti»', () => {
 
 test('cada modo recuerda su vehículo y su orden', () => {
   const s = ensureVehicles({ fuel: 'g95e5', litres: 40, consumption: 6, vehicles: [], mode: 'personal' });
-  const company = addVehicle(s, { name: 'Coche de empresa', icon: '🚙', fuel: 'gasoleoA', litres: 50, consumption: 5.5 });
+  const company = addVehicle(s, { name: 'Modo «Más tréboles»', icon: '🚙', fuel: 'gasoleoA', litres: 50, consumption: 5.5 });
   assert.equal(sortKey(s), 'sort');
   switchMode(s, 'company');
   assert.ok(isCompany(s));
@@ -110,7 +110,7 @@ test('cada modo recuerda su vehículo y su orden', () => {
   assert.equal(s.litres, 50);
 });
 
-test('el registro separa lo que pagas tú de lo que paga la empresa', () => {
+test('el registro separa lo que pagas tú de lo que paga un tercero', () => {
   const log = [{ amount: 60 }, { amount: 70, payer: 'company' }, { amount: 10, payer: 'personal' }];
   assert.deepEqual(splitByPayer(log), { personal: 70, company: 70 });
   assert.equal(payerOf({}), 'personal');
@@ -127,11 +127,11 @@ test('registro de cambios: versión actual, orden y comparación con la publicad
   assert.equal(versionStatus('1.3.0', null), 'unknown');
 });
 
-test('los modos se llaman «Mejor precio» y «Más tréboles», sin «coche de empresa»', () => {
+test('los modos se llaman «Mejor precio» y «Más tréboles», sin «modo «Más tréboles»»', () => {
   assert.equal(MODES.personal.label, 'Mejor precio');
   assert.equal(MODES.company.label, 'Más tréboles');
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /data-mode="personal"[^>]*>💶 Mejor precio</);
   assert.match(html, /data-mode="company"[^>]*>🍀 Más tréboles</);
-  assert.doesNotMatch(html, /Coche de empresa|Mi coche/);
+  assert.doesNotMatch(html, /Modo «Más tréboles»|Mi coche/);
 });

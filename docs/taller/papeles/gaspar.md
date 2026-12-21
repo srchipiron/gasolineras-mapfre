@@ -15,7 +15,7 @@ la seguridad de que lo de ayer sigue funcionando.
    |---|---|
    | Lunes | Cerca de mí: búsqueda por dirección, lista, mapa, filtros, órdenes, «Te aconsejo», ficha de gasolinera |
    | Martes | Ruta: origen y destino, desvío, «Te quedan (L)», plan de repostaje, Mis rutas (GPX/KML), gasto del viaje |
-   | Miércoles | Club MAPFRE: tréboles del día, topes 100/300 €, Repsol con y sin tarjeta, carnet, modo empresa, adheridas |
+   | Miércoles | Club MAPFRE: tréboles del día, topes 100/300 €, Repsol con y sin tarjeta, carnet, modo «Más tréboles», adheridas |
    | Jueves | Lo tuyo: repostajes, consumo real, favoritas y precio objetivo, «¿te llegaron?», copia de seguridad, CSV |
    | Viernes | Servidor y datos: `/api/*`, Ministerio caído (qué ve Javi), arranque en frío, tendencia, histórico, sin conexión (PWA) |
    | Sábado | Ordenador (1440×900), accesibilidad (contraste, tamaños, teclado), textos y erratas, rendimiento |

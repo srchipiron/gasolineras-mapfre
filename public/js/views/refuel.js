@@ -49,7 +49,7 @@ export function openRefuel(ctx, station = null) {
     <p class="small muted odo-note" id="odo-note">Apunta los km al llenar y la app calcula lo que gasta de verdad tu vehículo.</p>
     <div class="payer-row" role="radiogroup" aria-label="¿Quién paga?">
       <label class="chip"><input type="radio" name="payer" value="personal" ${company ? '' : 'checked'}> 🚗 Pago yo</label>
-      <label class="chip"><input type="radio" name="payer" value="company" ${company ? 'checked' : ''}> 💼 Paga la empresa</label>
+      <label class="chip"><input type="radio" name="payer" value="company" ${company ? 'checked' : ''}> 🤝 Paga un tercero</label>
     </div>
     <div class="row">
       <label class="chip"><input type="checkbox" name="mapfre" ${rule && !rule.needsCard ? 'checked' : ''}> Club MAPFRE</label>
@@ -153,7 +153,7 @@ export function openRefuel(ctx, station = null) {
     state.log = [entry, ...state.log].sort((a, b) => b.date.localeCompare(a.date));
     saveLog(state.log);
     dlg.close();
-    const who = entry.payer === 'company' ? ' (paga la empresa)' : '';
+    const who = entry.payer === 'company' ? ' (paga un tercero)' : '';
     ctx.toast(entry.mapfre ? `Repostaje guardado${who}: +${num2(entry.treboles)} tréboles 🍀 para ti` : `Repostaje guardado${who}`);
     ctx.refreshTab('log');
     ctx.recompute(); // el tope diario/semanal cambia los precios con tréboles

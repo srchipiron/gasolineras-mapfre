@@ -49,8 +49,8 @@ export const DEFAULT_SETTINGS = {
   fuel: 'gasoleoA',
   radiusKm: 10,
   sort: 'total',
-  // «Voy en mi coche» (pagas tú) o «Voy en el coche de empresa» (paga la
-  // empresa y los tréboles son tuyos). Ver shared/modo.js.
+  // «Mejor precio» (pagas tú) o «Más tréboles» (paga un tercero y los
+  // tréboles son tuyos). Ver shared/modo.js.
   mode: 'personal',
   companySort: 'treboles',
   companyRouteSort: 'treboles',
@@ -92,7 +92,7 @@ export function loadSettings() {
     s.settingsVersion = 3;
   }
   // Versión 4: la lista se ordena por lo mejor para ti (coste real en tu
-  // coche, tréboles en el de empresa), igual que la gasolinera aconsejada.
+  // coche, tréboles en el de «Más tréboles»), igual que la gasolinera aconsejada.
   if (s.settingsVersion < 4) {
     s.sort = 'total';
     s.routeSort = 'total';
