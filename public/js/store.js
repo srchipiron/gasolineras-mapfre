@@ -10,6 +10,8 @@ export const KEYS = {
   log: 'gm.log.v1',
   // ids de repostajes borrados: para que la sincronización no los traiga de vuelta desde otro dispositivo.
   logBorrados: 'gm.log.borrados.v1',
+  favBorrados: 'gm.favorites.borrados.v1',
+  tracksBorrados: 'gm.tracks.borrados.v1',
   official: 'gm.official.v1',
   notes: 'gm.notes.v1',
   card: 'gm.card.v1',
@@ -198,7 +200,8 @@ export function isFavorite(favs, id) {
 export function toggleFavorite(favs, st) {
   const next = isFavorite(favs, st.id)
     ? favs.filter((f) => f.id !== st.id)
-    : [...favs, { id: st.id, brand: st.brand, address: st.address, locality: st.locality, target: null }];
+    : [...favs, { id: st.id, brand: st.brand, address: st.address, locality: st.locality, target: null, at: Date.now() }];
+  if (next.length < favs.length) recordarBorrado(st.id, KEYS.favBorrados);
   saveFavorites(next);
   return next;
 }
@@ -210,11 +213,15 @@ export const saveTracks = (t) => write(KEYS.tracks, t);
 
 export const loadLog = () => limpios(read(KEYS.log, []), (e) => typeof e.date === 'string');
 export const saveLog = (l) => write(KEYS.log, l);
-/** Apunta un repostaje borrado (como mucho los 500 últimos). */
-export function recordarBorrado(id) {
+/**
+ * Apunta algo borrado (un repostaje, una favorita, una ruta) con la hora, para que la sincronización no lo traiga de
+ * vuelta desde otro dispositivo. Como mucho los 500 últimos de cada lista.
+ */
+export function recordarBorrado(id, clave = KEYS.logBorrados) {
   if (id == null) return;
-  const v = read(KEYS.logBorrados, []);
-  write(KEYS.logBorrados, [...new Set([...(Array.isArray(v) ? v : []), id])].slice(-500));
+  const v = read(clave, []);
+  const otros = (Array.isArray(v) ? v : []).filter((b) => (typeof b === 'object' && b ? b.id : b) !== id);
+  write(clave, [...otros, { id, at: Date.now() }].slice(-500));
 }
 
 export function newId() {

@@ -5,7 +5,7 @@ import { enrich, sortResults } from '/shared/ranking.js';
 import { isCompany } from '/shared/modo.js';
 import { haversineKm } from '/shared/geo.js';
 import { fuelLabel } from '/shared/fuels.js';
-import { saveFavorites } from '../store.js';
+import { saveFavorites, recordarBorrado, KEYS } from '../store.js';
 import { brandTile } from '../render.js';
 import { soportado, guardarConfig, activar, desactivar, probar } from '../avisos.js';
 
@@ -206,6 +206,7 @@ export async function renderFavorites(ctx) {
   list.querySelectorAll('[data-remove]').forEach((b) =>
     b.addEventListener('click', () => {
       state.favorites = state.favorites.filter((f) => f.id !== b.dataset.remove);
+      recordarBorrado(b.dataset.remove, KEYS.favBorrados);
       saveFavorites(state.favorites);
       renderFavorites(ctx);
       ctx.recompute();

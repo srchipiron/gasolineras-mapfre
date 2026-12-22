@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.52.1',
+    date: '2026-12-22',
+    changes: [
+      'Sincronizar entre el móvil y el PC: las favoritas y tus rutas guardadas ya se juntan como los repostajes. Si añades una en cada sitio antes de sincronizar, se quedan las dos; lo que quitas en uno no vuelve desde el otro; y si vuelves a añadir una favorita que habías quitado, se queda.',
+    ],
+  },
+  {
     version: '1.52.0',
     date: '2026-12-22',
     changes: [

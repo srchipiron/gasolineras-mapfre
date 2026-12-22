@@ -9,7 +9,7 @@ import { resultItem, summaryHtml, detailHtml, adviceHtml, brandsHtml, recommendH
 import { lineChart } from './chart.js';
 import {
   loadSettings, saveSettings, loadFavorites, loadLog, isFavorite, toggleFavorite, loadLocalOfficial, loadNotes, saveNotes,
-  loadLastNearby, saveLastNearby, loadTracks, saveTracks, newId,
+  loadLastNearby, saveLastNearby, loadTracks, saveTracks, newId, recordarBorrado, KEYS,
 } from './store.js';
 import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
@@ -980,6 +980,7 @@ function renderTracks() {
     const t = byId(b.dataset.trackDel);
     if (!t || !confirm(`¿Borrar la ruta «${t.name}» de este móvil?`)) return;
     state.tracks = state.tracks.filter((x) => x.id !== t.id);
+    recordarBorrado(t.id, KEYS.tracksBorrados);
     saveTracks(state.tracks);
     renderTracks();
   }));
