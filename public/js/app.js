@@ -135,7 +135,7 @@ function computeList(stations, sort) {
   const s = state.settings;
   const enriched = enrich(stations, {
     fuel: s.fuel, program: s.program, overrides: s.overrides, official: state.official, litres: s.litres, consumption: s.consumption,
-    capLeft: capLeftToday(),
+    capLeft: capLeftToday(), descuentos: s.descuentosMarca,
   });
   // Todas las gasolineras (para comparar) y las que se ven en la lista.
   const all = filterResults(enriched, { openNow: s.openNow, hideRestricted: s.hideRestricted, hiddenBrands: s.hiddenBrands });
@@ -371,7 +371,7 @@ function routePlan(r, all) {
     // el plan busca el surtidor más barato y el tope no cambia nada).
     ...(isCompany(s) ? {} : {
       capLeft: topeHoy,
-      pumpOf: (x) => x.price,
+      pumpOf: (x) => x.pagado ?? x.price,
       rebateOf: (x) => ((x.percent ?? 0) / 100) * tv,
     }),
     isOpen: (x) => isOpenAt(x.station.schedule, passAt(x.station.alongKm ?? 0)) !== false,
