@@ -91,3 +91,12 @@ test('gasolina: no se pierde la gasolinera que solo tiene 98 (ni la que solo tie
   assert.equal(porId.d.price, 1.58, 'en d la 98 está más barata que la 95');
   assert.equal(porId.d.fuelKey, 'g98e5');
 });
+
+test('«Te aconsejo» nombra la del litro más barato cuando pierde por el desvío', async () => {
+  const { recommend } = await import('../shared/ranking.js');
+  const r = (id, effective, totalCost) => ({ station: { id, brand: id, distanceKm: 1 }, effective, price: effective, totalCost, pumpCost: totalCost, treboles: 0, open: true });
+  const rec = recommend([r('PETROPRIX', 1.249, 50.04), r('ALCAMPO', 1.247, 50.16)]);
+  assert.equal(rec.best.station.id, 'PETROPRIX');
+  assert.equal(rec.litroMasBarato.station.id, 'ALCAMPO');
+  assert.equal(recommend([r('A', 1.24, 49), r('B', 1.25, 50)]).litroMasBarato, null, 'si la aconsejada ya es la más barata, nada');
+});

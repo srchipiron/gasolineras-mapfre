@@ -305,7 +305,12 @@ export function recommend(list, { company = false, tipo = 'all' } = {}) {
   const withTreboles = sortResults(pool.filter((r) => r.treboles > 0), 'total')[0] ?? null;
   const withoutTreboles = sortResults(pool.filter((r) => !(r.treboles > 0)), 'total')[0] ?? null;
   const rival = best.treboles > 0 ? withoutTreboles : withTreboles;
+  // La del litro más barato, si no es la aconsejada (pierde por el desvío): se nombra para que no parezca que falta.
+  const litroMin = minBy(pool, 'effective');
+  const litroMasBarato = !company && litroMin && litroMin.station.id !== best.station.id && litroMin.effective < best.effective - 0.0005
+    ? litroMin : null;
   return {
+    litroMasBarato,
     best,
     // La que habría ganado pero cierra antes de que llegues (o null).
     cierraAntes,

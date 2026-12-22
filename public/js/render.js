@@ -262,7 +262,9 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
         : rec.savingVsNearest > 0.005
           ? html`Ahorras <b>${eur(rec.savingVsNearest)}</b> frente a la más cercana (${rec.nearest.station.brand}, ${km(rec.nearest.station.offRouteKm ?? rec.nearest.station.distanceKm)}).`
           : ''}
-      ${rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next ? html`<span class="muted">${rec.next.station.brand} sale casi igual (${eur(rec.savingVsNext)} más).</span>` : ''}
+      ${rec.litroMasBarato
+        ? html`<span class="muted">El litro más barato está en <b>${rec.litroMasBarato.station.brand}</b> (${eurL(rec.litroMasBarato.effective)}, a ${km(rec.litroMasBarato.station.offRouteKm ?? rec.litroMasBarato.station.distanceKm)}), pero con el desvío te sale ${eur(rec.litroMasBarato.totalCost - b.totalCost)} más.</span>`
+        : rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next ? html`<span class="muted">${rec.next.station.brand} sale casi igual (${eur(rec.savingVsNext)} más).</span>` : ''}
       ${rec.cierraAntes ? html`<span class="muted">${rec.cierraAntes.station.brand} (${eur(rec.cierraAntes.totalCost)}) sale mejor, pero cierra antes de que llegues.</span>` : ''}`;
   }
   return html`

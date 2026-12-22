@@ -401,7 +401,7 @@ export function renderSettings(ctx) {
     }),
   );
   root.querySelector('#add-vehicle').addEventListener('click', () => {
-    addVehicle(s, { name: 'Moto', icon: '🏍️', fuel: 'g95e5', litres: 12, consumption: 4 });
+    addVehicle(s, { name: 'Moto', icon: '🏍️', fuel: 'gasolina', litres: 12, consumption: 4 });
     afterVehicle(false);
   });
 
