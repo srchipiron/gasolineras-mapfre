@@ -166,23 +166,6 @@ export function summarize(list) {
   };
 }
 
-/**
- * La más barata de cada marca (por precio con tréboles), de más barata a más cara.
- * Las gasolineras sin rótulo o con nombres propios cuentan cada una como su marca.
- */
-export function byBrand(list) {
-  const groups = new Map();
-  for (const r of list) {
-    const key = normalizeBrand(r.station.brand) || 'SIN ROTULO';
-    const g = groups.get(key) ?? { brand: r.station.brand, count: 0, best: null, mapfreCount: 0 };
-    g.count++;
-    if (r.mapfre) g.mapfreCount++;
-    if (!g.best || r.effective < g.best.effective || (r.effective === g.best.effective && (r.station.distanceKm ?? 0) < (g.best.station.distanceKm ?? 0))) g.best = r;
-    groups.set(key, g);
-  }
-  return [...groups.values()].sort((a, b) => a.best.effective - b.best.effective || b.count - a.count);
-}
-
 /** ¿La gasolinera entra en el filtro de tipo del mapa oficial? */
 export function inOfficialFilter(r, tipo = 'all') {
   return r.mapfre && (tipo === 'all' || r.tipo === tipo || r.tipo === 'manual');

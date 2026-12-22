@@ -3,7 +3,7 @@
 // grandes de la app cuando aparecen en pantalla; el texto sigue siendo el
 // mismo para el lector de pantalla y al copiar.
 
-const SELECTOR = '.price .eff, .best .big, .advise-main .big, .fav-price, .brand-price, .result .eff';
+const SELECTOR = '.price .eff, .best .big, .advise-main .big, .fav-price, .result .eff';
 const PRICE = /^(\d{1,2},\d{2})(\d) €$/;
 
 function pumpify(root = document) {

@@ -17,7 +17,6 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - **Precio real** (1.53.0): con «Mejor para ti», el precio grande de la lista, el mapa y «Te aconsejo» es el litro de verdad: surtidor − tréboles + el combustible de ir y volver, repartido entre tus litros. Debajo, el del surtidor.
 - **Tendencia**: ▲▼ con lo que ha subido o bajado cada gasolinera desde ayer, y la variación media de la zona. El servidor descarga una vez al día los precios de ayer del Ministerio.
 - **Precio medio de tu provincia (14 días)**: gráfico del precio medio del carburante en la provincia de la búsqueda y si está subiendo, bajando o estable en la última semana, comparado con toda España. Es lo que ha pasado, no una predicción. El servidor guarda solo la media de cada día de los datos diarios del Ministerio.
-- **La más barata de cada marca**: tarjeta con la gasolinera más barata de cada cadena de la zona (o de la ruta), cuántas hay y a qué distancia, para comparar de un vistazo Alcampo, Petroprix, Plenergy o las adheridas 🍀.
 - **Tus favoritas hoy**: en la pantalla principal, tus tres favoritas más baratas hoy, con 🔔 si alguna está por debajo de tu precio objetivo.
 - **Vehículos**: coche, moto…, cada uno con su carburante, litros por repostaje y consumo, y un selector junto a los filtros para cambiar de uno a otro.
 
