@@ -5,7 +5,7 @@ import { api } from './api.js';
 import './pump.js';
 import { createMap } from './map.js';
 import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios, avisoMinisterio, mejorOpcionHtml } from './format.js';
-import { resultItem, summaryHtml, detailHtml, adviceHtml, brandsHtml, recommendHtml } from './render.js';
+import { resultItem, summaryHtml, detailHtml, adviceHtml, recommendHtml } from './render.js';
 import { lineChart } from './chart.js';
 import {
   loadSettings, saveSettings, loadFavorites, loadLog, isFavorite, toggleFavorite, loadLocalOfficial, loadNotes, saveNotes,
@@ -30,7 +30,7 @@ import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
 import { pintarEstadoSync } from './views/sincronizar.js';
 import {
-  enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, byBrand, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
+  enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
 import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
@@ -261,7 +261,6 @@ function recompute({ fit = false } = {}) {
     renderFavStrip(ctx);
     renderList($('#results'), results, 'nearby');
     bindSummaryLinks($('#summary'), all);
-    renderBrands($('#brands'), results);
     if (state.tab !== 'route') {
       map.showResults(results, summary, { center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit, real: verReal('nearby') });
     }
@@ -288,15 +287,6 @@ function renderAdvice(summary) {
   }
   el.innerHTML = adviceHtml(waitAdvice({ price, litres: s.litres, program: s.program }), { litres: s.litres });
   el.querySelector('[data-action=ics]')?.addEventListener('click', downloadReminder);
-}
-
-/** Tarjeta «La más barata de cada marca» (recuerda si la dejaste plegada). */
-function renderBrands(el, results) {
-  el.innerHTML = brandsHtml(byBrand(results), { open: state.settings.brandsOpen !== false });
-  bindSummaryLinks(el, results);
-  el.querySelector('details.brands')?.addEventListener('toggle', (e) => {
-    if (e.target.classList.contains('brands')) { state.settings.brandsOpen = e.target.open; persist(); }
-  });
 }
 
 /** Gasto en carburante del viaje con el consumo del vehículo en uso. */
@@ -466,8 +456,6 @@ function renderRoute({ fit }) {
     if (v >= 20 && v <= 130) { state.settings.rideKmh = v; persist(); }
     renderRoute({ fit: false });
   });
-  $('#route-summary').insertAdjacentHTML('beforeend', '<div class="route-brands"></div>');
-  renderBrands($('#route-summary .route-brands'), results);
   state.routeSummary = summary;
   if (state.tab === 'route') {
     map.showResults(results, summary, { fit: false, real: verReal('route') });

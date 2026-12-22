@@ -529,20 +529,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 .stale-banner { background: var(--warn-bg); color: var(--warn-text); border-radius: var(--radius); padding: 8px 12px; margin: 0 0 10px; }
 .stale-banner.error { border: 1px solid var(--danger); }
 
-/* La más barata de cada marca */
-.brands { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; margin: 0 0 10px; font-size: 0.92rem; }
-.brands > summary { cursor: pointer; list-style-position: inside; }
-.brands ol { list-style: none; margin: 6px 0 0; padding: 0; }
-.brand-row { width: 100%; display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.brands ol li:first-child .brand-row { border-top: 0; }
-.brand-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.brand-title, .brand-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* La distancia va al final de la línea: que pase a la siguiente en vez de cortarse con «…». */
-.brand-meta { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
-.brand-price { font-weight: 700; font-variant-numeric: tabular-nums; }
-.brand-row.is-mapfre .brand-price { color: var(--accent); }
-.brands-more > summary { cursor: pointer; color: var(--accent); margin-top: 4px; }
-.brands p { margin: 6px 0 0; }
 .file-btn { cursor: pointer; display: inline-flex; align-items: center; }
 
 /* Actualizar la lista desde el mapa oficial */
@@ -741,7 +727,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .ti-tune { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z'/%3E%3C/svg%3E"); }
 
 /* ---------- tarjetas ---------- */
-.result, .best, .kpi, .log-item, .fav-strip, .brands, .trend-card, .tracks, .experience, fieldset.rule, .empty, .advice, .mapfre-box {
+.result, .best, .kpi, .log-item, .fav-strip, .trend-card, .tracks, .experience, fieldset.rule, .empty, .advice, .mapfre-box {
   border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow);
 }
 .results { gap: 8px; }
@@ -759,10 +745,10 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .label, .advise .label, .best .label, .kpi .label { font-size: 0.68rem; letter-spacing: 0.09em; font-weight: 800; }
 
 /* Precio de surtidor: 1,62⁹ € */
-.eff sup, .big sup, .fav-price sup, .brand-price sup {
+.eff sup, .big sup, .fav-price sup {
   font-size: 0.58em; vertical-align: baseline; position: relative; top: -0.62em; margin-left: 1px; font-weight: inherit;
 }
-.eff .eur, .big .eur, .fav-price .eur, .brand-price .eur { font-size: 0.55em; font-weight: 700; margin-left: 4px; opacity: 0.65; }
+.eff .eur, .big .eur, .fav-price .eur { font-size: 0.55em; font-weight: 700; margin-left: 4px; opacity: 0.65; }
 
 /* «Te aconsejo»: la tarjeta protagonista */
 .advise {
@@ -803,7 +789,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
 .range-note, .calc, .trip-cost, .stale-banner, .warn { border-radius: 14px; }
 .stats { border-bottom: 0; }
 .kpi strong { font-weight: 900; letter-spacing: -0.02em; }
-.fav-price, .brand-price { font-weight: 900; }
+.fav-price { font-weight: 900; }
 .trend-card.trend-down, .trend-card.trend-up, .trend-card.trend-flat { border-left-width: 1px; }
 .trend-card.trend-down { box-shadow: inset 4px 0 0 var(--cheap), var(--shadow); }
 .trend-card.trend-up { box-shadow: inset 4px 0 0 var(--expensive), var(--shadow); }
@@ -942,9 +928,6 @@ dialog.sheet::backdrop { background: rgba(8, 16, 12, 0.55); -webkit-backdrop-fil
   background: var(--surface); color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 .result:first-child .rank .rank-n { background: var(--lime); color: var(--lime-text); }
-.brand-row .brand-tile { margin-right: 2px; }
-.brand-row { justify-content: flex-start; }
-.brand-row .brand-price { margin-left: auto; }
 .advise-main .brand-tile { vertical-align: -0.55em; margin-right: 8px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
 
 /* Cabecera de la ficha con los colores de la marca */
@@ -1170,7 +1153,7 @@ dialog.bienvenida { width: min(440px, 100%); padding: 22px 20px 18px; }
 /* ---------- pulsado y deshabilitado (auditoría Hallmark) ---------- */
 /* Al tocar, el botón se hunde un poco: en el coche se nota que se ha tocado. */
 .btn:active:not(:disabled), .chip:active, .mode-switch button:active, .reciente-x:active { transform: scale(0.96); }
-.brand-row:active, .fav-row:active, .plan-stop:active { background: var(--surface-2); }
+.fav-row:active, .plan-stop:active { background: var(--surface-2); }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .chip, .mode-switch button, .reciente-x { transition: transform 0.08s ease-out; }
 }
