@@ -8,6 +8,20 @@
 
 export const CHANGELOG = [
   {
+    version: '1.50.1',
+    date: '2026-12-22',
+    changes: [
+      'Repaso completo de la app. Si apuntas un repostaje en el móvil y otro en el PC antes de que se sincronicen, ahora se quedan los dos (antes se perdía uno); y lo que borras en uno no vuelve desde el otro.',
+      'Un repostaje de GLP o GNC marcado como Club MAPFRE ya no gasta el tope de 100 €/300 € (no da tréboles).',
+      'Horarios más claros: una gasolinera abierta 24 h de lunes a viernes dice «cierra el viernes a medianoche» (no «a las 00:00»); las que abren «hasta las 23:59» cuentan como abiertas hasta medianoche, y las que solo abren un día dicen cuándo vuelven a abrir.',
+      'Sin cobertura: los accesos directos (Carnet) y el toque en un aviso de precio abren la app; antes, la primera vez tras una actualización podía salir en blanco.',
+      'Una copia de seguridad o una sincronización con datos rotos ya no deja la app sin funcionar.',
+      'Si buscas una ruta y, mientras tarda, abres una de tus rutas guardadas, ya no se pisa una con otra.',
+      'En móviles muy estrechos (320 px) el botón «Favorita» de la ficha ya no se sale de la pantalla.',
+      'Por dentro: el servidor ya no se cae con una dirección mal escrita, no pisa los precios del Ministerio con los de reserva, y el historial de precios ya no se apunta en el día anterior de madrugada.',
+    ],
+  },
+  {
     version: '1.50.0',
     date: '2026-12-22',
     changes: [

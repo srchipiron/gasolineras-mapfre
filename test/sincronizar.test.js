@@ -152,3 +152,47 @@ test('un carnet vacío que nunca se había sincronizado (fecha 0) no borra el de
   const alPc = mezclar(pc, { data: movil.data, ts: movil.ts });
   assert.deepEqual(alPc.traer, ['gm.card.v1']);
 });
+
+// ---- Auditoría 22/12: los repostajes de dos dispositivos se juntan, no se pisan ----
+import { UNIONES } from '../shared/sincronizar.js';
+import { readFileSync } from 'node:fs';
+
+test('las listas que se juntan son las de la app (repostajes y sus borrados)', () => {
+  const store = readFileSync(new URL('../public/js/store.js', import.meta.url), 'utf8');
+  assert.deepEqual(UNIONES, { 'gm.log.v1': 'gm.log.borrados.v1' });
+  assert.match(store, /log: 'gm\.log\.v1'/);
+  assert.match(store, /logBorrados: 'gm\.log\.borrados\.v1'/);
+});
+
+test('repostajes apuntados en el móvil y en el PC antes de sincronizar: se quedan los dos', () => {
+  const A = { id: 'a', date: '2026-12-20', litres: 40 };
+  const B = { id: 'b', date: '2026-12-21', litres: 30 };
+  const comun = { id: 'c', date: '2026-12-01', litres: 50 };
+  const movil = { data: { 'gm.log.v1': [A, comun] }, ts: { 'gm.log.v1': 100 } };
+  const pc = { data: { 'gm.log.v1': [B, comun] }, ts: { 'gm.log.v1': 200 } };
+  const m = mezclar(movil, pc, { uniones: UNIONES });
+  assert.deepEqual(m.data['gm.log.v1'].map((e) => e.id), ['b', 'a', 'c']);
+  assert.ok(m.traer.includes('gm.log.v1'));
+  assert.equal(m.subir, true);
+});
+
+test('lo borrado en un dispositivo no vuelve desde el otro', () => {
+  const A = { id: 'a', date: '2026-12-20' };
+  const B = { id: 'b', date: '2026-12-21' };
+  const movil = { data: { 'gm.log.v1': [B], 'gm.log.borrados.v1': ['a'] }, ts: { 'gm.log.v1': 300, 'gm.log.borrados.v1': 300 } };
+  const pc = { data: { 'gm.log.v1': [A] }, ts: { 'gm.log.v1': 200 } };
+  const m = mezclar(movil, pc, { uniones: UNIONES });
+  assert.deepEqual(m.data['gm.log.v1'].map((e) => e.id), ['b']);
+  assert.deepEqual(m.data['gm.log.borrados.v1'], ['a']);
+});
+
+test('el mismo repostaje cambiado (confirmado) gana la versión más reciente; si todo es igual, nada que hacer', () => {
+  const viejo = { id: 'a', date: '2026-12-20', confirmed: undefined };
+  const nuevo = { id: 'a', date: '2026-12-20', confirmed: true };
+  const m = mezclar({ data: { 'gm.log.v1': [nuevo] }, ts: { 'gm.log.v1': 500 } }, { data: { 'gm.log.v1': [viejo] }, ts: { 'gm.log.v1': 100 } }, { uniones: UNIONES });
+  assert.equal(m.data['gm.log.v1'][0].confirmed, true);
+  const igual = { data: { 'gm.log.v1': [nuevo] }, ts: { 'gm.log.v1': 500 } };
+  const n = mezclar(igual, structuredClone(igual), { uniones: UNIONES });
+  assert.deepEqual(n.traer, []);
+  assert.equal(n.subir, false);
+});

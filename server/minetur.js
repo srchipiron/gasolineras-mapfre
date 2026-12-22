@@ -36,6 +36,7 @@ const inSpain = (lat, lon) => lat >= 27.4 && lat <= 44 && lon >= -18.5 && lon <=
 
 /** Convierte una estación en bruto de la API en el formato interno. */
 export function parseStation(raw) {
+  if (!raw || typeof raw !== 'object') return null; // un registro roto no tira toda la descarga
   let lat = parseNumber(raw['Latitud']);
   let lon = parseNumber(raw['Longitud (WGS84)'] ?? raw['Longitud']);
   const id = clean(raw['IDEESS']);

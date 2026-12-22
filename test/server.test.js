@@ -249,3 +249,26 @@ test('503 mientras no hay datos', async () => {
   assert.match((await res.json()).error, /sin red/);
   s.close();
 });
+
+test('emparejar adheridas con campos que no son texto: se ignoran, sin error 500', async () => {
+  const res = await fetch(base + '/api/adheridas/match', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entries: [{ lat: 40.4168, lon: -3.7038, nombre: { toString: 1 }, direccion: 5 }] }),
+  });
+  assert.equal(res.status, 200);
+});
+
+test('una ruta mal formada («//[») contesta 400 y el servidor sigue vivo', async () => {
+  const { connect } = await import('node:net');
+  const respuesta = await new Promise((resolve, reject) => {
+    const s = connect(port, '127.0.0.1', () => s.write('GET //[ HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'));
+    let d = '';
+    s.on('data', (c) => (d += c));
+    s.on('end', () => resolve(d));
+    s.on('error', reject);
+  });
+  assert.match(respuesta, /^HTTP\/1\.1 400/);
+  const { status } = await getJson('/api/status');
+  assert.equal(status, 200);
+});

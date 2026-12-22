@@ -4,7 +4,7 @@
 import { html, raw, eur, eur0, num2, eurL, date, todayISO } from '../format.js';
 import { fuelLabel } from '/shared/fuels.js';
 import { capStatus, trebolStatus, topeAplicado } from '/shared/treboles.js';
-import { saveLog } from '../store.js';
+import { saveLog, recordarBorrado } from '../store.js';
 import { payerOf, splitByPayer } from '/shared/modo.js';
 import { realConsumption, roundConsumption } from '/shared/consumo.js';
 import { activeVehicle, updateVehicle } from '/shared/vehiculos.js';
@@ -181,6 +181,7 @@ export function renderLog(ctx) {
       if (!confirm('¿Borrar este repostaje?')) return;
       state.log = state.log.filter((e) => e.id !== b.dataset.del);
       saveLog(state.log);
+      recordarBorrado(b.dataset.del);
       renderLog(ctx);
       ctx.recompute();
     }),

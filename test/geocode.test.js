@@ -72,3 +72,17 @@ test('la búsqueda del móvil tiene respaldo: si Nominatim falla o no devuelve n
   // Si el servidor tampoco puede, el error llega a la pantalla (no se traga).
   await assert.rejects(buscarConRespaldo('x', { directo: async () => [], servidor: async () => { throw new Error('el buscador no responde'); } }), /no responde/);
 });
+
+test('con muchas búsquedas a la vez, las que no caben en la cola de Nominatim van a Photon sin esperar', async () => {
+  const hosts = [];
+  const fetchImpl = async (url) => {
+    hosts.push(new URL(url).host);
+    return url.includes('nominatim') ? nominatim : photon;
+  };
+  const g = createGeocoder({ fetchImpl, minIntervalMs: 20, logger: quiet });
+  const t0 = Date.now();
+  await Promise.all(Array.from({ length: 30 }, (_, i) => g.search(`calle ${i}`)));
+  assert.ok(Date.now() - t0 < 500, 'no espera 30 turnos de Nominatim');
+  assert.equal(hosts.filter((h) => h.includes('nominatim')).length, 5);
+  assert.equal(hosts.filter((h) => h.includes('photon')).length, 25);
+});

@@ -2,7 +2,7 @@
 
 importScripts('/js/avisos-fondo.js'); // avisos de precio con la app cerrada
 
-const VERSION = 'v86';
+const VERSION = 'v87';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
@@ -63,6 +63,7 @@ const SHELL = [
   '/shared/marcas.js',
   '/shared/viaje.js',
   '/shared/cerca.js',
+  '/shared/avisos.js',
   '/js/bienvenida.js',
   '/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/leaflet.css',
@@ -70,6 +71,7 @@ const SHELL = [
   '/vendor/jsbarcode/JsBarcode.all.min.js',
   '/icons/icon.svg',
   '/icons/icon-192.png',
+  '/icons/icon-180.png',
   '/img/marcas/repsol.svg',
   '/img/marcas/bp.svg',
   '/img/marcas/shell.svg',
@@ -119,6 +121,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Las respuestas de la API guardadas (búsquedas, rutas, históricos…) no crecen sin fin: se quedan las 150 últimas.
+const MAX_API = 150;
+async function recortar(cache) {
+  const claves = await cache.keys();
+  for (const k of claves.slice(0, Math.max(0, claves.length - MAX_API))) await cache.delete(k);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -132,7 +141,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(API_CACHE).then((c) => c.put(req, copy));
+            caches.open(API_CACHE).then((c) => c.put(req, copy).then(() => recortar(c)));
           }
           return res;
         })
@@ -141,9 +150,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Ficheros de la app: caché y actualización en segundo plano.
+  // Ficheros de la app: caché y actualización en segundo plano. Al abrir una página (accesos directos como
+  // «/?accion=carnet», el toque en un aviso…) sin conexión, se sirve la app aunque la dirección lleve «?…».
+  const navegando = req.mode === 'navigate';
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, navegando ? { ignoreSearch: true } : undefined).then((cached) => {
       const network = fetch(req)
         .then((res) => {
           if (res.ok) {
@@ -152,7 +163,8 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached ?? (navegando ? caches.match('/index.html') : undefined))
+        .then((r) => r ?? Response.error());
       return cached || network;
     }),
   );

@@ -195,7 +195,12 @@ function bindOpeners(root, results) {
       if (r) { map.focus(r.station.id); openDetail(r.station); }
     };
     li.addEventListener('click', open);
-    li.addEventListener('keydown', (e) => e.key === 'Enter' && open());
+    // Solo cuando el foco está en la fila (Intro en «＋ Adherida» marcaba y además abría la ficha).
+    li.addEventListener('keydown', (e) => {
+      if (e.target !== li || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      open();
+    });
     // En el ordenador: al pasar el ratón por la lista se resalta en el mapa.
     if (canHover) {
       li.addEventListener('mouseenter', () => map.highlight(li.dataset.id));
@@ -522,6 +527,7 @@ function showStale(mode) {
 }
 
 async function loadNearby({ fit = true } = {}) {
+  clearTimeout(reintento);
   if (!state.center) return;
   const s = state.settings;
   const key = nearbyKey();
@@ -579,7 +585,9 @@ async function loadNearby({ fit = true } = {}) {
         $('#summary').innerHTML = '';
         $('#results').innerHTML = html`<li class="empty">⏳ ${tituloEspera(navigator.onLine, err.status)}… se reintenta solo${secs >= 5 ? ` (${secs} s)` : ''}.<br><span class="small muted">${notaEspera(navigator.onLine)}</span></li>`;
       }
-      setTimeout(() => loadNearby({ fit }), 5000);
+      // Un solo reintento pendiente: antes cada búsqueda nueva o «Reintentar» añadía otra cadena en paralelo.
+      clearTimeout(reintento);
+      reintento = setTimeout(() => { if (nearbyKey() === key) loadNearby({ fit }); }, 5000);
       return;
     }
     if (state.staleSince) { showStale('error'); return; }
@@ -589,6 +597,7 @@ async function loadNearby({ fit = true } = {}) {
   }
 }
 let retries = 0;
+let reintento = null;
 let wakeSince = null;
 
 /** Botón «🔄 Actualizar»: vuelve a descargar todo y busca versión nueva de la app. */
@@ -904,8 +913,13 @@ function renderRecientes() {
   el.querySelectorAll('[data-quitar]').forEach((b) => b.addEventListener('click', () => { quitarReciente(b.dataset.quitar); renderRecientes(); }));
 }
 
+// Cada búsqueda de ruta o de track lleva su número: si llega tarde la respuesta de una anterior, se descarta
+// (una ruta lenta pisaba el plan de un track abierto después; auditoría 22/12).
+let rutaSeq = 0;
+
 async function onRoute(e) {
   e.preventDefault();
+  const mia = ++rutaSeq;
   const fromQ = $('#route-from').value.trim();
   const toQ = $('#route-to').value.trim();
   const btn = e.submitter ?? $('#route-form button[type=submit]');
@@ -920,14 +934,16 @@ async function onRoute(e) {
     const to = await geocodeFirst(toQ);
     const s = state.settings;
     const res = await api.route({ from, to, corridor: s.corridorKm, fuel: s.fuel, publicOnly: s.hideRestricted });
+    if (mia !== rutaSeq) return;
     state.route = { ...res, fromLabel: (from.label ?? 'Origen').split(',')[0], toLabel: to.label.split(',')[0] };
     apuntarReciente(toQ, to.label.split(',').slice(0, 2).join(','));
     renderRecientes();
     state.progress = null;
     stopFollow({ render: false });
+    renderTracks();
     renderRoute({ fit: true });
   } catch (err) {
-    $('#route-summary').innerHTML = html`<p class="error">${err.message}</p>`;
+    if (mia === rutaSeq) $('#route-summary').innerHTML = html`<p class="error">${err.message}</p>`;
   } finally {
     btn.disabled = false;
   }
@@ -980,12 +996,14 @@ async function onTrackFile(e) {
 /** Busca las gasolineras del track y pinta el plan de repostaje. */
 async function openTrack(t, { reverse = false } = {}) {
   if (!t) return;
+  const mia = ++rutaSeq;
   const s = state.settings;
   $('#route-summary').innerHTML = html`<p class="muted">Buscando gasolineras en «${t.name}»…</p>`;
   $('#route-results').innerHTML = '';
   try {
     const points = reverse ? t.points.slice().reverse() : t.points;
     const res = await api.track({ points, corridor: s.corridorKm, fuel: s.fuel, publicOnly: s.hideRestricted });
+    if (mia !== rutaSeq) return;
     state.route = { ...res, fromLabel: `${t.name}${reverse ? ' (al revés)' : ''}`, toLabel: null, track: t, reversed: reverse };
     state.planFromStart = false;
     state.progress = null;
@@ -993,7 +1011,7 @@ async function openTrack(t, { reverse = false } = {}) {
     renderTracks();
     renderRoute({ fit: true });
   } catch (err) {
-    $('#route-summary').innerHTML = html`<p class="error">${err.message}</p>`;
+    if (mia === rutaSeq) $('#route-summary').innerHTML = html`<p class="error">${err.message}</p>`;
   }
 }
 

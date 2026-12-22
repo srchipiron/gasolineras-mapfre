@@ -333,7 +333,9 @@ export function capStatus(dateISO, log = [], program = DEFAULT_PROGRAM) {
   let day = 0, wk = 0;
   for (const e of log) {
     if (!e?.mapfre || !e.date) continue;
-    const a = e.eligibleAmount ?? e.amount ?? 0;
+    // Un repostaje que no dio tréboles (GLP, GNC o 0 %) no gasta tope. Los registros sin % (antiguos) sí cuentan.
+    if (e.percent != null && !(Number(e.percent) > 0)) continue;
+    const a = Number(e.eligibleAmount ?? e.amount) || 0;
     if (e.date === dateISO) day += a;
     if (weekStart(e.date) === week) wk += a;
   }

@@ -265,3 +265,20 @@ test('en «Más tréboles», si las dos son de la misma marca, se dice la calle'
   assert.ok(nombreFrase(larga, a).length <= 'REPSOL ()'.length + 40);
   assert.match(nombreFrase(larga, a), /…\)$/);
 });
+
+test('si el Ministerio vuelve mientras se baja la fuente en directo, la descarga lenta no pisa sus precios', async () => {
+  const vieja = { ...copia(5, hace(120)), via: 'github' };
+  const directo = { ...copia(7, hace(1)), via: 'geoportal' };
+  let abrir;
+  const puerta = new Promise((r) => { abrir = r; });
+  let caido = true;
+  const store = new StationStore({ load: async () => { if (caido) return down(); return raw; }, loadBackup: async () => vieja, loadLive: async () => { await puerta; return directo; }, refreshMs: 0, logger: quiet });
+  await store.init();
+  caido = false;
+  await store.refresh();
+  assert.equal(store.usingBackup, false, 'el Ministerio ha vuelto');
+  abrir();
+  await store.upgrading;
+  assert.equal(store.usingBackup, false, 'sigue con el Ministerio');
+  assert.notEqual(store.stations.length, 7);
+});

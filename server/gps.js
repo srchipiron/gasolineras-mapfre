@@ -13,6 +13,14 @@ import { fetchBuffer, FetchError, mapLimit } from './http.js';
 import { buildCopia, USER_AGENT } from './copia.js';
 import { leerFechaExcel } from './excel.js';
 
+/** «2026-12-22T00:31:00»: la hora oficial peninsular, sin zona (como parseFecha del Ministerio). */
+export function horaMadrid(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+}
+
 export const DEFAULT_GPS_URL = 'https://geoportal.minetur.gob.es/ficherosCarburantes';
 
 // Fichero -> clave de carburante de la app. `core`: sin estos dos no hay copia que valga.
@@ -109,7 +117,8 @@ export function convertGps(porCarburante, referencia, now = new Date(), opts) {
     }
     if (Object.keys(nuevos).length) stations.push({ ...st, prices: nuevos });
   }
-  const updatedAt = new Date(instante).toISOString();
+  // Hora de Madrid sin «Z», como las demás fuentes: en UTC, de 00:00 a 02:00 caía en el día anterior (auditoría 22/12).
+  const updatedAt = horaMadrid(new Date(instante));
   const copia = buildCopia({ fecha: `${fecha} 00:31:00`, updatedAt, stations }, new Date(instante), opts, true);
   copia.descartadas = referencia.length - stations.length;
   return copia;
