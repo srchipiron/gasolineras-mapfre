@@ -12,6 +12,8 @@ export const CHANGELOG = [
     date: '2026-12-22',
     changes: [
       'Sincronizar entre el móvil y el PC: las favoritas y tus rutas guardadas ya se juntan como los repostajes. Si añades una en cada sitio antes de sincronizar, se quedan las dos; lo que quitas en uno no vuelve desde el otro; y si vuelves a añadir una favorita que habías quitado, se queda.',
+      '«Te aconsejo» te dice dónde está el litro más barato cuando no es la que te aconseja: «El litro más barato está en ALCAMPO (1,247 €, a 1,3 km), pero con el desvío te sale 0,14 € más». Así no parece que haya desaparecido (sobre todo con el filtro «Más EESS colaboradoras», que deja en la lista solo las de ese tipo).',
+      'La moto nueva sale con «Gasolina» (antes, Gasolina 95).',
     ],
   },
   {
