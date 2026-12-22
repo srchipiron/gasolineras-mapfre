@@ -98,6 +98,7 @@ async function currentResults(ctx) {
   }));
   const results = enrich(withDist, {
     fuel: s.fuel, program: s.program, overrides: s.overrides, official: state.official, litres: s.litres, consumption: s.consumption,
+    descuentos: s.descuentosMarca,
   });
   return new Map(results.map((r) => [r.station.id, r]));
 }

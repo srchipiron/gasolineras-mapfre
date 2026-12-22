@@ -5,6 +5,7 @@ import { findRule, percentFor, treblesFor, fuelEligible, eligibleAmount, isAppro
 import { isOpenAt, parseSchedule } from './horario.js';
 import { brandId } from './marcas.js';
 import { claveDePrecio } from './fuels.js';
+import { descuentoDe } from './descuentos.js';
 
 // Los km por carretera suelen ser ~30 % más que en línea recta.
 export const ROAD_FACTOR = 1.3;
@@ -35,6 +36,7 @@ export const COMPANY_SORTS = {
 export function enrich(stations, opts) {
   const {
     fuel, program, overrides = {}, official = null, litres = 40, consumption = 6.5, now = new Date(), capLeft = Infinity,
+    descuentos = [],
   } = opts;
   const trebolValue = program?.trebolValue ?? 1;
   const eligibleFuel = fuelEligible(program, fuel);
@@ -46,15 +48,24 @@ export function enrich(stations, opts) {
     if (price == null) continue;
     const rule = findRule(st, program, overrides, official);
     // El GLP y el GNC no dan tréboles aunque la estación esté adherida.
-    const pct = eligibleFuel ? percentFor(rule, now) : 0;
-    const amount = litres * price;
-    // Solo da tréboles la parte del importe que cabe en el tope.
-    // La Tarjeta Repsol Carburante no tiene el tope del carnet.
-    const eligible = rule?.noCap ? amount : Math.max(0, Math.min(eligibleAmount(amount, program), capLeft));
-    const share = amount > 0 ? eligible / amount : 0;
-    const eff = price * (1 - (pct / 100) * trebolValue * share);
+    let pct = eligibleFuel ? percentFor(rule, now) : 0;
+    // Tu descuento de esa marca (Ajustes), en €/L. Club MAPFRE no se acumula con otros descuentos de la estación:
+    // si los dos valen, cuenta el que más te ahorra.
+    const dto = descuentoDe(st.brand, descuentos);
+    const conTreboles = (p) => {
+      const a = litres * p;
+      // Solo da tréboles la parte del importe que cabe en el tope. La Tarjeta Repsol Carburante no tiene el tope del carnet.
+      const el = rule?.noCap ? a : Math.max(0, Math.min(eligibleAmount(a, program), capLeft));
+      const sh = a > 0 ? el / a : 0;
+      return { amount: a, eligible: el, share: sh, eff: p * (1 - (pct / 100) * trebolValue * sh) };
+    };
+    const usaDescuento = dto > 0 && dto < price && (!(pct > 0) || price - dto < conTreboles(price).eff);
+    if (usaDescuento) pct = 0;
+    // Lo que pagas en el surtidor por litro (con tu descuento, si lo usas).
+    const pagado = usaDescuento ? price - dto : price;
+    const { amount, eligible, share, eff } = conTreboles(pagado);
     const detourKm = (st.offRouteKm ?? st.distanceKm ?? 0) * 2 * ROAD_FACTOR;
-    const detourCost = (detourKm * consumption / 100) * price;
+    const detourCost = (detourKm * consumption / 100) * pagado;
     const fillCost = litres * eff;
     const week = parseSchedule(st.schedule);
     // A qué hora llegarías (km por carretera hasta ella, a velocidad media) y si seguirá abierta entonces.
@@ -65,6 +76,9 @@ export function enrich(stations, opts) {
     out.push({
       station: st,
       price,
+      // Tu descuento de la marca (€/L) si se aplica, y el precio que pagas con él.
+      descuento: usaDescuento ? dto : 0,
+      pagado,
       fuelKey,
       rule,
       mapfre: !!rule && pct > 0,

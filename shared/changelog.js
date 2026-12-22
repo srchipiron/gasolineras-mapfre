@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.54.0',
+    date: '2026-12-22',
+    changes: [
+      'Descuentos por marca (Ajustes → Descuentos por marca): si en una cadena te descuentan por litro, p. ej. «Alcampo, 3 céntimos» con la tarjeta del Club, apúntalo y «Mejor para ti» lo cuenta al ordenar. El precio grande sigue siendo el del surtidor; debajo sale 💳 con lo que pagas tú. Vale para todos los rótulos de la marca (Alcampo Vigo, E.S. Alcampo Sant Boi…). En las adheridas, Club MAPFRE no se suma a otros descuentos: cuenta el que más te ahorra.',
+    ],
+  },
+  {
     version: '1.53.2',
     date: '2026-12-22',
     changes: [
