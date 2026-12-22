@@ -152,7 +152,7 @@ export function mejorOpcionHtml(rec) {
   if (!rec?.best) return '';
   const b = rec.best;
   const st = b.station;
-  const precio = eurL(rec.company ? b.price : b.effective);
+  const precio = eurL(rec.company ? b.price : (b.real ?? b.effective));
   const { tile } = brandStyle(st.brand);
   // Dos líneas: arriba «Te aconsejo · km · min», abajo la marca en grande; el precio a la derecha.
   return html`<button type="button" class="best-strip-btn" data-open="${st.id}" aria-label="Abrir la ficha de ${st.brand}, la que te aconsejo: ${precio} por litro">

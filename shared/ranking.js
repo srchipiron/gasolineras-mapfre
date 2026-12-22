@@ -80,6 +80,8 @@ export function enrich(stations, opts) {
       detourKm,
       detourCost,
       totalCost: fillCost + detourCost,
+      // Precio REAL del litro: surtidor − tréboles + el combustible de ir y volver, repartido entre tus litros.
+      real: litres > 0 ? (fillCost + detourCost) / litres : eff,
       // Lo que paga quien paga el surtidor (sin descontar tréboles): en el
       // modo «Más tréboles», el tercero.
       pumpCost: amount + detourCost,
@@ -269,7 +271,7 @@ export function reachable(list, rangeKm) {
 
 /** La misma gasolinera, pero sin contar sus tréboles (precio de surtidor). */
 function sinTreboles(r) {
-  return { ...r, treboles: 0, trebolShare: 0, percent: 0, mapfre: false, effective: r.price, totalCost: r.pumpCost };
+  return { ...r, treboles: 0, trebolShare: 0, percent: 0, mapfre: false, effective: r.price, totalCost: r.pumpCost, real: r.real + (r.price - r.effective) };
 }
 
 /**

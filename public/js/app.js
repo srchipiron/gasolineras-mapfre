@@ -165,11 +165,19 @@ function summaryOpts(comparison, companyCmp, extra = {}) {
 /** Filas que se pintan de golpe; el resto, con «Ver más» (95 tarjetas eran una página de 12.000 px). */
 const PAGINA_LISTA = 20;
 
+/** Con «Mejor para ti» (y en ruta, salvo «Con tréboles») el precio grande es el litro real, con el desvío ya aplicado. */
+function verReal(mode) {
+  const s = state.settings;
+  if (isCompany(s)) return false;
+  return (mode === 'route' ? s[routeSortKey(s)] : s[sortKey(s)]) !== 'effective';
+}
+
 function renderList(el, results, mode, limit = PAGINA_LISTA) {
   const s = state.settings;
+  const real = verReal(mode);
   const shown = results.slice(0, limit);
   const quedan = results.length - shown.length;
-  el.innerHTML = html`${shown.map((r, i) => resultItem(r, i, { litres: s.litres, mode, markMode: s.markMode, company: isCompany(s), favorite: isFavorite(state.favorites, r.station.id), note: state.notes[r.station.id] }))}${
+  el.innerHTML = html`${shown.map((r, i) => resultItem(r, i, { litres: s.litres, mode, markMode: s.markMode, company: isCompany(s), real, favorite: isFavorite(state.favorites, r.station.id), note: state.notes[r.station.id] }))}${
     quedan > 0 ? html`<li class="more"><button type="button" class="btn" data-more>Ver ${Math.min(quedan, PAGINA_LISTA)} más <span class="muted small">(quedan ${quedan})</span></button></li>` : ''}`;
   bindOpeners(el, results);
   el.querySelector('[data-more]')?.addEventListener('click', () => {
@@ -245,7 +253,7 @@ function recompute({ fit = false } = {}) {
     state.areaAvg = summary.avg ?? null; // para «vs media» en la ficha
     summary.recommended = recommendation?.best ?? null; // se destaca en el mapa
     $('#summary').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1 })
-      + summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
+      + summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm, real: verReal('nearby') }));
     renderBestStrip(recommendation, all);
     renderAdvice(summary);
     renderFreshness();
@@ -255,7 +263,7 @@ function recompute({ fit = false } = {}) {
     bindSummaryLinks($('#summary'), all);
     renderBrands($('#brands'), results);
     if (state.tab !== 'route') {
-      map.showResults(results, summary, { center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit });
+      map.showResults(results, summary, { center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit, real: verReal('nearby') });
     }
   }
   if (state.route) renderRoute({ fit: false });
@@ -445,7 +453,7 @@ function renderRoute({ fit }) {
     ${tripCostHtml(r.route.distanceKm, summary)}
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true,
       viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
-    ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
+    ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true, real: verReal('route') }))}`;
   renderList($('#route-results'), results, 'route');
   bindSummaryLinks($('#route-summary'), all);
   $('#route-summary [data-plan-start]')?.addEventListener('click', () => { state.planFromStart = true; renderRoute({ fit: false }); });
@@ -462,7 +470,7 @@ function renderRoute({ fit }) {
   renderBrands($('#route-summary .route-brands'), results);
   state.routeSummary = summary;
   if (state.tab === 'route') {
-    map.showResults(results, summary, { fit: false });
+    map.showResults(results, summary, { fit: false, real: verReal('route') });
     if (fit) map.showRoute(r.route.polyline);
   }
 }
@@ -1199,14 +1207,14 @@ function selectTab(tab) {
   if (franja) franja.hidden = tab !== 'results' || !franja.innerHTML;
   if (tab === 'route') {
     if (state.route) {
-      map.showResults(state.computed.route, state.routeSummary ?? summarize(state.computed.route), { fit: false });
+      map.showResults(state.computed.route, state.routeSummary ?? summarize(state.computed.route), { fit: false, real: verReal('route') });
       map.showRoute(state.route.route.polyline);
     }
   } else {
     map.clearRoute();
     if (state.nearby) {
       map.showResults(state.computed.nearby, summarize(state.computed.nearby), {
-        center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit: tab === 'results' || prev === 'route',
+        center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit: tab === 'results' || prev === 'route', real: verReal('nearby'),
       });
     }
   }
