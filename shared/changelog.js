@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.53.0',
+    date: '2026-12-22',
+    changes: [
+      'Precio REAL: con «Mejor para ti», el precio grande de la lista, del mapa y de «Te aconsejo» ya lleva el desplazamiento aplicado (surtidor − tréboles + el combustible de ir y volver, repartido entre tus litros). Así la primera de la lista es la más barata de verdad y lo ves en el número. Debajo sigue el precio del surtidor.',
+    ],
+  },
+  {
     version: '1.52.1',
     date: '2026-12-22',
     changes: [
