@@ -1218,7 +1218,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .avisos-card p:last-child { margin: 8px 0 0; }
 .avisos-card p:last-child:empty { display: none; }
 
-/* Precio real (tréboles y desvío ya aplicados) */
-.price .pump.real-lbl { font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.65rem; }
-.advise-main .big .real-lbl { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0; text-align: right; opacity: 0.85; margin-top: 2px; }
-.best .big .real-lbl { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; }
+/* Precio con tréboles debajo del de surtidor */
+.price .pump.tre { color: var(--accent); font-weight: 700; }
+.advise-main .big .tre-lbl { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0; text-align: right; opacity: 0.9; margin-top: 2px; }

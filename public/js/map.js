@@ -53,9 +53,9 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   const byId = new Map();
   let userMarker = null;
   let hl = null;
-  let current = { results: [], summary: null, real: false };
-  // Lo que pone el pin: con «Mejor para ti», el litro real (tréboles y desvío); si no, el litro con tréboles.
-  const precioPin = (r) => (current.real && r.real != null ? r.real : r.mapfre ? r.effective : r.price);
+  let current = { results: [], summary: null };
+  // Lo que pone el pin: el precio del surtidor (el 🍀 dice si da tréboles).
+  const precioPin = (r) => r.price;
 
   // Para que el mapa se pueda leer, solo llevan etiqueta de precio las más
   // baratas; el resto es un punto de color. Con zoom cercano, todas.
@@ -129,7 +129,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
       const { r, best, labelled, dy } = info[i];
       const m = L.marker([r.station.lat, r.station.lon], {
         icon: icon(r, summary, { best, labelled, dy }),
-        title: `${r.station.brand} · ${num3(precioPin(r))} €${current.real ? ' (real, con el desvío)' : ''}`,
+        title: `${r.station.brand} · ${num3(precioPin(r))} €`,
         riseOnHover: true,
         zIndexOffset: best ? 2000 : labelled ? 1000 - i : 0,
       });
@@ -145,9 +145,9 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   map.on('zoomend', () => drawMarkers());
 
   return {
-    showResults(results, summary, { center, radiusKm, fit = true, real = false } = {}) {
+    showResults(results, summary, { center, radiusKm, fit = true } = {}) {
       areaLayer.clearLayers();
-      current = { results, summary, real };
+      current = { results, summary };
       drawMarkers();
       if (center && radiusKm) {
         L.circle([center.lat, center.lon], {
