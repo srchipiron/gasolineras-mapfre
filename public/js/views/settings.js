@@ -16,7 +16,7 @@ import { RECIENTES_KEY } from '../recientes.js';
 import { IDA_KEY } from '../vuelta.js';
 import { AVISOS_KEY } from './favorites.js';
 import { abrirBienvenida } from '../bienvenida.js';
-import { FUELS } from '/shared/fuels.js';
+import { carburantesParaElegir } from '/shared/fuels.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
 import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle } from '/shared/vehiculos.js';
 
@@ -278,7 +278,7 @@ export function renderSettings(ctx) {
           <label class="field"><span>Nombre</span><input data-v="${v.id}" data-vk="name" value="${v.name}" maxlength="40"></label>
         </div>
         <div class="row">
-          <label class="field"><span>Carburante</span><select data-v="${v.id}" data-vk="fuel">${FUELS.map((f) => html`<option value="${f.key}" ${f.key === v.fuel ? 'selected' : ''}>${f.label}</option>`)}</select></label>
+          <label class="field"><span>Carburante</span><select data-v="${v.id}" data-vk="fuel">${carburantesParaElegir(v.fuel).map((f) => html`<option value="${f.key}" ${f.key === v.fuel ? 'selected' : ''}>${f.label}</option>`)}</select></label>
           <label class="field"><span>Depósito (L)</span><input type="number" min="1" max="1000" step="1" data-v="${v.id}" data-vk="litres" value="${v.litres}"></label>
           <label class="field"><span>L/100 km</span><input type="number" min="1" max="50" step="0.1" data-v="${v.id}" data-vk="consumption" value="${v.consumption}"></label>
         </div>

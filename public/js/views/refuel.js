@@ -1,7 +1,7 @@
 // Formulario para registrar un repostaje y calcular los tréboles ganados.
 
 import { html, todayISO, num2, eur } from '../format.js';
-import { FUELS } from '/shared/fuels.js';
+import { carburantesParaElegir } from '/shared/fuels.js';
 import { findRule, percentFor, treblesFor, fuelEligible, cappedAmount } from '/shared/treboles.js';
 import { saveLog, newId } from '../store.js';
 import { isCompany } from '/shared/modo.js';
@@ -22,7 +22,7 @@ export function openRefuel(ctx, station = null) {
   const company = isCompany(s);
   const vehicleId = s.vehicleId ?? null;
   const lastKm = vehicleId ? lastOdometer(state.log, vehicleId) : null;
-  const fuels = FUELS.filter((f) => !station || prices[f.key] != null || f.key === fuel);
+  const fuels = carburantesParaElegir(fuel).filter((f) => !station || prices[f.key] != null || f.key === fuel);
 
   dlg.innerHTML = html`
   <form method="dialog" class="sheet-head">
