@@ -4,6 +4,7 @@
 import { findRule, percentFor, treblesFor, fuelEligible, eligibleAmount, isApprox, normalizeBrand } from './treboles.js';
 import { isOpenAt, parseSchedule } from './horario.js';
 import { brandId } from './marcas.js';
+import { claveDePrecio } from './fuels.js';
 
 // Los km por carretera suelen ser ~30 % más que en línea recta.
 export const ROAD_FACTOR = 1.3;
@@ -39,7 +40,9 @@ export function enrich(stations, opts) {
   const eligibleFuel = fuelEligible(program, fuel);
   const out = [];
   for (const st of stations) {
-    const price = st.prices?.[fuel];
+    // Con «gasolina», la 95 o la 98, la más barata de esta gasolinera (`fuelKey` dice cuál).
+    const fuelKey = claveDePrecio(st.prices, fuel);
+    const price = fuelKey ? st.prices[fuelKey] : null;
     if (price == null) continue;
     const rule = findRule(st, program, overrides, official);
     // El GLP y el GNC no dan tréboles aunque la estación esté adherida.
@@ -57,11 +60,12 @@ export function enrich(stations, opts) {
     // A qué hora llegarías (km por carretera hasta ella, a velocidad media) y si seguirá abierta entonces.
     const etaMin = Math.round(((st.alongKm ?? 0) + (st.offRouteKm ?? st.distanceKm ?? 0) * ROAD_FACTOR) / ARRIVAL_SPEED_KMH * 60);
     // Variación frente a ayer (si el servidor conoce los precios de ayer).
-    const prevPrice = st.prev?.[fuel];
+    const prevPrice = st.prev?.[fuelKey];
     const change = prevPrice != null ? Math.round((price - prevPrice) * 1000) / 1000 : null;
     out.push({
       station: st,
       price,
+      fuelKey,
       rule,
       mapfre: !!rule && pct > 0,
       adherida: !!rule,

@@ -496,6 +496,9 @@ export function createApp({
       const body = url.pathname.startsWith('/api/') ? { error: err.message } : `${status} ${err.message}`;
       if (!res.headersSent) {
         const headers = url.pathname.startsWith('/api/') ? {} : { 'Content-Type': MIME['.txt'] };
+        // Si no se ha leído el cuerpo (demasiado grande, o no era JSON), la conexión queda a medias: se cierra para
+        // que el siguiente pedido por ella no se quede colgado.
+        if (status === 413 || status === 415) headers.Connection = 'close';
         // Que el marcador del mapa oficial pueda leer el motivo del error.
         if (url.pathname === '/api/adheridas/captura' && isMapfreOrigin(req.headers.origin)) {
           Object.assign(headers, { 'Access-Control-Allow-Origin': req.headers.origin, Vary: 'Origin' });

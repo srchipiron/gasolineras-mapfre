@@ -145,6 +145,9 @@ export function sinTreboles(r) {
  * Franja «Te aconsejo» de arriba (solo móvil): la mejor gasolinera con su precio y distancia, para verla sin bajar
  * por el formulario y el mapa. Es un botón con `data-open` (abre su ficha). Vacío si no hay recomendación.
  */
+/** Con «gasolina», cuál es la que sale más barata en la gasolinera aconsejada. */
+const GRADO = { g95e5: 'Gasolina 95', g98e5: 'Gasolina 98' };
+
 export function mejorOpcionHtml(rec) {
   if (!rec?.best) return '';
   const b = rec.best;
@@ -158,6 +161,6 @@ export function mejorOpcionHtml(rec) {
       <span class="lbl">${rec.company ? '🍀' : '💶'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
       <strong>${b.mapfre ? '🍀 ' : ''}${st.brand}${sinTreboles(b) ? html` <span class="sin-treb">sin tréboles</span>` : ''}</strong>
     </span>
-    <span class="pr">${precio}</span>
+    <span class="pr">${precio}${GRADO[b.fuelKey] ? html`<span class="grado-pr">${GRADO[b.fuelKey]}</span>` : ''}</span>
   </button>`;
 }

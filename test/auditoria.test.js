@@ -39,23 +39,55 @@ test('tope: importes guardados como texto (copias viejas) se suman como números
   assert.equal(capStatus('2026-12-21', log, DEFAULT_PROGRAM).day.used, 80);
 });
 
-// ---- Carburantes del desplegable (Javi, 22/12: «diésel y gasolina, como mucho 95 y 98») ----
-import { carburantesParaElegir, PRINCIPALES, A_PRINCIPAL, FUEL_BY_KEY } from '../shared/fuels.js';
+// ---- Carburantes (Javi, 22/12): diésel y «gasolina» = la 95 o la 98, la más barata de cada gasolinera ----
+import { carburantesParaElegir, carburantesParaApuntar, PRINCIPALES, A_PRINCIPAL, FUEL_BY_KEY, claveDePrecio, precioDe, gradoDe, fuelLabel } from '../shared/fuels.js';
+import { nearby } from '../shared/cerca.js';
+import { enrich } from '../shared/ranking.js';
 
-test('carburantes: solo diésel, gasolina 95 y gasolina 98', () => {
-  assert.deepEqual(carburantesParaElegir().map((f) => f.label), ['Diésel', 'Gasolina 95', 'Gasolina 98']);
-  assert.deepEqual(carburantesParaElegir('gasoleoA').map((f) => f.key), PRINCIPALES);
+test('carburantes: en la lista solo diésel y gasolina', () => {
+  assert.deepEqual(carburantesParaElegir().map((f) => f.label), ['Diésel', 'Gasolina']);
+  assert.deepEqual(carburantesParaElegir('gasolina').map((f) => f.key), PRINCIPALES);
+  assert.equal(fuelLabel('gasolina'), 'Gasolina');
 });
 
 test('carburantes: si tu vehículo usa otro (GLP), también sale para no perderlo', () => {
-  assert.deepEqual(carburantesParaElegir('glp').map((f) => f.key), ['gasoleoA', 'g95e5', 'g98e5', 'glp']);
+  assert.deepEqual(carburantesParaElegir('glp').map((f) => f.key), ['gasoleoA', 'gasolina', 'glp']);
 });
 
-test('carburantes: lo parecido pasa a un principal que existe', () => {
-  assert.equal(A_PRINCIPAL.g98e10, 'g98e5');
+test('carburantes: al apuntar un repostaje se dice si fue 95 o 98', () => {
+  assert.deepEqual(carburantesParaApuntar('g98e5').map((f) => f.key), ['gasoleoA', 'g95e5', 'g98e5']);
+});
+
+test('carburantes: la 95 y la 98 (y las parecidas) pasan a «gasolina»; el GLP se respeta', () => {
+  assert.equal(A_PRINCIPAL.g98e10, 'gasolina');
+  assert.equal(A_PRINCIPAL.g95e5, 'gasolina');
   for (const [de, a] of Object.entries(A_PRINCIPAL)) {
     assert.ok(FUEL_BY_KEY[de], de);
     assert.ok(PRINCIPALES.includes(a), a);
   }
-  assert.equal(A_PRINCIPAL.glp, undefined, 'el GLP se respeta');
+  assert.equal(A_PRINCIPAL.glp, undefined);
+});
+
+test('gasolina: la más barata de la 95 y la 98; si solo hay una, esa; a igual precio, la 98', () => {
+  assert.equal(claveDePrecio({ g95e5: 1.5, g98e5: 1.6 }, 'gasolina'), 'g95e5');
+  assert.equal(claveDePrecio({ g95e5: 1.5, g98e5: 1.45 }, 'gasolina'), 'g98e5');
+  assert.equal(claveDePrecio({ g98e5: 1.6 }, 'gasolina'), 'g98e5');
+  assert.equal(claveDePrecio({ g95e5: 1.5, g98e5: 1.5 }, 'gasolina'), 'g98e5');
+  assert.equal(precioDe({ gasoleoA: 1.4 }, 'gasolina'), undefined);
+  assert.equal(precioDe({ gasoleoA: 1.4 }, 'gasoleoA'), 1.4);
+  assert.equal(gradoDe({ g95e5: 1.5, g98e5: 1.6 }, 'gasolina'), '95');
+  assert.equal(gradoDe({ g95e5: 1.5 }, 'gasoleoA'), '');
+});
+
+test('gasolina: no se pierde la gasolinera que solo tiene 98 (ni la que solo tiene 95)', () => {
+  const st = (id, prices) => ({ id, lat: 40.4, lon: -3.7, prices });
+  const lista = [st('a', { g95e5: 1.5 }), st('b', { g98e5: 1.55 }), st('c', { gasoleoA: 1.4 }), st('d', { g95e5: 1.6, g98e5: 1.58 })];
+  const cerca = nearby(lista, { lat: 40.4, lon: -3.7, radiusKm: 5, fuel: 'gasolina' });
+  assert.deepEqual(cerca.map((s) => s.id).sort(), ['a', 'b', 'd']);
+  const r = enrich(cerca, { fuel: 'gasolina', program: undefined, litres: 10 });
+  const porId = Object.fromEntries(r.map((x) => [x.station.id, x]));
+  assert.equal(porId.b.price, 1.55);
+  assert.equal(porId.b.fuelKey, 'g98e5');
+  assert.equal(porId.d.price, 1.58, 'en d la 98 está más barata que la 95');
+  assert.equal(porId.d.fuelKey, 'g98e5');
 });

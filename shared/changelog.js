@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.52.0',
+    date: '2026-12-22',
+    changes: [
+      'La gasolina va junta: en la lista de carburantes solo hay «Diésel» y «Gasolina». Con gasolina, en cada gasolinera cuenta la 95 o la 98, la que esté más barata, y te dice cuál («G95» o «G98» en la lista, y «Gasolina 95» o «Gasolina 98» en «Te aconsejo» y en la ficha). Así no te pierdes una gasolinera porque solo tenga 98, o solo 95.',
+      'Al apuntar un repostaje sigues eligiendo si echaste 95 o 98 (sale ya la más barata de esa gasolinera).',
+    ],
+  },
+  {
     version: '1.51.1',
     date: '2026-12-22',
     changes: [

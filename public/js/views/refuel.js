@@ -1,7 +1,7 @@
 // Formulario para registrar un repostaje y calcular los tréboles ganados.
 
 import { html, todayISO, num2, eur } from '../format.js';
-import { carburantesParaElegir } from '/shared/fuels.js';
+import { carburantesParaApuntar, claveDePrecio, GASOLINA } from '/shared/fuels.js';
 import { findRule, percentFor, treblesFor, fuelEligible, cappedAmount } from '/shared/treboles.js';
 import { saveLog, newId } from '../store.js';
 import { isCompany } from '/shared/modo.js';
@@ -15,14 +15,15 @@ export function openRefuel(ctx, station = null) {
   const rule = station ? findRule(station, s.program, s.overrides, state.official) : null;
   // Una gasolinera guardada sin precios (p. ej. la de «¿Has repostado en…?» de una versión antigua) no rompe el formulario.
   const prices = station?.prices ?? {};
-  const fuel = station && prices[s.fuel] == null
-    ? Object.keys(prices)[0] ?? s.fuel
-    : s.fuel;
+  // Lo que echaste de verdad: con «gasolina», la 95 o la 98 más barata de aquí (se puede cambiar).
+  const fuel = claveDePrecio(prices, s.fuel)
+    ?? (station ? Object.keys(prices)[0] : null)
+    ?? (s.fuel === GASOLINA ? 'g95e5' : s.fuel);
   const price = prices[fuel] ?? '';
   const company = isCompany(s);
   const vehicleId = s.vehicleId ?? null;
   const lastKm = vehicleId ? lastOdometer(state.log, vehicleId) : null;
-  const fuels = carburantesParaElegir(fuel).filter((f) => !station || prices[f.key] != null || f.key === fuel);
+  const fuels = carburantesParaApuntar(fuel).filter((f) => !station || prices[f.key] != null || f.key === fuel);
 
   dlg.innerHTML = html`
   <form method="dialog" class="sheet-head">

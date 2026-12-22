@@ -26,22 +26,56 @@ export const FUELS = [
   { key: 'hidrogeno', label: 'Hidrógeno (€/kg)', short: 'H₂', field: 'Precio Hidrogeno' },
 ];
 
-/** Los que se eligen en la app (Javi, 22/12): diésel y gasolina 95/98. El resto solo sale si ya lo tenías puesto. */
-export const PRINCIPALES = ['gasoleoA', 'g95e5', 'g98e5'];
+/**
+ * «Gasolina» (Javi, 22/12): no es un carburante del Ministerio, sino la gasolina 95 o la 98, la que esté más barata
+ * en cada gasolinera. Así no se pierde ninguna que solo tenga una de las dos. A igual precio, la 98.
+ */
+export const GASOLINA = 'gasolina';
+export const GRADOS_GASOLINA = ['g95e5', 'g98e5'];
+export const FUEL_GASOLINA = { key: GASOLINA, label: 'Gasolina', short: 'Gasolina', virtual: true };
 
-/** Equivalencias para pasar a los principales un carburante parecido (el 98 E10 es 98, el diésel premium es diésel…). */
+/** Clave del precio que cuenta en una gasolinera: la del carburante o, con «gasolina», la de la 95 o la 98 más barata. */
+export function claveDePrecio(prices, fuel) {
+  if (fuel !== GASOLINA) return prices?.[fuel] != null ? fuel : null;
+  let mejor = null;
+  for (const k of GRADOS_GASOLINA) if (prices?.[k] != null && (mejor == null || prices[k] <= prices[mejor])) mejor = k;
+  return mejor;
+}
+
+/** Precio que cuenta (ver claveDePrecio) o undefined si no lo vende. */
+export function precioDe(prices, fuel) {
+  const k = claveDePrecio(prices, fuel);
+  return k ? prices[k] : undefined;
+}
+
+/** «95» o «98» si el carburante es «gasolina»; '' si no. */
+export function gradoDe(prices, fuel) {
+  if (fuel !== GASOLINA) return '';
+  return ({ g95e5: '95', g98e5: '98' })[claveDePrecio(prices, fuel)] ?? '';
+}
+
+/** Los que se eligen en la app (Javi, 22/12): diésel y gasolina. El resto solo sale si ya lo tenías puesto. */
+export const PRINCIPALES = ['gasoleoA', GASOLINA];
+
+/** Equivalencias para pasar a los principales un carburante parecido (la 98 E10 es gasolina, el diésel premium, diésel…). */
 export const A_PRINCIPAL = {
-  g95e10: 'g95e5', g95e5p: 'g95e5', gasolina95E25: 'g95e5', gasolinaRenovable: 'g95e5',
-  g98e10: 'g98e5',
+  g95e5: GASOLINA, g98e5: GASOLINA, g95e10: GASOLINA, g98e10: GASOLINA, g95e5p: GASOLINA, gasolina95E25: GASOLINA, gasolinaRenovable: GASOLINA,
   gasoleoP: 'gasoleoA', gasoleoB: 'gasoleoA', biodiesel: 'gasoleoA', dieselRenovable: 'gasoleoA',
 };
 
-/** Carburantes del desplegable: los principales y, si usas otro (p. ej. GLP), también ese. */
-export function carburantesParaElegir(actual = null, lista = FUELS) {
-  return lista.filter((f) => PRINCIPALES.includes(f.key) || f.key === actual);
+/** Carburantes del desplegable: diésel y gasolina y, si usas otro (p. ej. GLP), también ese. */
+export function carburantesParaElegir(actual = null) {
+  const extra = actual && !PRINCIPALES.includes(actual) ? FUELS.filter((f) => f.key === actual) : [];
+  return [FUEL_BY_KEY.gasoleoA, FUEL_GASOLINA, ...extra];
 }
 
-export const FUEL_BY_KEY = Object.fromEntries(FUELS.map((f) => [f.key, f]));
+/** Al apuntar un repostaje se dice cuál echaste de verdad: diésel, 95 o 98 (y el que fuera, si es otro). */
+export function carburantesParaApuntar(actual = null) {
+  const keys = ['gasoleoA', ...GRADOS_GASOLINA];
+  return FUELS.filter((f) => keys.includes(f.key) || f.key === actual);
+}
+
+export const FUEL_BY_KEY = Object.fromEntries([...FUELS, FUEL_GASOLINA].map((f) => [f.key, f]));
 const FUEL_BY_FIELD = Object.fromEntries(FUELS.map((f) => [normField(f.field), f]));
 
 function normField(s) {
