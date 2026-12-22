@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.53.2',
+    date: '2026-12-22',
+    changes: [
+      'El precio grande vuelve a ser siempre el del surtidor (lista, mapa, «Te aconsejo» y tarjetas). Debajo, con 🍀, lo que te queda con tréboles. El orden de «Mejor para ti» sigue siendo por lo que te cuesta de verdad al llegar: tus litros con los tréboles descontados más la gasolina de ir y volver (es el «40 L: 50,02 €» de cada fila).',
+    ],
+  },
+  {
     version: '1.53.1',
     date: '2026-12-22',
     changes: [
