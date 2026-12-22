@@ -196,3 +196,9 @@ export function departureDate(hhmm, now = new Date()) {
   if (d.getTime() < now.getTime() - 3600000) { d.setDate(d.getDate() + 1); tomorrow = true; }
   return { date: d, tomorrow };
 }
+
+/**
+ * ¿Las paradas del plan son solo para ahorrar? Lo son si, sin parar, llegarías
+ * al final sin entrar en la reserva. Hay que decirlo: parece que sea obligatorio.
+ */
+export const paradaOpcional = (plan, totalKm) => !!plan?.ok && plan.stops.length > 0 && plan.emptyKm >= totalKm;

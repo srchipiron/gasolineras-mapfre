@@ -17,7 +17,7 @@ import { pedirCerca, historialDeGitHub, juntarSeries, cambioSemana } from '/shar
 import { abrirBienvenida, debeMostrar } from './bienvenida.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
-import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
+import { planStops, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
 import { isOpenAt } from '/shared/horario.js';
 import { cumulativeKm, isHere, shouldRelocate } from '/shared/geo.js';
 import { renderFavorites, renderFavStrip, checkAlerts } from './views/favorites.js';
@@ -389,7 +389,10 @@ function routePlan(r, all) {
   } else if (!plan.stops.length) {
     body = html`<p class="small range-note ok">✅ No necesitas parar: llegas al final con unos ${String(plan.endLitres).replace('.', ',')} L.</p>`;
   } else {
-    body = html`<ol class="plan-stops">${plan.stops.map((p, i) => html`<li><button type="button" class="plan-stop${p.km <= doneKm ? ' done' : ''}" data-open="${p.r.station.id}">
+    const opcional = paradaOpcional(plan, r.route.distanceKm)
+      ? html`<p class="small range-note ok">✅ No te hace falta parar para llegar: ${plan.stops.length === 1 ? 'esta parada es' : 'estas paradas son'} solo para llenar más barato.</p>`
+      : '';
+    body = html`${opcional}<ol class="plan-stops">${plan.stops.map((p, i) => html`<li><button type="button" class="plan-stop${p.km <= doneKm ? ' done' : ''}" data-open="${p.r.station.id}">
         <span><b>${p.km <= doneKm ? '✔️ ' : `${i + 1}. `}km ${Math.round(p.km)} · ${p.r.mapfre ? '🍀 ' : ''}${p.r.station.brand}</b> <span class="muted small">${p.r.station.locality ?? ''}${p.r.station.offRouteKm > 0.3 ? ` · desvío ${km(p.r.station.offRouteKm)}` : ''}</span><br>
         <span class="small">Llegas con ~${String(p.arriveL).replace('.', ',')} L · llenas ~${String(p.fillL).replace('.', ',')} L a ${eurL(p.price)} ≈ <b>${eur(p.cost)}</b> · pasas hacia las ${hm(passAt(p.km))}${isOpenAt(p.r.station.schedule, passAt(p.km)) === null ? ' (horario desconocido)' : ''}</span></span>
       </button></li>`)}</ol>
