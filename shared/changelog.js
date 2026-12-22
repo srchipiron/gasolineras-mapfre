@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.51.1',
+    date: '2026-12-22',
+    changes: [
+      'La lista de carburantes es ahora corta: Diésel, Gasolina 95 y Gasolina 98. Si tenías puesto uno parecido (98 E10, diésel premium…), pasa al suyo. Si tu vehículo usa GLP u otro, ese también sale.',
+    ],
+  },
+  {
     version: '1.51.0',
     date: '2026-12-22',
     changes: [

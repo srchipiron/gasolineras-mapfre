@@ -26,6 +26,21 @@ export const FUELS = [
   { key: 'hidrogeno', label: 'Hidrógeno (€/kg)', short: 'H₂', field: 'Precio Hidrogeno' },
 ];
 
+/** Los que se eligen en la app (Javi, 22/12): diésel y gasolina 95/98. El resto solo sale si ya lo tenías puesto. */
+export const PRINCIPALES = ['gasoleoA', 'g95e5', 'g98e5'];
+
+/** Equivalencias para pasar a los principales un carburante parecido (el 98 E10 es 98, el diésel premium es diésel…). */
+export const A_PRINCIPAL = {
+  g95e10: 'g95e5', g95e5p: 'g95e5', gasolina95E25: 'g95e5', gasolinaRenovable: 'g95e5',
+  g98e10: 'g98e5',
+  gasoleoP: 'gasoleoA', gasoleoB: 'gasoleoA', biodiesel: 'gasoleoA', dieselRenovable: 'gasoleoA',
+};
+
+/** Carburantes del desplegable: los principales y, si usas otro (p. ej. GLP), también ese. */
+export function carburantesParaElegir(actual = null, lista = FUELS) {
+  return lista.filter((f) => PRINCIPALES.includes(f.key) || f.key === actual);
+}
+
 export const FUEL_BY_KEY = Object.fromEntries(FUELS.map((f) => [f.key, f]));
 const FUEL_BY_FIELD = Object.fromEntries(FUELS.map((f) => [normField(f.field), f]));
 

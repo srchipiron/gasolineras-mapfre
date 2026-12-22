@@ -33,7 +33,7 @@ import {
   enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, byBrand, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
-import { FUELS, fuelLabel } from '/shared/fuels.js';
+import { FUELS, fuelLabel, carburantesParaElegir } from '/shared/fuels.js';
 import {
   isBoostDay, percentFor, daysUntilBoost, programExpired, activePromos, combineOfficial, emptyOfficial, DEFAULT_PROGRAM,
   capStatus, waitAdvice, fuelEligible, isoDay,
@@ -1224,7 +1224,7 @@ function refreshTab(tab) {
 // ---------------------------------------------------------------- controles
 function fillFuelSelect(fuels) {
   const sel = $('#fuel');
-  const list = fuels?.length ? fuels : FUELS;
+  const list = carburantesParaElegir(state.settings.fuel, fuels?.length ? fuels : FUELS);
   sel.innerHTML = html`${list.map((f) => html`<option value="${f.key}">${f.label}</option>`)}`;
   if (!list.some((f) => f.key === state.settings.fuel)) state.settings.fuel = list[0].key;
 }

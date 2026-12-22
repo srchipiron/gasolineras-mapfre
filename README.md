@@ -10,7 +10,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 
 **Búsqueda**
 - Gasolineras cerca de tu ubicación (GPS) o de una dirección, ciudad o código postal.
-- Todos los carburantes del Ministerio: diésel, gasolina 95/98, premium, GLP, GNC, GNL, AdBlue, hidrógeno…
+- Carburantes: diésel, gasolina 95 y gasolina 98 (1.51.1: el resto no sale en la lista; si tu vehículo usa GLP u otro, ese también sale).
 - Radio de búsqueda de 2 a 50 km.
 - **Todas las gasolineras por defecto** (Alcampo, Petroprix, Plenoil…) con las adheridas marcadas con 🍀 y su precio con tréboles, para comparar de un vistazo. Filtros: «Solo Club MAPFRE» (con el tipo del mapa oficial), abiertas ahora y ocultar las de venta restringida (cooperativas y flotas).
 - Cuatro órdenes: precio con tréboles, precio en surtidor, **coste real** (incluye la gasolina que gastas en ir y volver) y distancia.

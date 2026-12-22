@@ -38,3 +38,24 @@ test('tope: importes guardados como texto (copias viejas) se suman como números
   ];
   assert.equal(capStatus('2026-12-21', log, DEFAULT_PROGRAM).day.used, 80);
 });
+
+// ---- Carburantes del desplegable (Javi, 22/12: «diésel y gasolina, como mucho 95 y 98») ----
+import { carburantesParaElegir, PRINCIPALES, A_PRINCIPAL, FUEL_BY_KEY } from '../shared/fuels.js';
+
+test('carburantes: solo diésel, gasolina 95 y gasolina 98', () => {
+  assert.deepEqual(carburantesParaElegir().map((f) => f.label), ['Diésel', 'Gasolina 95', 'Gasolina 98']);
+  assert.deepEqual(carburantesParaElegir('gasoleoA').map((f) => f.key), PRINCIPALES);
+});
+
+test('carburantes: si tu vehículo usa otro (GLP), también sale para no perderlo', () => {
+  assert.deepEqual(carburantesParaElegir('glp').map((f) => f.key), ['gasoleoA', 'g95e5', 'g98e5', 'glp']);
+});
+
+test('carburantes: lo parecido pasa a un principal que existe', () => {
+  assert.equal(A_PRINCIPAL.g98e10, 'g98e5');
+  for (const [de, a] of Object.entries(A_PRINCIPAL)) {
+    assert.ok(FUEL_BY_KEY[de], de);
+    assert.ok(PRINCIPALES.includes(a), a);
+  }
+  assert.equal(A_PRINCIPAL.glp, undefined, 'el GLP se respeta');
+});
