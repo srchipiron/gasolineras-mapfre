@@ -1437,6 +1437,7 @@ async function init() {
   }
   if (accion === 'repostaje') openRefuel(ctx, null);
   if (accion === 'ruta') selectTab('route');
+  if (accion === 'favoritas') selectTab('favorites'); // al tocar un aviso de precio
   checkAlerts(ctx);
   preguntarVuelta();
 }
