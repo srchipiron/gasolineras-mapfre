@@ -20,6 +20,9 @@ const LARGO = 16;
 const SAL = 'treboles-sync-v1';
 const VUELTAS = 150_000;
 
+/** Listas que se juntan por id (los repostajes) y dónde va lo borrado de cada una (ver public/js/store.js). */
+export const UNIONES = { 'gm.log.v1': 'gm.log.borrados.v1' };
+
 /** Ajustes que son de cada dispositivo y no viajan. */
 export const AJUSTES_DEL_DISPOSITIVO = ['lastLocation', 'installDismissed'];
 
@@ -106,12 +109,23 @@ export function huella(valor) {
  * @returns {{ data, ts, traer: string[], subir: boolean }} `traer`: claves que hay que escribir aquí; `subir`: si
  *   el servidor necesita la versión nueva.
  */
-export function mezclar(local, remoto) {
+export function mezclar(local, remoto, { uniones = {} } = {}) {
   const data = {};
   const ts = {};
   const traer = [];
   let subir = !remoto;
   const claves = new Set([...Object.keys(local.data ?? {}), ...Object.keys(remoto?.data ?? {})]);
+  // Listas que se juntan en vez de pisarse (los repostajes): si los dos dispositivos han apuntado algo, se quedan
+  // los dos. Lo borrado viaja en su lista de borrados para que no reaparezca.
+  const juntas = juntarListas(local, remoto, uniones);
+  for (const [k, v] of Object.entries(juntas)) {
+    claves.delete(k);
+    data[k] = v;
+    ts[k] = Math.max(local.ts?.[k] ?? 0, remoto?.ts?.[k] ?? 0);
+    const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    if (!igual(v, local.data?.[k])) traer.push(k);
+    if (!igual(v, remoto?.data?.[k])) subir = true;
+  }
   for (const k of claves) {
     const tl = local.ts?.[k] ?? 0;
     const tr = remoto?.ts?.[k] ?? 0;
@@ -128,6 +142,33 @@ export function mezclar(local, remoto) {
     }
   }
   return { data, ts, traer, subir };
+}
+
+/**
+ * Junta por `id` las listas de `uniones` ({ clave: claveDeBorrados }) cuando las dos partes tienen una. Para el mismo
+ * id gana la versión del lado cambiado más tarde; los ids de la lista de borrados (unión de las dos) se quitan.
+ */
+function juntarListas(local, remoto, uniones) {
+  const out = {};
+  if (!remoto) return out;
+  const lista = (v) => (Array.isArray(v) ? v : []);
+  for (const [k, kb] of Object.entries(uniones)) {
+    const L = local.data?.[k];
+    const R = remoto.data?.[k];
+    if (!Array.isArray(L) || !Array.isArray(R)) continue; // falta en un lado: gana el más reciente, como siempre
+    const borrados = [...new Set([...lista(local.data?.[kb]), ...lista(remoto.data?.[kb])])];
+    const fuera = new Set(borrados);
+    const localGana = (local.ts?.[k] ?? 0) >= (remoto.ts?.[k] ?? 0);
+    const [nuevo, viejo] = localGana ? [L, R] : [R, L];
+    const porId = new Map();
+    for (const e of [...viejo, ...nuevo]) if (e?.id != null) porId.set(e.id, e);
+    const sinId = nuevo.filter((e) => e?.id == null);
+    out[k] = [...porId.values(), ...sinId]
+      .filter((e) => !fuera.has(e?.id))
+      .sort((a, b) => String(b?.date ?? '').localeCompare(String(a?.date ?? '')));
+    if (borrados.length) out[kb] = borrados;
+  }
+  return out;
 }
 
 /** Cliente del servidor de sincronización (dos funciones de Supabase). `fetchFn` se cambia en las pruebas. */
@@ -161,7 +202,7 @@ export function crearServidor({ url = SYNC_URL, apiKey = SYNC_API_KEY, fetchFn =
  * @param {{ leer, guardar }} o.servidor
  * @returns {Promise<{ traer: string[], data: object, ts: object, subido: boolean }>}
  */
-export async function sincronizarUnaVez({ codigo, local, servidor }) {
+export async function sincronizarUnaVez({ codigo, local, servidor, uniones = UNIONES }) {
   const { id, clave } = await derivar(codigo);
   const blob = await servidor.leer(id);
   let remoto = null;
@@ -172,7 +213,7 @@ export async function sincronizarUnaVez({ codigo, local, servidor }) {
       throw new Error('No se pueden leer los datos guardados con este código');
     }
   }
-  const m = mezclar(local, remoto);
+  const m = mezclar(local, remoto, { uniones });
   if (m.subir) await servidor.guardar(id, await cifrar({ v: 1, guardado: new Date().toISOString(), data: m.data, ts: m.ts }, clave));
   return { traer: m.traer, data: m.data, ts: m.ts, subido: m.subir };
 }

@@ -434,8 +434,10 @@ table.prices { width: 100%; border-collapse: collapse; margin: 8px 0; font-varia
 .chart .dot.min { fill: var(--cheap); }
 .actions { margin-top: 10px; }
 /* Ficha: lo que más se usa en el coche, arriba del todo. */
-.quick-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
-.quick-actions .btn { min-height: 46px; justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.quick-actions { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 4px; }
+.quick-actions .btn { min-height: 46px; min-width: 0; justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+/* Móviles de 320 px: el tercer botón se salía de la ficha; ahí pueden partirse en dos líneas. */
+@media (max-width: 340px) { .quick-actions .btn { white-space: normal; font-size: 0.85rem; } }
 .quick-actions .btn.sel-fav { color: #a16207; border-color: #facc15; background: #fef9c3; }
 :root[data-theme="dark"] .quick-actions .btn.sel-fav { color: #fde68a; background: rgb(250 204 21 / 0.15); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .quick-actions .btn.sel-fav { color: #fde68a; background: rgb(250 204 21 / 0.15); } }

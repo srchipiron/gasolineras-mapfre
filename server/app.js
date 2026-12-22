@@ -327,7 +327,7 @@ export function createApp({
     const distanceKm = Math.round(cum[cum.length - 1] * 10) / 10;
     const stations = alongRoute(store.stations, polyline, {
       corridorKm,
-      fuel: fuelParam(body.fuel ? String(body.fuel) : null),
+      fuel: fuelParam(typeof body.fuel === 'string' ? body.fuel : null),
       publicOnly: body.public === 1 || body.public === true,
       limit: 1500,
     });
@@ -347,11 +347,11 @@ export function createApp({
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       clean.push({
         lat, lon,
-        nombre: String(e.nombre ?? '').slice(0, 120),
+        nombre: typeof e.nombre === 'string' ? e.nombre.slice(0, 120) : '',
         tipo: ['repsol', 'colaboradora'].includes(e.tipo) ? e.tipo : 'colaboradora',
-        direccion: String(e.direccion ?? '').slice(0, 200),
-        localidad: String(e.localidad ?? '').slice(0, 100),
-        ventajas: String(e.ventajas ?? '').slice(0, 300),
+        direccion: typeof e.direccion === 'string' ? e.direccion.slice(0, 200) : '',
+        localidad: typeof e.localidad === 'string' ? e.localidad.slice(0, 100) : '',
+        ventajas: typeof e.ventajas === 'string' ? e.ventajas.slice(0, 300) : '',
       });
     }
     const { matched, unmatched } = matchEntries(clean, store.stations);
@@ -401,14 +401,14 @@ export function createApp({
       if (!entries) throw new HttpError(404, 'Esta lista ya se recogió o ha caducado: vuelve a pulsar «Enviar a Tréboles» en el mapa oficial');
       return { entries };
     }
-    m = /^\/api\/stations\/([A-Za-z0-9]+)$/.exec(url.pathname);
+    m = /^\/api\/stations\/([A-Za-z0-9_-]{1,40})$/.exec(url.pathname); // «_» y «-»: ids de la reserva Excel
     if (m && (req.method === 'GET' || req.method === 'HEAD')) {
       requireData();
       const st = store.byId.get(m[1]);
       if (!st) throw new HttpError(404, 'Estación no encontrada');
       return { fecha: store.fecha, station: withPrev(st) };
     }
-    m = /^\/api\/history\/([A-Za-z0-9]+)$/.exec(url.pathname);
+    m = /^\/api\/history\/([A-Za-z0-9_-]{1,40})$/.exec(url.pathname);
     if (m && (req.method === 'GET' || req.method === 'HEAD')) {
       requireData();
       const st = store.byId.get(m[1]);
@@ -462,7 +462,14 @@ export function createApp({
 
   return async function handler(req, res) {
     const t0 = Date.now();
-    const url = new URL(req.url, 'http://localhost');
+    // Una ruta rara («//», «//[») no puede tumbar el servidor: se contesta 400 (auditoría 22/12).
+    let url;
+    try {
+      url = new URL(req.url, 'http://localhost');
+    } catch {
+      if (!res.headersSent) send(req, res, 400, '400 Dirección no válida', { 'Content-Type': MIME['.txt'] });
+      return;
+    }
     try {
       if (url.pathname === '/api/adheridas/captura' && (req.method === 'POST' || req.method === 'OPTIONS')) {
         const origin = req.headers.origin;

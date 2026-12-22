@@ -7,7 +7,7 @@ async function get(path, params = {}) {
   const res = await fetch(qs ? `${path}?${qs}` : path, { headers: { Accept: 'application/json' } });
   let body = {};
   try {
-    body = await res.json();
+    body = (await res.json()) ?? {};
   } catch {
     /* respuesta vacía */
   }

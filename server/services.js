@@ -44,14 +44,19 @@ export function createGeocoder({
   let blockedUntil = 0;
   let last = 0;
   let queue = Promise.resolve();
+  let enCola = 0;
+  // Más de 5 búsquedas esperando turno (unos 5 s) → van directas a Photon: un cliente que pide mil direcciones
+  // no deja a los demás esperando minutos (auditoría 22/12).
+  const MAX_COLA = 5;
   const throttle = () => {
+    enCola++;
     const p = queue.then(async () => {
       const wait = last + minIntervalMs - Date.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       last = Date.now();
     });
     queue = p.catch(() => {});
-    return p;
+    return p.finally(() => { enCola--; });
   };
   return {
     async search(q) {
@@ -61,7 +66,7 @@ export function createGeocoder({
       const opts = { headers: { 'User-Agent': USER_AGENT }, timeoutMs: 15000 };
       let results = null;
       let nominatimError = null;
-      if (Date.now() >= blockedUntil) {
+      if (Date.now() >= blockedUntil && enCola < MAX_COLA) {
         await throttle();
         try {
           results = parseNominatim(await fetchImpl(nominatimUrl(q, baseUrl), opts));
@@ -145,6 +150,9 @@ export function createHistory({ client, cacheDir, logger = console }) {
   }
   return {
     async forStation(station, days = 30, today = new Date()) {
+      // Sin municipio (estaciones de las copias de reserva) no hay a quién preguntar: antes eran 30 peticiones
+      // fallidas al Ministerio por cada ficha abierta, justo cuando está caído (auditoría 22/12).
+      if (!station.idMunicipio) return { series: [{ date: dayKey(today), prices: station.prices }], missingDays: days };
       const dates = [];
       for (let i = days; i >= 1; i--) {
         dates.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() - i));

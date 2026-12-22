@@ -163,7 +163,7 @@ export function normalizeOfficial(data) {
   out.source = typeof data.source === 'string' ? data.source : '';
   out.provinces = Array.isArray(data.provinces) ? data.provinces.filter((p) => /^\d{2}$/.test(p)) : [];
   for (const [id, v] of Object.entries(data.stations ?? {})) {
-    if (!/^[A-Za-z0-9]{1,20}$/.test(id)) continue;
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) continue; // «_» y «-»: ids de la reserva Excel
     out.stations[id] = {
       tipo: ['repsol', 'colaboradora', 'manual'].includes(v?.tipo) ? v.tipo : 'colaboradora',
       nombre: String(v?.nombre ?? '').slice(0, 120),
