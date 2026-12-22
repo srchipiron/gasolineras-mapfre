@@ -28,8 +28,7 @@ Sin XSS (se probaron cargas maliciosas en todos los datos guardados); `ADMIN_KEY
 limitados; ficheros estáticos sin salir de su carpeta; matemática de tréboles, semanas y cambios de hora correcta.
 
 ## Pendiente (propuestas, sin construir)
-- **Plan de ruta con varias paradas el mismo día**: cada parada cuenta los tréboles como si fuera la única del día
-  (el tope de 100 €/día se reparte mal). Cambia qué parada se elige: mejor como tarea aparte.
+- ~~Plan de ruta con varias paradas el mismo día~~: hecho en 1.51.0 (el tope se reparte entre las paradas).
 - **Tarjeta Repsol sin tope**: el código mira `rule.noCap`, pero nada lo pone. Que decida Javi si existe esa excepción.
 - Favoritas y vehículos se siguen sincronizando «gana el último cambio» (menos grave que los repostajes).
 - Hora de «ahora» del ETA en rutas (se cuenta desde el inicio de la ruta, no desde donde vas).
