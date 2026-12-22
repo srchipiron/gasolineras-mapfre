@@ -6,6 +6,7 @@
 // medio grado (unos 55 × 40 km) con sus gasolineras y los precios de ayer.
 
 import { haversineKm, bboxAround, inBbox } from './geo.js';
+import { precioDe } from './fuels.js';
 
 export const TESELA_GRADOS = 0.5;
 export const TESELAS_URL = 'https://raw.githubusercontent.com/srchipiron/gasolineras-mapfre/datos/teselas/';
@@ -13,7 +14,7 @@ export const TESELAS_URL = 'https://raw.githubusercontent.com/srchipiron/gasolin
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
 
 function passes(st, { fuel, publicOnly }) {
-  if (fuel && st.prices?.[fuel] == null) return false;
+  if (fuel && precioDe(st.prices, fuel) == null) return false;
   if (publicOnly && st.saleType === 'R') return false;
   return true;
 }

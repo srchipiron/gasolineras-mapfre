@@ -3,7 +3,7 @@
 import { brandStyle, brandWord } from '/shared/marcas.js';
 import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents, sinTreboles, nombreFrase } from './format.js';
 import { openStatus, closedNote } from '/shared/horario.js';
-import { FUELS, fuelLabel } from '/shared/fuels.js';
+import { FUELS, FUEL_BY_KEY, fuelLabel, claveDePrecio, GRADOS_GASOLINA } from '/shared/fuels.js';
 import {
   findRule, percentFor, effectivePrice, treblesFor, fuelEligible, eligibleAmount, isApprox, DEFAULT_PROGRAM,
 } from '/shared/treboles.js';
@@ -74,7 +74,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
         ${noteBadges(note)}
       </div>
       <div class="addr">${st.address} · ${st.locality}</div>
-      <div class="meta">${company
+      <div class="meta">${GRADOS_GASOLINA.includes(r.fuelKey) ? html`<b class="grado">${FUEL_BY_KEY[r.fuelKey].short}</b> · ` : ''}${company
         ? html`${where} · ${litres} L: el tercero paga ${eur(r.pumpCost)}`
         : html`${where} · ${litres} L: ${eur(r.totalCost)}${r.detourCost > 0.005 ? html` <span class="muted">(desvío ${eur(r.detourCost)})</span>` : ''}`}</div>
     </div>
@@ -351,7 +351,9 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
   const p = percentFor(rule, now);
   const status = openStatus(st.schedule, now);
   const ov = overrides[st.id];
-  const price = st.prices[fuel];
+  // Con «gasolina», la 95 o la 98 más barata de aquí.
+  const fuelKey = claveDePrecio(st.prices, fuel);
+  const price = fuelKey ? st.prices[fuelKey] : undefined;
   const eligible = fuelEligible(program, fuel);
   const rows = FUELS.filter((f) => st.prices[f.key] != null).map((f) => {
     const v = st.prices[f.key];
@@ -359,7 +361,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
       ? eurL(effectivePrice(v, p, program.trebolValue, { amountEur: v * litres, program }))
       : '—';
     const prev = st.prev?.[f.key];
-    return html`<tr class="${f.key === fuel ? 'sel' : ''}"><td>${f.label}</td><td>${eurL(v)} ${prev != null ? changeChip(Math.round((v - prev) * 1000) / 1000) : ''}</td><td>${withT}</td></tr>`;
+    return html`<tr class="${f.key === fuelKey ? 'sel' : ''}"><td>${f.label}</td><td>${eurL(v)} ${prev != null ? changeChip(Math.round((v - prev) * 1000) / 1000) : ''}</td><td>${withT}</td></tr>`;
   });
   // Carburantes que no están en la lista conocida
   for (const [k, v] of Object.entries(st.prices)) {
@@ -374,7 +376,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
     <span class="hero-mark" aria-hidden="true">${brandWord(st.brand)}</span>
     <div class="hero-top">
       <span class="hero-pill">${status.open === true ? '● ' : ''}${status.label}</span>
-      ${price != null ? html`<span class="hero-pill">⛽ ${fuelLabel(fuel)} · ${eurL(price)}</span>` : ''}
+      ${price != null ? html`<span class="hero-pill">⛽ ${fuelLabel(fuelKey ?? fuel)} · ${eurL(price)}</span>` : ''}
       ${vsAvg(price, areaAvg)}
       ${rule && eligible && p > 0 ? html`<span class="hero-pill lime">🍀 ${pct(p)}</span>` : ''}
     </div>
@@ -432,7 +434,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
       <tbody>${rows}</tbody>
     </table>
 
-    <h3>Evolución del precio (${fuelLabel(fuel)})</h3>
+    <h3>Evolución del precio (${fuelLabel(fuelKey ?? fuel)})</h3>
     <div id="history-chart" class="history"><p class="muted small">Cargando histórico…</p></div>
 
     <p class="small muted actions">Ir con otro navegador:</p>

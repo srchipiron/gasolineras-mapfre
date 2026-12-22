@@ -259,6 +259,14 @@ test('emparejar adheridas con campos que no son texto: se ignoran, sin error 500
   assert.equal(res.status, 200);
 });
 
+test('«gasolina»: el servidor da las que tienen 95 o 98, en cercanas y en ruta', async () => {
+  const { body } = await getJson('/api/stations?lat=40.4168&lon=-3.7038&radius=50&fuel=gasolina');
+  assert.ok(body.stations.length > 0);
+  assert.ok(body.stations.every((s) => s.prices.g95e5 != null || s.prices.g98e5 != null));
+  const solo95 = await getJson('/api/stations?lat=40.4168&lon=-3.7038&radius=50&fuel=g95e5');
+  assert.ok(body.stations.length >= solo95.body.stations.length);
+});
+
 test('una ruta mal formada («//[») contesta 400 y el servidor sigue vivo', async () => {
   const { connect } = await import('node:net');
   const respuesta = await new Promise((resolve, reject) => {

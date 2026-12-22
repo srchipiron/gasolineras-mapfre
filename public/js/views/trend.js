@@ -2,7 +2,7 @@
 
 import { html, raw, eurL } from '../format.js';
 import { lineChart } from '../chart.js';
-import { fuelLabel, FUELS } from '/shared/fuels.js';
+import { fuelLabel, FUELS, GASOLINA } from '/shared/fuels.js';
 
 const NF1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const cts = (delta) => `${NF1.format(Math.abs(Math.round(delta * 1000) / 10))} cts`;
@@ -57,7 +57,9 @@ export async function renderTrend(ctx) {
   const { state, api } = ctx;
   const el = document.getElementById('trend');
   if (!el) return;
-  const fuel = state.settings.fuel;
+  const elegido = state.settings.fuel;
+  // Con «gasolina», la tendencia es la de la 95 (la que más se vende).
+  const fuel = elegido === GASOLINA ? 'g95e5' : elegido;
   const province = mainProvince(state.nearby?.stations);
   if (!province || !FUELS.some((f) => f.key === fuel)) {
     el.innerHTML = '';
@@ -73,6 +75,6 @@ export async function renderTrend(ctx) {
       return;
     }
   }
-  if (state.settings.fuel !== fuel) return; // cambió mientras se descargaba
+  if (state.settings.fuel !== elegido) return; // cambió mientras se descargaba
   el.innerHTML = trendHtml(cache.data, { fuel, open });
 }
