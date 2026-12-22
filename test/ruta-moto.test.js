@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseTrack, shrinkTrack } from '../shared/track.js';
-import { planStops, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate } from '../shared/plan.js';
+import { planStops, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate } from '../shared/plan.js';
 import { cumulativeKm } from '../shared/geo.js';
 import { StationStore } from '../server/store.js';
 import { createHttpServer } from '../server/app.js';
@@ -198,4 +198,13 @@ test('el plan descarta las gasolineras cerradas cuando pasas', () => {
   const p = planStops(list, { ...o, isOpen: (r) => !r.station.closed });
   assert.equal(p.stops[0].r.station.id, 'abierta');
   assert.equal(p.closedSkipped, 1);
+});
+
+test('avisa de que parar es opcional solo si llegas sin parar', () => {
+  const plan = { ok: true, stops: [{}], emptyKm: 523 };
+  assert.equal(paradaOpcional(plan, 469), true);
+  assert.equal(paradaOpcional(plan, 600), false, 'sin parar no llegas');
+  assert.equal(paradaOpcional({ ...plan, stops: [] }, 469), false, 'sin paradas ya lo dice «No necesitas parar»');
+  assert.equal(paradaOpcional({ ...plan, ok: false }, 469), false);
+  assert.equal(paradaOpcional(null, 469), false);
 });

@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.49.1',
+    date: '2026-12-22',
+    changes: [
+      'En el plan de repostaje de una ruta, si llegas al final sin parar ahora lo dice: la parada que te propone es solo para llenar más barato, no porque te haga falta.',
+    ],
+  },
+  {
     version: '1.49.0',
     date: '2026-12-21',
     changes: [
