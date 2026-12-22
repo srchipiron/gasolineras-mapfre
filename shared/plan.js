@@ -35,8 +35,14 @@ function median(nums) {
  * @param {number} [o.startLitres] lo que llevas al salir (por defecto, lleno)
  * @param {(r) => number} [o.priceOf] precio que cuenta (por defecto r.effective)
  * @param {(r) => boolean} [o.isOpen] si estará abierta cuando pases (por defecto, si lo está ahora)
+ * @param {number} [o.capLeft] € que aún dan tréboles hoy (tope de 100 €/día y 300 €/semana). Con él, el tope se
+ *   reparte entre las paradas: si la primera lo agota, la segunda ya no da tréboles. Sin él, cada parada cuenta
+ *   los tréboles con `priceOf` como si fuera la única.
+ * @param {(r) => number} [o.pumpOf] precio de surtidor (con capLeft; por defecto r.price)
+ * @param {(r) => number} [o.rebateOf] parte del importe que vuelve en tréboles, p. ej. 0.03 (con capLeft; por
+ *   defecto r.percent / 100)
  */
-export function planStops(list, { totalKm, tankL, consumption, startKm = 0, startOffKm = 0, startLitres = null, priceOf = (r) => r.effective, isOpen = (r) => r.open !== false, stopPenalty = STOP_PENALTY, minFill = MIN_FILL } = {}) {
+export function planStops(list, { totalKm, tankL, consumption, startKm = 0, startOffKm = 0, startLitres = null, priceOf = (r) => r.effective, isOpen = (r) => r.open !== false, stopPenalty = STOP_PENALTY, minFill = MIN_FILL, capLeft = Infinity, pumpOf = (r) => r.price, rebateOf = (r) => (r.percent ?? 0) / 100 } = {}) {
   if (!(tankL > 0) || !(consumption > 0) || !(totalKm > 0)) return null;
   const perKm = consumption / 100;
   const reserve = tankL * (1 - RANGE_MARGIN);
@@ -54,44 +60,76 @@ export function planStops(list, { totalKm, tankL, consumption, startKm = 0, star
   const at = [startKm, ...cands.map(pos)];
   const detour = [startOffKm * ROAD_FACTOR, ...cands.map(off)];
   const depart = [fuel0, ...cands.map(() => tankL)];
-  const best = new Array(n + 1).fill(Infinity);
-  const prev = new Array(n + 1).fill(-1);
-  const arrive = new Array(n + 1).fill(0);
-  best[0] = 0;
+  const conTope = Number.isFinite(capLeft) && capLeft >= 0;
+  // Lo que cuesta llenar `fill` litros en la gasolinera r habiendo gastado ya `used` € del tope de tréboles hoy.
+  const parada = (r, fill, used) => {
+    if (!conTope) return { cost: fill * priceOf(r), used, capped: false };
+    const amount = fill * pumpOf(r);
+    const rate = rebateOf(r);
+    if (!(rate > 0)) return { cost: amount, used, capped: false };
+    if (r.rule?.noCap) return { cost: amount * (1 - rate), used, capped: false };
+    const eligible = Math.min(amount, Math.max(0, capLeft - used));
+    return { cost: amount - eligible * rate, used: used + eligible, capped: eligible < amount - 0.005 };
+  };
+  // Programación dinámica con «etiquetas»: en cada gasolinera se guardan los caminos que no son peores en coste
+  // y en tope gastado a la vez (uno más caro puede haber dejado tope para una parada adherida más adelante).
+  const MAX_ETIQUETAS = 8;
+  const labels = Array.from({ length: n + 1 }, () => []);
+  labels[0].push({ cost: 0, used: 0, arrive: fuel0, from: null, stop: null });
+  // Mientras se calcula una gasolinera, el mejor camino por cada euro de tope gastado; al acabar, solo los que no
+  // tienen otro más barato que haya gastado menos tope (como mucho MAX_ETIQUETAS).
+  const cerrar = (porEuro) => {
+    const todos = [...porEuro.values()].sort((x, y) => x.used - y.used || x.cost - y.cost);
+    const out = [];
+    let mejor = Infinity;
+    for (const e of todos) if (e.cost < mejor - 1e-9) { out.push(e); mejor = e.cost; }
+    return out.sort((x, y) => x.cost - y.cost).slice(0, MAX_ETIQUETAS);
+  };
   const legKm = (i, j) => at[j] - at[i] + detour[i] + detour[j];
   for (let j = 1; j <= n; j++) {
+    const porEuro = new Map();
     for (let i = 0; i < j; i++) {
-      if (best[i] === Infinity) continue;
+      if (!labels[i].length) continue;
       const left = depart[i] - legKm(i, j) * perKm;
       if (left < reserve || tankL - left < tankL * minFill) continue;
-      const c = best[i] + (tankL - left) * priceOf(cands[j - 1]) + stopPenalty;
-      if (c < best[j]) { best[j] = c; prev[j] = i; arrive[j] = left; }
+      for (const lab of labels[i]) {
+        const p = parada(cands[j - 1], tankL - left, lab.used);
+        const cost = lab.cost + p.cost + stopPenalty;
+        const clave = Math.round(p.used);
+        const ya = porEuro.get(clave);
+        if (!ya || cost < ya.cost) porEuro.set(clave, { cost, used: p.used, arrive: left, from: lab, stop: { k: j, cost: p.cost, capped: p.capped } });
+      }
     }
+    labels[j] = cerrar(porEuro);
   }
   // Llegada al final: lo que falta para llenar se valora al precio típico.
-  let end = -1, endCost = Infinity, endLeft = 0;
+  let endLab = null, endCost = Infinity, endLeft = 0;
   for (let i = 0; i <= n; i++) {
-    if (best[i] === Infinity) continue;
+    if (!labels[i].length) continue;
     const left = depart[i] - (totalKm - at[i] + detour[i]) * perKm;
     if (left < reserve) continue;
-    const c = best[i] + (tankL - left) * refPrice;
-    if (c < endCost - 1e-9) { endCost = c; end = i; endLeft = left; }
+    for (const lab of labels[i]) {
+      const c = lab.cost + (tankL - left) * refPrice;
+      if (c < endCost - 1e-9) { endCost = c; endLab = lab; endLeft = left; }
+    }
   }
 
   const rangeKm = (fuel0 - reserve) / perKm;
   const emptyKm = round1(startKm + rangeKm - detour[0]);
-  if (end === -1) {
+  if (!endLab) {
     // No se llega: hasta dónde se puede llegar encadenando paradas.
     let far = startKm + rangeKm;
-    for (let i = 1; i <= n; i++) if (best[i] < Infinity) far = Math.max(far, at[i] + (tankL - reserve) / perKm - detour[i]);
+    for (let i = 1; i <= n; i++) if (labels[i].length) far = Math.max(far, at[i] + (tankL - reserve) / perKm - detour[i]);
     return { ok: false, stops: [], emptyKm, rangeKm: round1(rangeKm), reachKm: round1(Math.min(far, totalKm)), endLitres: 0, cost: 0, litres: 0, refPrice, closedSkipped };
   }
   const path = [];
-  for (let k = end; k > 0; k = prev[k]) path.unshift(k);
-  const stops = path.map((k) => {
-    const r = cands[k - 1];
-    const fill = tankL - arrive[k];
-    return { r, km: round1(at[k]), arriveL: round1(arrive[k]), fillL: round1(fill), cost: fill * priceOf(r), price: priceOf(r) };
+  for (let lab = endLab; lab?.stop; lab = lab.from) path.unshift(lab);
+  const stops = path.map((lab) => {
+    const r = cands[lab.stop.k - 1];
+    const fill = tankL - lab.arrive;
+    const cost = lab.stop.cost;
+    // `price`: lo que te sale el litro en esta parada, con los tréboles que de verdad caben en el tope.
+    return { r, km: round1(at[lab.stop.k]), arriveL: round1(lab.arrive), fillL: round1(fill), cost, price: fill > 0 ? cost / fill : priceOf(r), capped: lab.stop.capped };
   });
   return {
     ok: true,

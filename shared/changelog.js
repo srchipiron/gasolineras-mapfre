@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.51.0',
+    date: '2026-12-22',
+    changes: [
+      'Plan de repostaje en ruta con varias paradas: el tope de tréboles del día (100 € al día y 300 € a la semana) ahora se reparte entre las paradas. Si la primera lo agota, la segunda ya no cuenta con tréboles y el plan puede mandarte a una más barata sin tréboles (o guardar el tope para la parada donde más rinde). Cada parada enseña el precio por litro que de verdad te sale, y si hoy ya has gastado parte del tope, el plan te dice cuánto te queda.',
+    ],
+  },
+  {
     version: '1.50.1',
     date: '2026-12-22',
     changes: [
