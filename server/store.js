@@ -157,7 +157,8 @@ export class StationStore {
     this.upgrading = (async () => {
       try {
         const live = await this.loadLive();
-        if (Date.parse(live.fetchedAt) > Date.parse(this.fetchedAt ?? 0)) {
+        // Mientras se bajaba (puede tardar minutos), el Ministerio puede haber vuelto: entonces no se pisa.
+        if (this.usingBackup && this.backupVia === 'github' && Date.parse(live.fetchedAt) > Date.parse(this.fetchedAt ?? 0)) {
           this.setData(live, live.fetchedAt);
           this.usingBackup = true;
           this.backupVia = live.via ?? 'geoportal';

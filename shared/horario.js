@@ -38,6 +38,7 @@ function parseIntervals(spec) {
   while ((m = re.exec(s))) {
     const start = toMin(m[1], m[2]);
     let end = toMin(m[3], m[4]);
+    if (end === 23 * 60 + 59) end = 1440; // «hasta las 23:59» = hasta medianoche (unas 180 gasolineras)
     if (end === start) end = start + 1440; // 00:00-00:00 → 24 h
     else if (end < start) end += 1440; // cruza la medianoche
     out.push([start, end]);
@@ -109,6 +110,24 @@ const hhmm = (min) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
+/**
+ * Cuándo cierra de verdad: si cierra a medianoche y al día siguiente abre a las 00:00, sigue abierta
+ * (p. ej. «L-V: 24H» el lunes cierra el sábado a medianoche, no hoy a las 00:00).
+ */
+function cierreLegible(week, wd, closes) {
+  let abs = closes;
+  for (let n = 0; n < 7 && abs % 1440 === 0; n++) {
+    const sig = week[(wd + abs / 1440) % 7].find(([s]) => s === 0);
+    if (!sig) break;
+    abs = abs - (abs % 1440) + sig[1];
+  }
+  const medianoche = abs % 1440 === 0;
+  const dias = medianoche ? abs / 1440 - 1 : Math.floor(abs / 1440);
+  const hora = medianoche ? 'a medianoche' : `a las ${hhmm(abs)}`;
+  if (dias <= 0) return hora;
+  return `${dias === 1 ? 'mañana' : `el ${DAY_NAMES[(wd + dias) % 7]}`} ${hora}`;
+}
+
 /** Estado legible: { open, label } p. ej. "Abierta · cierra a las 22:00". */
 export function openStatus(text, date = new Date()) {
   const week = parseSchedule(text);
@@ -123,13 +142,14 @@ export function openStatus(text, date = new Date()) {
     if (closes === null) {
       for (const [s, e] of week[(wd + 6) % 7]) if (e > 1440 && m + 1440 >= s && m + 1440 < e) closes = e - 1440;
     }
-    return { open: true, label: closes !== null ? `Abierta · cierra a las ${hhmm(closes)}` : 'Abierta' };
+    return { open: true, label: closes !== null ? `Abierta · cierra ${cierreLegible(week, wd, closes)}` : 'Abierta' };
   }
-  for (let i = 0; i < 7; i++) {
+  // Hasta 7 días: si solo abre un día a la semana y hoy ya ha cerrado, abre dentro de una semana.
+  for (let i = 0; i <= 7; i++) {
     const d = (wd + i) % 7;
     for (const [s] of week[d]) {
       if (i === 0 && s <= m) continue;
-      const when = i === 0 ? 'hoy' : i === 1 ? 'mañana' : `el ${DAY_NAMES[d]}`;
+      const when = i === 0 ? 'hoy' : i === 1 ? 'mañana' : i === 7 ? `el ${DAY_NAMES[d]} que viene` : `el ${DAY_NAMES[d]}`;
       return { open: false, label: `Cerrada · abre ${when} a las ${hhmm(s)}` };
     }
   }

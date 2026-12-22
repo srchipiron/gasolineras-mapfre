@@ -53,9 +53,18 @@ jobs:
             rm -rf "$dir"
             espera=$CADA_FALLO_S
             echo "::group::Vuelta $vuelta ($(date -u +%H:%M) UTC)"
-            if node scripts/copia-precios.mjs "$dir/estaciones.json" && node scripts/historial-precios.mjs "$dir" "$RUNNER_TEMP/historial"; then
-              # Teselas para el móvil (shared/cerca.js): si fallan, se publica igual la copia, sin ellas.
-              node scripts/teselas-precios.mjs "$dir" || echo "::warning::No se han podido hacer las teselas."
+            # Una vuelta con el Geoportal muy lento puede durar más que el margen: se corta 10 min después de `fin`
+            # (el trabajo tiene 20 de margen), para que «Lanzar la siguiente» llegue a ejecutarse.
+            if timeout "$(( fin + 600 - $(date +%s) ))" node scripts/copia-precios.mjs "$dir/estaciones.json" && node scripts/historial-precios.mjs "$dir" "$RUNNER_TEMP/historial"; then
+              # Teselas para el móvil (shared/cerca.js): si fallan, se publica la copia con las teselas de la vuelta
+              # anterior (sin esto, el empuje forzado las borraba de la rama datos y el móvil se quedaba sin ellas).
+              if ! node scripts/teselas-precios.mjs "$dir"; then
+                echo "::warning::No se han podido hacer las teselas: se dejan las anteriores."
+                rm -rf "$dir/teselas" "$dir/historial"
+                git fetch -q --depth 1 origin datos \
+                  && git --work-tree="$dir" checkout FETCH_HEAD -- teselas historial 2>/dev/null \
+                  || echo "::warning::Tampoco se han podido recuperar las teselas anteriores."
+              fi
               origen=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).origen)' "$dir/estaciones.json")
               (
                 cd "$dir" && git init -q -b datos &&

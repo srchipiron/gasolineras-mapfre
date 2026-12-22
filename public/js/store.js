@@ -7,6 +7,8 @@ export const KEYS = {
   settings: 'gm.settings.v1',
   favorites: 'gm.favorites.v1',
   log: 'gm.log.v1',
+  // ids de repostajes borrados: para que la sincronización no los traiga de vuelta desde otro dispositivo.
+  logBorrados: 'gm.log.borrados.v1',
   official: 'gm.official.v1',
   notes: 'gm.notes.v1',
   card: 'gm.card.v1',
@@ -176,6 +178,12 @@ export const saveTracks = (t) => write(KEYS.tracks, t);
 
 export const loadLog = () => read(KEYS.log, []);
 export const saveLog = (l) => write(KEYS.log, l);
+/** Apunta un repostaje borrado (como mucho los 500 últimos). */
+export function recordarBorrado(id) {
+  if (id == null) return;
+  const v = read(KEYS.logBorrados, []);
+  write(KEYS.logBorrados, [...new Set([...(Array.isArray(v) ? v : []), id])].slice(-500));
+}
 
 export function newId() {
   return (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`);

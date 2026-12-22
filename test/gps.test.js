@@ -50,6 +50,7 @@ test('los precios del día se aplican a la última copia: dirección de la copia
   const c = convertGps({ gasoleoA: leerCsv(GOA), g95e5: leerCsv(G95) }, ref, new Date('2026-12-09T12:00:00Z'), opts);
   assert.equal(c.fecha, '09/12/2026 00:31:00');
   assert.equal(c.fetchedAt, '2026-12-08T23:31:00.000Z', '00:31 peninsular en invierno = 23:31 UTC del día anterior');
+  assert.equal(c.updatedAt, '2026-12-09T00:31:00', 'hora de Madrid, como el Ministerio: el histórico lo apunta el día 9, no el 8');
   assert.deepEqual(c.stations.map((s) => s.id), ['9001', '9002'], 'sin precio, o dos en el mismo punto: fuera');
   assert.deepEqual(c.stations[0].prices, { gasoleoA: 1.619, g95e5: 1.479 }, 'el AdBlue y el precio viejo de la copia no se arrastran');
   assert.equal(c.stations[0].address, 'Calle 9001');
