@@ -20,8 +20,12 @@ const LARGO = 16;
 const SAL = 'treboles-sync-v1';
 const VUELTAS = 150_000;
 
-/** Listas que se juntan por id (los repostajes) y dónde va lo borrado de cada una (ver public/js/store.js). */
-export const UNIONES = { 'gm.log.v1': 'gm.log.borrados.v1' };
+/** Listas que se juntan por id (repostajes, favoritas y rutas propias) y dónde va lo borrado de cada una (ver public/js/store.js). */
+export const UNIONES = {
+  'gm.log.v1': 'gm.log.borrados.v1',
+  'gm.favorites.v1': 'gm.favorites.borrados.v1',
+  'gm.tracks.v1': 'gm.tracks.borrados.v1',
+};
 
 /** Ajustes que son de cada dispositivo y no viajan. */
 export const AJUSTES_DEL_DISPOSITIVO = ['lastLocation', 'installDismissed'];
@@ -145,28 +149,51 @@ export function mezclar(local, remoto, { uniones = {} } = {}) {
 }
 
 /**
+ * Lista de borrados: ids sueltos (borrado para siempre, como los repostajes de antes) o { id, at } (hora del borrado,
+ * para que una favorita que vuelves a añadir después no se quede borrada).
+ */
+export function horaDeBorrado(lista) {
+  const out = new Map();
+  for (const b of Array.isArray(lista) ? lista : []) {
+    const id = typeof b === 'object' && b ? b.id : b;
+    if (id == null) continue;
+    const at = typeof b === 'object' && b ? Number(b.at) || 0 : Infinity;
+    out.set(id, Math.max(out.get(id) ?? -Infinity, at));
+  }
+  return out;
+}
+
+/** Hora en que se añadió un elemento (favorita, ruta…), si la lleva. */
+const horaDeAlta = (e) => Number(e?.at) || Date.parse(e?.addedAt ?? '') || 0;
+
+/**
  * Junta por `id` las listas de `uniones` ({ clave: claveDeBorrados }) cuando las dos partes tienen una. Para el mismo
- * id gana la versión del lado cambiado más tarde; los ids de la lista de borrados (unión de las dos) se quitan.
+ * id gana la versión del lado cambiado más tarde; lo borrado en cualquiera de los dos (unión de las listas de
+ * borrados) se quita, salvo que se volviera a añadir después de borrarlo. Se respeta el orden del lado más reciente;
+ * los repostajes (con fecha), de más nuevo a más viejo.
  */
 function juntarListas(local, remoto, uniones) {
   const out = {};
   if (!remoto) return out;
-  const lista = (v) => (Array.isArray(v) ? v : []);
   for (const [k, kb] of Object.entries(uniones)) {
     const L = local.data?.[k];
     const R = remoto.data?.[k];
     if (!Array.isArray(L) || !Array.isArray(R)) continue; // falta en un lado: gana el más reciente, como siempre
-    const borrados = [...new Set([...lista(local.data?.[kb]), ...lista(remoto.data?.[kb])])];
-    const fuera = new Set(borrados);
+    const borrados = [...(Array.isArray(local.data?.[kb]) ? local.data[kb] : []), ...(Array.isArray(remoto.data?.[kb]) ? remoto.data[kb] : [])];
+    const fuera = horaDeBorrado(borrados);
     const localGana = (local.ts?.[k] ?? 0) >= (remoto.ts?.[k] ?? 0);
     const [nuevo, viejo] = localGana ? [L, R] : [R, L];
-    const porId = new Map();
-    for (const e of [...viejo, ...nuevo]) if (e?.id != null) porId.set(e.id, e);
-    const sinId = nuevo.filter((e) => e?.id == null);
-    out[k] = [...porId.values(), ...sinId]
-      .filter((e) => !fuera.has(e?.id))
-      .sort((a, b) => String(b?.date ?? '').localeCompare(String(a?.date ?? '')));
-    if (borrados.length) out[kb] = borrados;
+    const ids = new Set(nuevo.map((e) => e?.id).filter((id) => id != null));
+    let junta = [...nuevo, ...viejo.filter((e) => e?.id != null && !ids.has(e.id))]
+      .filter((e) => e?.id == null || !fuera.has(e.id) || horaDeAlta(e) > fuera.get(e.id));
+    if (junta.length && junta.every((e) => typeof e?.date === 'string')) {
+      junta = junta.sort((a, b) => b.date.localeCompare(a.date));
+    }
+    out[k] = junta;
+    if (borrados.length) {
+      // Sin repetidos (cada id con su hora más tardía); como mucho los 500 últimos.
+      out[kb] = [...fuera].map(([id, at]) => (at === Infinity ? id : { id, at })).slice(-500);
+    }
   }
   return out;
 }

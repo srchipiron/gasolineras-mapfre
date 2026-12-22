@@ -30,7 +30,7 @@ limitados; ficheros estáticos sin salir de su carpeta; matemática de tréboles
 ## Pendiente (propuestas, sin construir)
 - ~~Plan de ruta con varias paradas el mismo día~~: hecho en 1.51.0 (el tope se reparte entre las paradas).
 - **Tarjeta Repsol sin tope**: el código mira `rule.noCap`, pero nada lo pone. Que decida Javi si existe esa excepción.
-- Favoritas y vehículos se siguen sincronizando «gana el último cambio» (menos grave que los repostajes).
+- ~~Favoritas sincronizadas «gana el último cambio»~~: hecho en 1.52.1 (favoritas y rutas se juntan por id). Los vehículos van dentro de los ajustes y siguen así.
 - Hora de «ahora» del ETA en rutas (se cuenta desde el inicio de la ruta, no desde donde vas).
 - `/api/history` usa la fecha del servidor (UTC) para el punto de hoy entre las 00:00 y las 01:00/02:00.
 - Ficheros temporales `.tmp` con nombre fijo en `publish.js` y `tendencia.js`.

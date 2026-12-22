@@ -159,9 +159,14 @@ import { readFileSync } from 'node:fs';
 
 test('las listas que se juntan son las de la app (repostajes y sus borrados)', () => {
   const store = readFileSync(new URL('../public/js/store.js', import.meta.url), 'utf8');
-  assert.deepEqual(UNIONES, { 'gm.log.v1': 'gm.log.borrados.v1' });
-  assert.match(store, /log: 'gm\.log\.v1'/);
-  assert.match(store, /logBorrados: 'gm\.log\.borrados\.v1'/);
+  assert.deepEqual(UNIONES, {
+    'gm.log.v1': 'gm.log.borrados.v1',
+    'gm.favorites.v1': 'gm.favorites.borrados.v1',
+    'gm.tracks.v1': 'gm.tracks.borrados.v1',
+  });
+  for (const v of ['gm.log.v1', 'gm.log.borrados.v1', 'gm.favorites.v1', 'gm.favorites.borrados.v1', 'gm.tracks.v1', 'gm.tracks.borrados.v1']) {
+    assert.ok(store.includes(`'${v}'`), v);
+  }
 });
 
 test('repostajes apuntados en el móvil y en el PC antes de sincronizar: se quedan los dos', () => {
@@ -195,4 +200,30 @@ test('el mismo repostaje cambiado (confirmado) gana la versión más reciente; s
   const n = mezclar(igual, structuredClone(igual), { uniones: UNIONES });
   assert.deepEqual(n.traer, []);
   assert.equal(n.subir, false);
+});
+
+
+test('favoritas añadidas en el móvil y en el PC: se quedan todas, en el orden del más reciente', () => {
+  const movil = { data: { 'gm.favorites.v1': [{ id: 'a', at: 1 }, { id: 'b', at: 2 }] }, ts: { 'gm.favorites.v1': 100 } };
+  const pc = { data: { 'gm.favorites.v1': [{ id: 'a', at: 1 }, { id: 'c', at: 3 }] }, ts: { 'gm.favorites.v1': 200 } };
+  const m = mezclar(movil, pc, { uniones: UNIONES });
+  assert.deepEqual(m.data['gm.favorites.v1'].map((f) => f.id), ['a', 'c', 'b']);
+});
+
+test('una favorita quitada en un dispositivo no vuelve; si la vuelves a añadir después, sí se queda', () => {
+  const quitada = { data: { 'gm.favorites.v1': [], 'gm.favorites.borrados.v1': [{ id: 'a', at: 500 }] }, ts: { 'gm.favorites.v1': 500, 'gm.favorites.borrados.v1': 500 } };
+  const otro = { data: { 'gm.favorites.v1': [{ id: 'a', at: 100 }] }, ts: { 'gm.favorites.v1': 100 } };
+  assert.deepEqual(mezclar(quitada, otro, { uniones: UNIONES }).data['gm.favorites.v1'], []);
+  const vuelta = { data: { 'gm.favorites.v1': [{ id: 'a', at: 900 }] }, ts: { 'gm.favorites.v1': 900 } };
+  const m = mezclar(vuelta, quitada, { uniones: UNIONES });
+  assert.deepEqual(m.data['gm.favorites.v1'].map((f) => f.id), ['a']);
+  assert.deepEqual(m.data['gm.favorites.borrados.v1'], [{ id: 'a', at: 500 }]);
+});
+
+test('los borrados antiguos (solo el id) siguen valiendo para siempre', () => {
+  const a = { data: { 'gm.log.v1': [], 'gm.log.borrados.v1': ['x'] }, ts: { 'gm.log.v1': 10 } };
+  const b = { data: { 'gm.log.v1': [{ id: 'x', date: '2026-12-01', at: 99999 }] }, ts: { 'gm.log.v1': 5 } };
+  const m = mezclar(a, b, { uniones: UNIONES });
+  assert.deepEqual(m.data['gm.log.v1'], []);
+  assert.deepEqual(m.data['gm.log.borrados.v1'], ['x']);
 });
