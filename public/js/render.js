@@ -55,7 +55,14 @@ function companyPrice(r) {
     : html`<div class="gain none">0 🍀</div><div class="pump">surtidor ${eurL(r.price)}</div>`;
 }
 
-export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, markMode = false, note = null, company = false }) {
+/** Columna de precio con «Mejor para ti»: el litro real (tréboles y desvío ya aplicados) y, debajo, el surtidor. */
+function realPrice(r) {
+  return html`<div class="eff" title="Precio real del litro: surtidor${r.mapfre ? ' − tréboles' : ''} + ir y volver">${eurL(r.real)}</div>
+      <div class="pump real-lbl">real${r.mapfre ? ' 🍀' : ''}</div>
+      <div class="pump">surtidor ${eurL(r.price)}</div>`;
+}
+
+export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, markMode = false, note = null, company = false, real = false }) {
   const st = r.station;
   const bs = brandStyle(st.brand);
   const where = mode === 'route'
@@ -79,7 +86,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
         : html`${where} · ${litres} L: ${eur(r.totalCost)}${r.detourCost > 0.005 ? html` <span class="muted">(desvío ${eur(r.detourCost)})</span>` : ''}`}</div>
     </div>
     <div class="price">
-      ${company ? companyPrice(r) : html`<div class="eff">${eurL(r.effective)}</div>
+      ${company ? companyPrice(r) : real ? realPrice(r) : html`<div class="eff">${eurL(r.effective)}</div>
       ${r.mapfre ? html`<div class="pump">surtidor ${eurL(r.price)}</div>` : html`<div class="pump">sin tréboles</div>`}`}
       ${r.change ? changeChip(r.change) : ''}
       ${markMode ? html`<button type="button" class="btn small mark ${r.adherida ? 'on' : ''}" data-mark="${st.id}" aria-pressed="${r.adherida}">${r.adherida ? '✓ Adherida' : '＋ Adherida'}</button>` : ''}
@@ -119,7 +126,7 @@ export function closedAlt(r, what) {
 
 export function summaryHtml(s, {
   litres, fuel, program, capLeft = Infinity, onlyMapfre = false, officialCount = 0, comparison = null, tipo = 'all', radiusKm = null, enRuta = false,
-  company = false, companyCmp = null,
+  company = false, companyCmp = null, real = false,
 }) {
   if (!fuelEligible(program, fuel)) {
     return html`<p class="verdict bad">El ${fuelLabel(fuel)} no da tréboles en Club MAPFRE: la lista está ordenada por precio en surtidor.</p>
@@ -141,8 +148,8 @@ export function summaryHtml(s, {
         <span class="label">${title}</span>
         <strong>${brandTile(r.station.brand, 'xs')}${r.station.brand}</strong>
         <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}${closedNote(r.open)}</span>
-        <span class="big">${eurL(r.effective)}</span>
-        <span class="small">${r.mapfre ? html`surtidor ${eurL(r.price)} · ${pct(r.percent)} en tréboles` : 'precio en surtidor, sin tréboles'}</span>
+        <span class="big">${eurL(real ? r.real : r.effective)}${real ? html` <span class="real-lbl">real</span>` : ''}</span>
+        <span class="small">${r.mapfre ? html`surtidor ${eurL(r.price)} · ${pct(r.percent)} en tréboles` : html`surtidor ${eurL(r.price)}, sin tréboles`}</span>
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>
         ${closedAlt(closed, eurL(closed?.effective))}
       </button>`
@@ -169,7 +176,7 @@ export function summaryHtml(s, {
       ${o || !i ? card(o, outTitle, 'other', c.closedOut) : ''}
     </div>
     ${verdict}
-    <p class="small muted">Coste real = ${litres} L al precio con tréboles + el combustible de ir y volver a la gasolinera. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>
+    <p class="small muted">${real ? html`<b>Precio real</b> = surtidor − tréboles + el combustible de ir y volver, repartido entre tus ${litres} L. Así la más barata de verdad sale la primera. ` : ''}Coste real = ${litres} L al precio con tréboles + el combustible de ir y volver a la gasolinera. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>
     ${Number.isFinite(capLeft) && i && !i.rule?.noCap && capLeft < i.price * litres
       ? html`<p class="small warn">Hoy solo te quedan ${eur(capLeft)} con tréboles por el tope de 100 € al día y 300 € a la semana: los precios con tréboles ya lo tienen en cuenta.</p>`
       : ''}
@@ -263,7 +270,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
           ? html`Ahorras <b>${eur(rec.savingVsNearest)}</b> frente a la más cercana (${rec.nearest.station.brand}, ${km(rec.nearest.station.offRouteKm ?? rec.nearest.station.distanceKm)}).`
           : ''}
       ${rec.litroMasBarato
-        ? html`<span class="muted">El litro más barato está en <b>${rec.litroMasBarato.station.brand}</b> (${eurL(rec.litroMasBarato.effective)}, a ${km(rec.litroMasBarato.station.offRouteKm ?? rec.litroMasBarato.station.distanceKm)}), pero con el desvío te sale ${eur(rec.litroMasBarato.totalCost - b.totalCost)} más.</span>`
+        ? html`<span class="muted">El litro más barato en surtidor está en <b>${rec.litroMasBarato.station.brand}</b> (${eurL(rec.litroMasBarato.effective)}, a ${km(rec.litroMasBarato.station.offRouteKm ?? rec.litroMasBarato.station.distanceKm)}), pero con el desvío te sale ${eur(rec.litroMasBarato.totalCost - b.totalCost)} más.</span>`
         : rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next ? html`<span class="muted">${rec.next.station.brand} sale casi igual (${eur(rec.savingVsNext)} más).</span>` : ''}
       ${rec.cierraAntes ? html`<span class="muted">${rec.cierraAntes.station.brand} (${eur(rec.cierraAntes.totalCost)}) sale mejor, pero cierra antes de que llegues.</span>` : ''}`;
   }
@@ -274,7 +281,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     <button type="button" class="advise-main" data-open="${st.id}">
       <strong>${brandTile(st.brand, 'sm')}${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
       <span class="small">${st.address} · ${st.locality ?? ''} · ${where}${b.open === true ? ' · abierta' : ''}</span>
-      <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(rec.company ? b.price : b.effective)}</span>
+      <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(rec.company ? b.price : (b.real ?? b.effective))}${rec.company ? '' : html`<small class="real-lbl">real · surtidor ${eurL(b.price)}</small>`}</span>
     </button>
     ${sinTreboles(b) ? html`<p class="sin-treb-aviso">⚠️ <b>Aquí no ganas tréboles:</b> ${sinTreboles(b)}.</p>` : ''}
     <p class="small">${why}</p>

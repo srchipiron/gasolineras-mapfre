@@ -53,7 +53,9 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   const byId = new Map();
   let userMarker = null;
   let hl = null;
-  let current = { results: [], summary: null };
+  let current = { results: [], summary: null, real: false };
+  // Lo que pone el pin: con «Mejor para ti», el litro real (tréboles y desvío); si no, el litro con tréboles.
+  const precioPin = (r) => (current.real && r.real != null ? r.real : r.mapfre ? r.effective : r.price);
 
   // Para que el mapa se pueda leer, solo llevan etiqueta de precio las más
   // baratas; el resto es un punto de color. Con zoom cercano, todas.
@@ -81,7 +83,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
         iconAnchor: anchor,
       });
     }
-    const label = num3(r.mapfre ? r.effective : r.price);
+    const label = num3(precioPin(r));
     const { tile } = brandStyle(r.station.brand);
     const logo = tile ? `<img class="pin-logo" src="${esc(tile)}" alt="" decoding="async">` : '';
     return L.divIcon({
@@ -99,7 +101,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
     hl = null;
     const bestId = summary?.bestEffective?.station.id;
     const bestMapfreId = summary?.bestMapfre?.station.id;
-    const byPrice = results.slice().sort((a, b) => a.effective - b.effective);
+    const byPrice = results.slice().sort((a, b) => precioPin(a) - precioPin(b));
     const labelAll = map.getZoom() >= LABEL_ALL_ZOOM;
     // Se destaca la que te aconseja la app (según el modo); si no hay, las mejores.
     const recId = summary?.recommended?.station.id;
@@ -127,7 +129,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
       const { r, best, labelled, dy } = info[i];
       const m = L.marker([r.station.lat, r.station.lon], {
         icon: icon(r, summary, { best, labelled, dy }),
-        title: `${r.station.brand} · ${num3(r.mapfre ? r.effective : r.price)} €`,
+        title: `${r.station.brand} · ${num3(precioPin(r))} €${current.real ? ' (real, con el desvío)' : ''}`,
         riseOnHover: true,
         zIndexOffset: best ? 2000 : labelled ? 1000 - i : 0,
       });
@@ -143,9 +145,9 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   map.on('zoomend', () => drawMarkers());
 
   return {
-    showResults(results, summary, { center, radiusKm, fit = true } = {}) {
+    showResults(results, summary, { center, radiusKm, fit = true, real = false } = {}) {
       areaLayer.clearLayers();
-      current = { results, summary };
+      current = { results, summary, real };
       drawMarkers();
       if (center && radiusKm) {
         L.circle([center.lat, center.lon], {

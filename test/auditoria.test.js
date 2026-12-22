@@ -100,3 +100,14 @@ test('«Te aconsejo» nombra la del litro más barato cuando pierde por el desv�
   assert.equal(rec.litroMasBarato.station.id, 'ALCAMPO');
   assert.equal(recommend([r('A', 1.24, 49), r('B', 1.25, 50)]).litroMasBarato, null, 'si la aconsejada ya es la más barata, nada');
 });
+
+test('precio real del litro: surtidor − tréboles + desvío repartido entre los litros', async () => {
+  const { enrich, recommend } = await import('../shared/ranking.js');
+  const st = (id, km, p) => ({ id, brand: id, lat: 0, lon: 0, distanceKm: km, prices: { gasoleoA: p }, schedule: 'L-D: 24H' });
+  const list = enrich([st('CERCA', 0.3, 1.249), st('LEJOS', 5, 1.230)], { fuel: 'gasoleoA', litres: 40, consumption: 6 });
+  for (const r of list) assert.ok(Math.abs(r.real - r.totalCost / 40) < 1e-9);
+  const lejos = list.find((r) => r.station.id === 'LEJOS');
+  assert.ok(lejos.real > lejos.price, 'el desvío sube el litro real');
+  assert.equal(recommend(list).best.station.id, 'CERCA', 'la más barata de verdad es la de cerca');
+  assert.equal(recommend(list).litroMasBarato.station.id, 'LEJOS');
+});
