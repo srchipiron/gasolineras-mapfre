@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.50.0',
+    date: '2026-12-22',
+    changes: [
+      'Nuevo en Favoritas: «🔔 Avísame aunque no abra la app». En Android, con la app instalada, el móvil mira tus favoritas cada pocas horas y te manda una notificación si alguna baja de tu precio objetivo (con los tréboles del día ya descontados). Tocarla abre Favoritas. Solo se descargan precios: no se envía nada tuyo a ningún sitio.',
+    ],
+  },
+  {
     version: '1.49.1',
     date: '2026-12-22',
     changes: [

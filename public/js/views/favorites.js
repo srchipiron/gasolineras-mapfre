@@ -7,6 +7,71 @@ import { haversineKm } from '/shared/geo.js';
 import { fuelLabel } from '/shared/fuels.js';
 import { saveFavorites } from '../store.js';
 import { brandTile } from '../render.js';
+import { soportado, guardarConfig, activar, desactivar, probar } from '../avisos.js';
+
+// Avisos con la app cerrada: se activan en cada móvil (no se sincroniza).
+export const AVISOS_KEY = 'gm.avisos.v1';
+const avisosActivos = () => { try { return localStorage.getItem(AVISOS_KEY) === '1'; } catch { return false; } };
+const recordarAvisos = (on) => { try { if (on) localStorage.setItem(AVISOS_KEY, '1'); else localStorage.removeItem(AVISOS_KEY); } catch { /* nada */ } };
+const MOTIVOS = {
+  'no-soportado': 'Este navegador no deja avisar con la app cerrada. Te avisamos al abrirla.',
+  'sin-notificaciones': 'Sin permiso para notificaciones no se puede. Actívalo en los ajustes del navegador para esta web.',
+  'sin-instalar': 'Hace falta tener la app instalada (Ajustes → Instalar la app) y usarla un poco: Android solo deja revisar en segundo plano a las apps instaladas.',
+};
+
+/** Guarda lo que revisará el service worker (si los avisos están activos en este móvil). */
+function actualizarAvisos(ctx, byId) {
+  if (!avisosActivos() || !soportado()) return;
+  const { state } = ctx;
+  guardarConfig({ favorites: state.favorites, byId, settings: state.settings, activo: true }).catch(() => {});
+}
+
+function pintarAvisos(ctx, byId) {
+  const box = document.getElementById('avisos-fondo');
+  if (!box) return;
+  const conObjetivo = ctx.state.favorites.some((f) => f.target != null);
+  if (!soportado()) {
+    box.innerHTML = html`<p class="small muted">🔔 Los avisos de precio salen al abrir la app. (Con la app cerrada solo se puede en Android, con la app instalada.)</p>`;
+    return;
+  }
+  const on = avisosActivos();
+  box.innerHTML = on
+    ? html`<div class="avisos-card on"><p><b>🔔 Avisos con la app cerrada: activados</b><br><span class="small">Cada pocas horas el móvil mira tus favoritas y te manda una notificación si alguna baja de tu precio.${conObjetivo ? '' : ' Pon un precio en «Avisar si baja de» para que tenga algo que vigilar.'}</span></p>
+        <div class="row wrap"><button type="button" class="btn small" data-avisos="probar">Probar ahora</button><button type="button" class="btn small" data-avisos="off">Desactivar</button></div>
+        <p class="small muted" id="avisos-estado" role="status"></p></div>`
+    : html`<div class="avisos-card"><p><b>🔔 Avísame aunque no abra la app</b><br><span class="small">Una notificación cuando una favorita baje de tu precio. El móvil lo mira solo cada pocas horas (cuando Android le deja).</span></p>
+        <button type="button" class="btn small primary" data-avisos="on">Activar avisos</button>
+        <p class="small muted" id="avisos-estado" role="status"></p></div>`;
+  const estado = (t) => { const el = box.querySelector('#avisos-estado'); if (el) el.textContent = t; };
+  box.querySelector('[data-avisos="on"]')?.addEventListener('click', async () => {
+    const r = await activar().catch((e) => e.message);
+    if (r !== 'ok') { estado(MOTIVOS[r] ?? `No se pudo: ${r}`); return; }
+    recordarAvisos(true);
+    actualizarAvisos(ctx, byId);
+    ctx.toast('🔔 Avisos activados');
+    pintarAvisos(ctx, byId);
+  });
+  box.querySelector('[data-avisos="off"]')?.addEventListener('click', async () => {
+    await desactivar();
+    recordarAvisos(false);
+    await guardarConfig({ favorites: [], byId: new Map(), settings: ctx.state.settings, activo: false }).catch(() => {});
+    pintarAvisos(ctx, byId);
+  });
+  box.querySelector('[data-avisos="probar"]')?.addEventListener('click', async () => {
+    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') {
+      estado(MOTIVOS['sin-notificaciones']);
+      return;
+    }
+    estado('Mirando los precios…');
+    try {
+      await guardarConfig({ favorites: ctx.state.favorites, byId, settings: ctx.state.settings, activo: true });
+      const n = await probar();
+      estado(n ? `Listo: ${n} ${n === 1 ? 'aviso' : 'avisos'} enviados.` : 'Funciona. Ahora mismo ninguna favorita está por debajo de tu precio (o ya te avisó a ese precio).');
+    } catch (e) {
+      estado(/permission/i.test(e.message) ? MOTIVOS['sin-notificaciones'] : e.message);
+    }
+  });
+}
 
 // Precios de las favoritas: se reutilizan unos minutos para no pedirlos en cada repintado.
 let cache = { key: null, stations: null, at: 0 };
@@ -128,6 +193,8 @@ export async function renderFavorites(ctx) {
     li.addEventListener('click', (e) => { if (!e.target.closest('input, label, button')) open(); });
     li.querySelector('[data-open]')?.addEventListener('keydown', (e) => e.key === 'Enter' && open());
   });
+  pintarAvisos(ctx, byId);
+  actualizarAvisos(ctx, byId);
   list.querySelectorAll('[data-target]').forEach((inp) =>
     inp.addEventListener('change', () => {
       const v = inp.value === '' ? null : Number(String(inp.value).replace(',', '.'));
@@ -152,6 +219,7 @@ export async function checkAlerts(ctx) {
   if (!withTarget.length) return;
   try {
     const byId = await currentResults(ctx);
+    actualizarAvisos(ctx, byId);
     const hits = withTarget
       .map((f) => ({ f, r: byId.get(f.id) }))
       .filter(({ f, r }) => r && r.effective <= f.target);
