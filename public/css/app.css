@@ -1222,3 +1222,11 @@ html { -webkit-tap-highlight-color: transparent; }
   .controls:not(.filtros-abiertos) .freshness > span:not(:first-child):not(.warn) { display: none; }
   .filtros-btn:active { transform: scale(0.98); }
 }
+
+/* ---------- avisos de precio con la app cerrada (1.50.0) ---------- */
+#avisos-fondo { margin-top: 12px; }
+.avisos-card { padding: 12px 14px; border-radius: 20px; border: 1px dashed var(--line); background: var(--surface); }
+.avisos-card.on { border-style: solid; border-color: var(--accent); }
+.avisos-card p { margin: 0 0 10px; line-height: 1.4; }
+.avisos-card p:last-child { margin: 8px 0 0; }
+.avisos-card p:last-child:empty { display: none; }

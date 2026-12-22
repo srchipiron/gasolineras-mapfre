@@ -52,6 +52,13 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **Estudio de funciones (jefe, 22/12/2026)**, mirando GasAll, GasofApp, KilGas, HispaFuel, FuelMaps y Android Auto:
+  - ~~Avisos de bajada de precio con la app cerrada~~ (1.50.0: Android instalada; ninguna de las apps mirada lo tiene).
+  - Widget en la pantalla de inicio (GasAll, KilGas, HispaFuel): una PWA no puede tenerlo en Android ni en iPhone. Lo más parecido ya existe (accesos directos del icono). No.
+  - Android Auto: no admite webs; Google Maps ya enseña precios. No.
+  - «Qué día de la semana sale más barato» con nuestro histórico de 14 días por gasolinera: cuando haya 4-6 semanas de datos (rama `datos`), estudiar si hay un patrón real antes de enseñarlo.
+  - Puntos de recarga eléctrica y AdBlue (FuelMaps): el Ministerio no los da en la misma fuente; fuera del objetivo (tréboles).
+
 - ~~Plan de repostaje y «Mis rutas»: botones y hora de salida pequeños~~ (1.20.3 y 1.20.4).
 - (Hecho: la app avisa cuando la oferta ha caducado —cabecera «puede haber caducado»— y el workflow «Avisos» abre una incidencia
   14 días antes del 31/12.)

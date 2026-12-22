@@ -1,6 +1,8 @@
 // Service worker: la app funciona sin conexión con los últimos datos vistos.
 
-const VERSION = 'v85';
+importScripts('/js/avisos-fondo.js'); // avisos de precio con la app cerrada
+
+const VERSION = 'v86';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
@@ -20,6 +22,8 @@ const SHELL = [
   '/js/recientes.js',
   '/js/vuelta.js',
   '/js/filtros.js',
+  '/js/avisos-fondo.js',
+  '/js/avisos.js',
   '/js/render.js',
   '/js/store.js',
   '/js/pump.js',
@@ -110,7 +114,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== API_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== API_CACHE && k !== self.AvisosFondo.AVISOS_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -152,4 +156,33 @@ self.addEventListener('fetch', (event) => {
       return cached || network;
     }),
   );
+});
+
+// ---- Avisos de precio con la app cerrada (public/js/avisos-fondo.js) ----
+const mostrarAviso = (a) => self.registration.showNotification(a.titulo, {
+  body: a.texto, tag: `precio-${a.id}`, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+  data: { url: '/?accion=favoritas' },
+});
+const revisarAvisos = () => self.AvisosFondo.revisarEnFondo({ caches, fetch: (u, o) => fetch(u, o), mostrar: mostrarAviso });
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === self.AvisosFondo.ETIQUETA) event.waitUntil(revisarAvisos().catch(() => {}));
+});
+
+// «Probar ahora» desde Ajustes de los avisos: revisa en el momento y contesta cuántos avisos ha dado.
+self.addEventListener('message', (event) => {
+  if (event.data?.tipo !== 'revisar-avisos') return;
+  event.waitUntil(revisarAvisos()
+    .then((avisos) => event.source?.postMessage({ tipo: 'avisos-revisados', n: avisos.length }))
+    .catch((e) => event.source?.postMessage({ tipo: 'avisos-revisados', error: e.message })));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url ?? '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ws) => {
+    const w = ws.find((c) => new URL(c.url).origin === self.location.origin);
+    if (w) { w.navigate(url).catch(() => {}); return w.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
