@@ -26,6 +26,12 @@
     return fav.pctNormal ?? 0;
   }
 
+  // Como precioDe de shared/fuels.js (este fichero no puede importar módulos): «gasolina» = la 95 o la 98 más barata.
+  const precioDe = (prices, fuel) => {
+    if (fuel !== 'gasolina') return prices?.[fuel];
+    const v = ['g95e5', 'g98e5'].map((k) => prices?.[k]).filter((x) => x != null);
+    return v.length ? Math.min(...v) : undefined;
+  };
   const euros = (n) => `${n.toFixed(3).replace('.', ',')} €`;
 
   /**
@@ -41,7 +47,7 @@
       if (fav.target == null) continue;
       const tesela = teselas[claveTesela(fav.lat, fav.lon)];
       const st = tesela?.stations?.find((s) => s.id === fav.id);
-      const precio = st?.prices?.[config.fuel];
+      const precio = precioDe(st?.prices, config.fuel);
       if (precio == null) continue;
       const pct = pctDelDia(fav, iso);
       const efectivo = Math.round(precio * (1 - (pct / 100) * (config.trebolValue ?? 1)) * 1000) / 1000;

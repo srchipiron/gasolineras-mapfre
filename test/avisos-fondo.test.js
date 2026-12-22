@@ -101,3 +101,11 @@ test('el service worker carga los avisos y no borra su caché al actualizarse', 
   assert.match(sw, /addEventListener\('periodicsync'/);
   assert.match(sw, /addEventListener\('notificationclick'/);
 });
+
+test('con «gasolina», el aviso mira la 95 o la 98, la más barata', () => {
+  const t = (prices) => ({ [AF.claveTesela(40.42, -3.7)]: { stations: [{ id: '1', prices } ] } });
+  const cfg = { ...config, fuel: 'gasolina' };
+  assert.equal(AF.revisar(cfg, t({ g98e5: 1.44 }), {}, dia(2026, 12, 22)).avisos.length, 1, 'solo 98');
+  assert.equal(AF.revisar(cfg, t({ g95e5: 1.5, g98e5: 1.44 }), {}, dia(2026, 12, 22)).avisos[0].efectivo, 1.397);
+  assert.equal(AF.revisar(cfg, t({ gasoleoA: 1.3 }), {}, dia(2026, 12, 22)).avisos.length, 0, 'sin gasolina, nada');
+});

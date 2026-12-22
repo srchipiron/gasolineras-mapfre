@@ -85,7 +85,7 @@ export const DEFAULT_SETTINGS = {
   program: cloneProgram(),
   overrides: {}, // { idEstacion: 'in' | 'out' }
   markMode: false, // botón rápido para marcar adheridas en la lista
-  settingsVersion: 5,
+  settingsVersion: 6,
   vehicles: [], // perfiles de vehículo (ver shared/vehiculos.js)
   vehicleId: null,
   lastLocation: null, // { lat, lon, label }
@@ -124,12 +124,12 @@ export function loadSettings() {
     s.companyRouteSort = 'treboles';
     s.settingsVersion = 4;
   }
-  // Versión 5: solo diésel y gasolina 95/98 en la app. Lo parecido pasa a ellos (98 E10 → 98, diésel premium →
-  // diésel…); el GLP, el GNC y demás se respetan.
-  if (s.settingsVersion < 5) {
+  // Versiones 5 y 6: solo diésel y «gasolina» (la 95 o la 98, la más barata). Lo parecido pasa a ellos (98 E10 →
+  // gasolina, diésel premium → diésel…); el GLP, el GNC y demás se respetan.
+  if (s.settingsVersion < 6) {
     if (A_PRINCIPAL[s.fuel]) s.fuel = A_PRINCIPAL[s.fuel];
     for (const v of s.vehicles ?? []) if (A_PRINCIPAL[v?.fuel]) v.fuel = A_PRINCIPAL[v.fuel];
-    s.settingsVersion = 5;
+    s.settingsVersion = 6;
   }
   return s;
 }

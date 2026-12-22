@@ -1,9 +1,10 @@
 // Búsquedas espaciales sobre la lista de estaciones.
 
 import { bboxOfPolyline, inBbox, cumulativeKm, distanceToPolyline } from '../shared/geo.js';
+import { precioDe } from '../shared/fuels.js';
 
 function passes(st, { fuel, publicOnly }) {
-  if (fuel && st.prices[fuel] == null) return false;
+  if (fuel && precioDe(st.prices, fuel) == null) return false;
   if (publicOnly && st.saleType === 'R') return false;
   return true;
 }

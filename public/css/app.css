@@ -317,6 +317,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 .info { min-width: 0; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .addr, .meta { font-size: 0.83rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta .grado { color: var(--text); font-weight: 650; }
 .price { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .price .eff { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .price .pump { font-size: 0.75rem; color: var(--muted); }
@@ -1112,6 +1113,7 @@ select option:checked { background-color: var(--surface-2); }
 .best-strip-btn .km { font-weight: 500; }
 .best-strip-btn strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .best-strip-btn .pr { font-weight: 800; font-size: 1.15rem; flex: none; }
+.best-strip-btn .pr .grado-pr { display: block; font-size: 0.72rem; font-weight: 650; color: var(--muted); text-align: right; }
 @media (min-width: 900px) { .best-strip { display: none !important; } }
 
 /* ---------- sincronizar entre dispositivos ---------- */

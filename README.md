@@ -10,7 +10,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 
 **Búsqueda**
 - Gasolineras cerca de tu ubicación (GPS) o de una dirección, ciudad o código postal.
-- Carburantes: diésel, gasolina 95 y gasolina 98 (1.51.1: el resto no sale en la lista; si tu vehículo usa GLP u otro, ese también sale).
+- Carburantes: diésel y «gasolina» (1.52.0): con gasolina, en cada gasolinera cuenta la 95 o la 98, la más barata (te dice cuál), así no se pierde ninguna que solo tenga una de las dos. Si tu vehículo usa GLP u otro, ese también sale.
 - Radio de búsqueda de 2 a 50 km.
 - **Todas las gasolineras por defecto** (Alcampo, Petroprix, Plenoil…) con las adheridas marcadas con 🍀 y su precio con tréboles, para comparar de un vistazo. Filtros: «Solo Club MAPFRE» (con el tipo del mapa oficial), abiertas ahora y ocultar las de venta restringida (cooperativas y flotas).
 - Cuatro órdenes: precio con tréboles, precio en surtidor, **coste real** (incluye la gasolina que gastas en ir y volver) y distancia.

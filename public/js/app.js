@@ -33,7 +33,7 @@ import {
   enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, byBrand, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
-import { FUELS, fuelLabel, carburantesParaElegir } from '/shared/fuels.js';
+import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
 import {
   isBoostDay, percentFor, daysUntilBoost, programExpired, activePromos, combineOfficial, emptyOfficial, DEFAULT_PROGRAM,
   capStatus, waitAdvice, fuelEligible, isoDay,
@@ -1141,7 +1141,7 @@ function openDetail(st) {
       dlg.close();
       openRefuel(ctx, st);
     } else if (action === 'share') {
-      const text = `${st.brand} · ${st.address}, ${st.locality}: ${fuelLabel(s.fuel)} a ${eurL(st.prices[s.fuel])}`;
+      const text = `${st.brand} · ${st.address}, ${st.locality}: ${fuelLabel(claveDePrecio(st.prices, s.fuel) ?? s.fuel)} a ${eurL(precioDe(st.prices, s.fuel))}`;
       const url = `https://www.google.com/maps/search/?api=1&query=${st.lat},${st.lon}`;
       try {
         if (navigator.share) await navigator.share({ title: st.brand, text, url });
@@ -1158,9 +1158,10 @@ function openDetail(st) {
     let servidor = [], github = [], fallos = 0, error = null;
     const pintar = () => {
       if (token !== historyToken || !box.isConnected) return;
-      const pts = juntarSeries(servidor, github).map((p) => ({ date: p.date, value: p.prices[s.fuel] ?? null }));
+      const clave = claveDePrecio(st.prices, s.fuel) ?? s.fuel; // con «gasolina», la de hoy (95 o 98) en toda la serie
+      const pts = juntarSeries(servidor, github).map((p) => ({ date: p.date, value: p.prices[clave] ?? null }));
       const c = cambioSemana(pts);
-      box.innerHTML = lineChart(pts, { label: `Histórico de ${fuelLabel(s.fuel)}` }) + (c
+      box.innerHTML = lineChart(pts, { label: `Histórico de ${fuelLabel(clave)}` }) + (c
         ? html`<p class="small ${c.delta < -0.0005 ? 'ok-text' : c.delta > 0.0005 ? 'warn' : 'muted'}">${Math.abs(c.delta) < 0.0005
           ? `Lleva ${c.dias} ${c.dias === 1 ? 'día' : 'días'} al mismo precio.`
           : `${c.delta < 0 ? 'Ha bajado' : 'Ha subido'} ${(Math.abs(c.delta) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })} cts en ${c.dias === 1 ? 'un día' : `${c.dias} días`}.`}</p>`.value
@@ -1224,7 +1225,7 @@ function refreshTab(tab) {
 // ---------------------------------------------------------------- controles
 function fillFuelSelect(fuels) {
   const sel = $('#fuel');
-  const list = carburantesParaElegir(state.settings.fuel, fuels?.length ? fuels : FUELS);
+  const list = carburantesParaElegir(state.settings.fuel);
   sel.innerHTML = html`${list.map((f) => html`<option value="${f.key}">${f.label}</option>`)}`;
   if (!list.some((f) => f.key === state.settings.fuel)) state.settings.fuel = list[0].key;
 }
