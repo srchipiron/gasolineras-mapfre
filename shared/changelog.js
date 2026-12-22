@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.53.1',
+    date: '2026-12-22',
+    changes: [
+      'Fuera la tarjeta «La más barata de cada marca» (cerca y en ruta): con «Te aconsejo» y la lista por precio real ya no aportaba y sus precios, sin el desvío, no cuadraban con los de la lista.',
+    ],
+  },
+  {
     version: '1.53.0',
     date: '2026-12-22',
     changes: [
