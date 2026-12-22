@@ -1221,3 +1221,10 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Precio con tréboles debajo del de surtidor */
 .price .pump.tre { color: var(--accent); font-weight: 700; }
 .advise-main .big .tre-lbl { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0; text-align: right; opacity: 0.9; margin-top: 2px; }
+
+/* Descuentos por marca (Ajustes) */
+.dtos { list-style: none; padding: 0; margin: 6px 0; }
+.dtos li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.dtos li .btn { margin-left: auto; }
+.dto-add { align-items: flex-end; gap: 8px; }
+.dto-add .field { flex: 1 1 120px; min-width: 0; }

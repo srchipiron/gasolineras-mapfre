@@ -17,6 +17,7 @@ import { IDA_KEY } from '../vuelta.js';
 import { AVISOS_KEY } from './favorites.js';
 import { abrirBienvenida } from '../bienvenida.js';
 import { carburantesParaElegir } from '/shared/fuels.js';
+import { limpiarDescuentos, MAX_CTS } from '/shared/descuentos.js';
 import { CHANGELOG, APP_VERSION, versionStatus } from '/shared/changelog.js';
 import { VEHICLE_ICONS, addVehicle, updateVehicle, removeVehicle, selectVehicle } from '/shared/vehiculos.js';
 
@@ -313,6 +314,15 @@ export function renderSettings(ctx) {
 
     ${Object.keys(s.overrides).length ? html`<p class="small"><button type="button" class="btn small" id="clear-overrides">Borrar mis marcas manuales</button></p>` : ''}
 
+    <h3 id="descuentos">Descuentos por marca</h3>
+    <p class="small muted">Si en alguna cadena te descuentan por litro (p. ej. Alcampo con la tarjeta del Club), apúntalo y el orden de «Mejor para ti» lo tendrá en cuenta. El precio grande sigue siendo el del surtidor; debajo sale 💳 con lo que pagas tú. En las adheridas, Club MAPFRE no se suma a otros descuentos: cuenta el que más te ahorra.</p>
+    ${(s.descuentosMarca ?? []).length ? html`<ul class="dtos">${s.descuentosMarca.map((d, i) => html`<li><b>${d.marca}</b> · −${String(d.cts).replace('.', ',')} cts/L <button type="button" class="btn small" data-dto-del="${i}" aria-label="Quitar el descuento de ${d.marca}">✕</button></li>`)}</ul>` : ''}
+    <div class="row wrap dto-add" id="dto-add">
+      <label class="field"><span>Marca</span><input name="marca" maxlength="40" placeholder="Alcampo" autocomplete="off"></label>
+      <label class="field"><span>Céntimos por litro</span><input name="cts" type="number" min="0.1" max="${MAX_CTS}" step="0.1" inputmode="decimal" placeholder="3"></label>
+      <button type="button" class="btn small" id="dto-add-btn">Añadir</button>
+    </div>
+
     <h3>Filtros</h3>
     <label class="chip"><input type="checkbox" data-k="hideRestricted" ${s.hideRestricted ? 'checked' : ''}> Ocultar gasolineras de venta restringida (cooperativas, flotas)</label>
     ${s.hiddenBrands?.length
@@ -354,6 +364,27 @@ export function renderSettings(ctx) {
     renderSettings(ctx);
   };
 
+  const guardarDtos = (lista) => {
+    s.descuentosMarca = limpiarDescuentos(lista);
+    ctx.persist();
+    ctx.recompute();
+    renderSettings(ctx);
+  };
+  root.querySelectorAll('[data-dto-del]').forEach((b) => b.addEventListener('click', () => {
+    guardarDtos((s.descuentosMarca ?? []).filter((_, i) => i !== Number(b.dataset.dtoDel)));
+  }));
+  // (Va dentro del formulario de Ajustes: un <form> dentro de otro no vale, por eso es un botón.)
+  root.querySelector('#dto-add-btn')?.addEventListener('click', () => {
+    const marca = root.querySelector('#dto-add [name=marca]');
+    const cts = root.querySelector('#dto-add [name=cts]');
+    if (!marca.value.trim()) return marca.focus();
+    if (!(Number(String(cts.value).replace(',', '.')) > 0)) return cts.focus();
+    // La misma marca otra vez cambia los céntimos (limpiarDescuentos se queda con la última).
+    guardarDtos([...(s.descuentosMarca ?? []), { marca: marca.value, cts: cts.value }]);
+  });
+  root.querySelectorAll('#dto-add input').forEach((i) => i.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); root.querySelector('#dto-add-btn').click(); }
+  }));
   root.querySelectorAll('[data-unhide]').forEach((b) => b.addEventListener('click', () => {
     s.hiddenBrands = (s.hiddenBrands ?? []).filter((x) => x !== b.dataset.unhide);
     ctx.persist();

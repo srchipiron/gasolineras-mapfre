@@ -1,5 +1,6 @@
 // Persistencia local (en el navegador): ajustes, favoritas y repostajes.
 
+import { limpiarDescuentos } from '/shared/descuentos.js';
 import { cloneProgram, emptyOfficial, migrateProgram } from '/shared/treboles.js';
 import { ensureVehicles } from '/shared/vehiculos.js';
 import { A_PRINCIPAL } from '/shared/fuels.js';
@@ -93,6 +94,7 @@ export const DEFAULT_SETTINGS = {
   lastLocation: null, // { lat, lon, label }
   installDismissed: false, // aviso de «Instalar la app» cerrado
   hiddenBrands: [], // marcas que no quieres ver (brandId de shared/marcas.js)
+  descuentosMarca: [], // tus descuentos por marca: [{ marca: 'Alcampo', cts: 3 }] (shared/descuentos.js)
 };
 
 export function loadSettings() {
@@ -104,6 +106,7 @@ export function loadSettings() {
     else if (esObjeto(v) && k !== 'program' && !esObjeto(saved[k])) delete saved[k];
   }
   if (Array.isArray(saved.vehicles)) saved.vehicles = limpios(saved.vehicles, (v) => v.id != null);
+  if (Array.isArray(saved.descuentosMarca)) saved.descuentosMarca = limpiarDescuentos(saved.descuentosMarca);
   const s = ensureVehicles({
     ...structuredClone(DEFAULT_SETTINGS),
     ...saved,

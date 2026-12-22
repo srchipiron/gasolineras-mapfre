@@ -58,7 +58,8 @@ function companyPrice(r) {
 /** Columna de precio: siempre el del surtidor en grande; debajo, con tréboles si los da. */
 function pumpPrice(r) {
   return html`<div class="eff">${eurL(r.price)}</div>
-      ${r.mapfre ? html`<div class="pump tre">🍀 ${eurL(r.effective)}</div>` : html`<div class="pump">sin tréboles</div>`}`;
+      ${r.descuento > 0 ? html`<div class="pump tre" title="Con tu descuento de ${r.station.brand} (Ajustes)">💳 ${eurL(r.pagado)}</div>`
+        : r.mapfre ? html`<div class="pump tre">🍀 ${eurL(r.effective)}</div>` : html`<div class="pump">sin tréboles</div>`}`;
 }
 
 export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, markMode = false, note = null, company = false }) {
@@ -147,7 +148,7 @@ export function summaryHtml(s, {
         <strong>${brandTile(r.station.brand, 'xs')}${r.station.brand}</strong>
         <span class="small">${r.station.address} · ${km(r.station.offRouteKm ?? r.station.distanceKm)}${closedNote(r.open)}</span>
         <span class="big">${eurL(r.price)}</span>
-        <span class="small">${r.mapfre ? html`🍀 ${eurL(r.effective)} con el ${pct(r.percent)} en tréboles` : 'sin tréboles'}</span>
+        <span class="small">${r.descuento > 0 ? html`💳 ${eurL(r.pagado)} con tu descuento` : r.mapfre ? html`🍀 ${eurL(r.effective)} con el ${pct(r.percent)} en tréboles` : 'sin tréboles'}</span>
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>
         ${closedAlt(closed, eurL(closed?.effective))}
       </button>`
@@ -279,7 +280,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     <button type="button" class="advise-main" data-open="${st.id}">
       <strong>${brandTile(st.brand, 'sm')}${b.mapfre ? '🍀 ' : ''}${st.brand}</strong>
       <span class="small">${st.address} · ${st.locality ?? ''} · ${where}${b.open === true ? ' · abierta' : ''}</span>
-      <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(b.price)}${!rec.company && b.mapfre ? html`<small class="tre-lbl">🍀 ${eurL(b.effective)} con tréboles</small>` : ''}</span>
+      <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(b.price)}${b.descuento > 0 ? html`<small class="tre-lbl">💳 ${eurL(b.pagado)} con tu descuento</small>` : !rec.company && b.mapfre ? html`<small class="tre-lbl">🍀 ${eurL(b.effective)} con tréboles</small>` : ''}</span>
     </button>
     ${sinTreboles(b) ? html`<p class="sin-treb-aviso">⚠️ <b>Aquí no ganas tréboles:</b> ${sinTreboles(b)}.</p>` : ''}
     <p class="small">${why}</p>
