@@ -36,7 +36,7 @@ import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from 
 import { FUELS, fuelLabel } from '/shared/fuels.js';
 import {
   isBoostDay, percentFor, daysUntilBoost, programExpired, activePromos, combineOfficial, emptyOfficial, DEFAULT_PROGRAM,
-  capStatus, waitAdvice, fuelEligible,
+  capStatus, waitAdvice, fuelEligible, isoDay,
 } from '/shared/treboles.js';
 import { boostReminderIcs } from '/shared/ics.js';
 import { selectVehicle, syncActiveVehicle } from '/shared/vehiculos.js';
@@ -372,9 +372,18 @@ function routePlan(r, all) {
   const pr = state.progress;
   if (!state.departTime && pr && pr.offKm <= 3 && pr.km > start.startKm) depart.date = new Date(Date.now() - ((pr.km - start.startKm) / kmh) * 3600000);
   const passAt = (km) => arrivalAt(depart.date, km, { startKm: start.startKm, kmh });
+  const tv = s.program?.trebolValue ?? 1;
+  const topeHoy = isCompany(s) ? Infinity : capStatus(isoDay(depart.date), state.log, s.program).left;
   const plan = planStops(all, {
     totalKm: r.route.distanceKm, tankL, consumption, ...start,
     priceOf: isCompany(s) ? (x) => x.price : (x) => x.effective,
+    // El tope de tréboles del día en que sales se reparte entre las paradas (en «Más tréboles» paga un tercero:
+    // el plan busca el surtidor más barato y el tope no cambia nada).
+    ...(isCompany(s) ? {} : {
+      capLeft: topeHoy,
+      pumpOf: (x) => x.price,
+      rebateOf: (x) => ((x.percent ?? 0) / 100) * tv,
+    }),
     isOpen: (x) => isOpenAt(x.station.schedule, passAt(x.station.alongKm ?? 0)) !== false,
   });
   if (!plan) return { plan: null, html: '' };
@@ -399,14 +408,17 @@ function routePlan(r, all) {
       : '';
     body = html`${opcional}<ol class="plan-stops">${plan.stops.map((p, i) => html`<li><button type="button" class="plan-stop${p.km <= doneKm ? ' done' : ''}" data-open="${p.r.station.id}">
         <span><b>${p.km <= doneKm ? '✔️ ' : `${i + 1}. `}km ${Math.round(p.km)} · ${p.r.mapfre ? '🍀 ' : ''}${p.r.station.brand}</b> <span class="muted small">${p.r.station.locality ?? ''}${p.r.station.offRouteKm > 0.3 ? ` · desvío ${km(p.r.station.offRouteKm)}` : ''}</span><br>
-        <span class="small">Llegas con ~${String(p.arriveL).replace('.', ',')} L · llenas ~${String(p.fillL).replace('.', ',')} L a ${eurL(p.price)} ≈ <b>${eur(p.cost)}</b> · pasas hacia las ${hm(passAt(p.km))}${isOpenAt(p.r.station.schedule, passAt(p.km)) === null ? ' (horario desconocido)' : ''}</span></span>
+        <span class="small">Llegas con ~${String(p.arriveL).replace('.', ',')} L · llenas ~${String(p.fillL).replace('.', ',')} L a ${eurL(p.price)}${p.capped ? ' (ya en el tope de tréboles)' : ''} ≈ <b>${eur(p.cost)}</b> · pasas hacia las ${hm(passAt(p.km))}${isOpenAt(p.r.station.schedule, passAt(p.km)) === null ? ' (horario desconocido)' : ''}</span></span>
       </button></li>`)}</ol>
       ${(() => {
         const pendientes = plan.stops.filter((p) => p.km > doneKm).map((p) => p.r.station);
         const url = pendientes.length ? enlaceViaje(r.route.polyline, pendientes) : null;
         return url ? html`<p><a class="btn primary small" target="_blank" rel="noopener" href="${url}">🧭 Abrir el viaje en Google Maps (${pendientes.length === 1 ? 'con la parada' : `con las ${pendientes.length} paradas`})</a></p>` : '';
       })()}
-      <p class="small muted">Total en la ruta: ~${Math.round(plan.litres)} L ≈ ${eur(plan.cost)}${plan.refPrice ? ` (a precio típico de la ruta serían ${eur(plan.litres * plan.refPrice)})` : ''}. Llegas al final con ~${String(plan.endLitres).replace('.', ',')} L. Paradas elegidas para gastar menos con el depósito siempre por encima de la reserva.</p>`;
+      <p class="small muted">Total en la ruta: ~${Math.round(plan.litres)} L ≈ ${eur(plan.cost)}${plan.refPrice ? ` (a precio típico de la ruta serían ${eur(plan.litres * plan.refPrice)})` : ''}. Llegas al final con ~${String(plan.endLitres).replace('.', ',')} L. Paradas elegidas para gastar menos con el depósito siempre por encima de la reserva.</p>
+      ${Number.isFinite(topeHoy) && topeHoy < (s.program?.cap?.perDay ?? Infinity) && plan.stops.some((p) => p.r.percent > 0 || p.capped)
+        ? html`<p class="small muted">🍀 ${depart.tomorrow ? 'Mañana' : 'Hoy'} te quedan ${eur(topeHoy)} que dan tréboles (tope de 100 € al día y 300 € a la semana): el plan los reparte entre las paradas.</p>`
+        : ''}`;
   }
   return { plan, html: html`<div class="plan-card">${head}${timeRow}${where}${body}</div>` };
 }
