@@ -53,3 +53,22 @@ test('recordatorio de calendario', () => {
   const unfolded = ics.replace(/\r\n /g, '');
   assert.match(unfolded, /Del día 1 al 5 de cada mes/);
 });
+
+test('el service worker precarga todo lo que importa la app, aunque esté en /shared (auditoría 22/12)', () => {
+  const sw = readFileSync(join(ROOT, 'public/sw.js'), 'utf8');
+  const shell = new Set([...sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].matchAll(/'(\/[^']*)'/g)].map((m) => m[1]));
+  const vistos = new Set();
+  const cola = ['/js/app.js', '/js/theme.js'];
+  while (cola.length) {
+    const u = cola.pop();
+    if (vistos.has(u)) continue;
+    vistos.add(u);
+    const src = readFileSync(pathFor(u), 'utf8');
+    for (const [, spec] of src.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) {
+      if (spec.startsWith('/')) cola.push(spec);
+      else if (spec.startsWith('.')) cola.push(new URL(spec, `http://x${u}`).pathname);
+    }
+  }
+  const falta = [...vistos].filter((u) => !shell.has(u));
+  assert.deepEqual(falta, [], `sin conexión no cargaría: ${falta.join(', ')}`);
+});

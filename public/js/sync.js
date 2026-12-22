@@ -181,7 +181,7 @@ export function iniciarSync({ onTraer, onEstado, confirmar = (t) => confirm(t) }
     history.replaceState(null, '', location.pathname + location.search);
     const codigo = normalizarCodigo(decodeURIComponent(m[1]));
     const actual = leerMeta().codigo;
-    if (codigo && codigo !== actual && confirmar(`¿Sincronizar este dispositivo con el código ${codigo}?\n\nSe traerán los datos guardados con ese código (favoritas, repostajes, vehículos, ajustes…) y sustituirán a los de aquí.`)) {
+    if (codigo && codigo !== actual && confirmar(`¿Sincronizar este dispositivo con el código ${codigo}?\n\nSe traerán los datos guardados con ese código (favoritas, repostajes, vehículos, ajustes…) y sustituirán a los de aquí.\n\nOjo: quien tenga ese código verá tus datos, carnet incluido. Acepta solo si el enlace es tuyo (de tu otro móvil o tu PC).`)) {
       vincular(codigo);
     }
   }

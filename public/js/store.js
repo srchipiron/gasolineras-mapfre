@@ -16,14 +16,28 @@ export const KEYS = {
   tracks: 'gm.tracks.v1',
 };
 
+const esObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Lee un dato guardado. Si no tiene la forma esperada (una lista donde debía haber una lista, un objeto donde
+ * debía haber un objeto…), se usa `fallback`: una copia de seguridad o una sincronización con un dato roto
+ * dejaba la app sin funcionar hasta borrar los datos (auditoría 22/12).
+ */
 function read(key, fallback) {
   try {
     const v = localStorage.getItem(key);
-    return v ? JSON.parse(v) : fallback;
+    if (!v) return fallback;
+    const x = JSON.parse(v);
+    if (Array.isArray(fallback)) return Array.isArray(x) ? x : fallback;
+    if (esObjeto(fallback)) return esObjeto(x) ? x : fallback;
+    return x ?? fallback;
   } catch {
     return fallback;
   }
 }
+
+/** Solo los elementos de una lista que son objetos y cumplen `ok` (un `null` suelto rompía la app). */
+const limpios = (lista, ok = () => true) => lista.filter((e) => esObjeto(e) && ok(e));
 
 // Quien quiera enterarse de cada cambio guardado (la sincronización entre dispositivos, ver sync.js).
 const oyentes = new Set();
@@ -81,10 +95,17 @@ export const DEFAULT_SETTINGS = {
 
 export function loadSettings() {
   const saved = read(KEYS.settings, {});
+  // Lo que debe ser una lista o un objeto y no lo es, vuelve al valor de fábrica.
+  for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
+    if (!(k in saved)) continue;
+    if (Array.isArray(v) && !Array.isArray(saved[k])) delete saved[k];
+    else if (esObjeto(v) && k !== 'program' && !esObjeto(saved[k])) delete saved[k];
+  }
+  if (Array.isArray(saved.vehicles)) saved.vehicles = limpios(saved.vehicles, (v) => v.id != null);
   const s = ensureVehicles({
     ...structuredClone(DEFAULT_SETTINGS),
     ...saved,
-    program: migrateProgram(saved.program),
+    program: migrateProgram(esObjeto(saved.program) ? saved.program : undefined),
     overrides: saved.overrides ?? {},
   });
   // Versión 3: por defecto se ven todas las gasolineras (las adheridas, marcadas)
@@ -123,7 +144,10 @@ export function resetSettings(current) {
 }
 
 // ---- Lista oficial importada en este dispositivo ----
-export const loadLocalOfficial = () => read(KEYS.official, emptyOfficial());
+export function loadLocalOfficial() {
+  const o = read(KEYS.official, emptyOfficial());
+  return esObjeto(o.stations) ? o : emptyOfficial();
+}
 export const saveLocalOfficial = (o) => write(KEYS.official, o);
 
 // ---- Tu experiencia en cada gasolinera ----
@@ -132,7 +156,7 @@ export const loadNotes = () => read(KEYS.notes, {});
 export const saveNotes = (n) => write(KEYS.notes, n);
 
 // ---- Carnet de socio (solo en este dispositivo) ----
-export const loadCard = () => read(KEYS.card, null);
+export const loadCard = () => { const c = read(KEYS.card, null); return esObjeto(c) ? c : null; };
 export function saveCard(card) {
   if (!card) {
     try { localStorage.removeItem(KEYS.card); } catch { /* nada */ }
@@ -156,7 +180,7 @@ export function saveLastNearby(entry) {
 }
 
 // ---- Favoritas ----
-export const loadFavorites = () => read(KEYS.favorites, []);
+export const loadFavorites = () => limpios(read(KEYS.favorites, []), (f) => f.id != null);
 export const saveFavorites = (f) => write(KEYS.favorites, f);
 
 export function isFavorite(favs, id) {
@@ -173,10 +197,10 @@ export function toggleFavorite(favs, st) {
 
 // ---- Repostajes ----
 /** Rutas propias (tracks GPX/KML): [{ id, name, points, distanceKm, loop, addedAt }]. */
-export const loadTracks = () => read(KEYS.tracks, []);
+export const loadTracks = () => limpios(read(KEYS.tracks, []), (t) => Array.isArray(t.points));
 export const saveTracks = (t) => write(KEYS.tracks, t);
 
-export const loadLog = () => read(KEYS.log, []);
+export const loadLog = () => limpios(read(KEYS.log, []), (e) => typeof e.date === 'string');
 export const saveLog = (l) => write(KEYS.log, l);
 /** Apunta un repostaje borrado (como mucho los 500 últimos). */
 export function recordarBorrado(id) {

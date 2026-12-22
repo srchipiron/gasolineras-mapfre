@@ -13,14 +13,16 @@ export function openRefuel(ctx, station = null) {
   const dlg = document.getElementById('refuel');
   const s = state.settings;
   const rule = station ? findRule(station, s.program, s.overrides, state.official) : null;
-  const fuel = station && station.prices[s.fuel] == null
-    ? Object.keys(station.prices)[0] ?? s.fuel
+  // Una gasolinera guardada sin precios (p. ej. la de «¿Has repostado en…?» de una versión antigua) no rompe el formulario.
+  const prices = station?.prices ?? {};
+  const fuel = station && prices[s.fuel] == null
+    ? Object.keys(prices)[0] ?? s.fuel
     : s.fuel;
-  const price = station?.prices[fuel] ?? '';
+  const price = prices[fuel] ?? '';
   const company = isCompany(s);
   const vehicleId = s.vehicleId ?? null;
   const lastKm = vehicleId ? lastOdometer(state.log, vehicleId) : null;
-  const fuels = FUELS.filter((f) => !station || station.prices[f.key] != null || f.key === fuel);
+  const fuels = FUELS.filter((f) => !station || prices[f.key] != null || f.key === fuel);
 
   dlg.innerHTML = html`
   <form method="dialog" class="sheet-head">
