@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { descuentoDe, limpiarDescuentos } from '../shared/descuentos.js';
+import { descuentoDe, limpiarDescuentos, compararDescuento } from '../shared/descuentos.js';
 import { enrich, sortResults } from '../shared/ranking.js';
 import { cloneProgram } from '../shared/treboles.js';
 
@@ -44,4 +44,12 @@ test('en una adherida no se suman tréboles y descuento: cuenta el que más ahor
   assert.equal(mucho.descuento, 0.1);
   assert.equal(mucho.treboles, 0);
   assert.equal(mucho.mapfre, false);
+});
+
+test('ficha: tu descuento se compara con los tréboles, no se suma', () => {
+  assert.equal(compararDescuento({ price: 1.4, dto: 0 }), null);
+  assert.equal(compararDescuento({ price: 1.4, dto: 0.1 }).usa, true, 'sin tréboles aquí, vale tu descuento');
+  assert.ok(Math.abs(compararDescuento({ price: 1.4, dto: 0.1 }).con - 1.3) < 1e-9);
+  assert.equal(compararDescuento({ price: 1.4, dto: 0.1, conTreboles: 1.358 }).usa, true);
+  assert.equal(compararDescuento({ price: 1.4, dto: 0.02, conTreboles: 1.358 }).usa, false, 'los tréboles ahorran más');
 });
