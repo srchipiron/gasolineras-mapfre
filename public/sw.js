@@ -2,7 +2,7 @@
 
 importScripts('/js/avisos-fondo.js'); // avisos de precio con la app cerrada
 
-const VERSION = 'v95';
+const VERSION = 'v96';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.

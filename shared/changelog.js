@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.54.1',
+    date: '2026-12-23',
+    changes: [
+      'La ficha de una gasolinera ahora también enseña tu descuento por marca (💳 con lo que pagas), o avisa de que ahí los tréboles te salen mejor. Antes solo salía en la lista y en las tarjetas.',
+    ],
+  },
+  {
     version: '1.54.0',
     date: '2026-12-22',
     changes: [
