@@ -8,6 +8,7 @@ import {
   findRule, percentFor, effectivePrice, treblesFor, fuelEligible, eligibleAmount, isApprox, DEFAULT_PROGRAM,
 } from '/shared/treboles.js';
 import { provinciaName } from '/shared/provincias.js';
+import { descuentoDe, compararDescuento } from '/shared/descuentos.js';
 
 // Cuadradito con el emblema y los colores de la marca.
 export function brandTile(brand, cls = '', extra = '') {
@@ -352,6 +353,10 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
   for (const [k, v] of Object.entries(st.prices)) {
     if (!FUELS.some((f) => f.key === k)) rows.push(html`<tr><td>${k}</td><td>${eurL(v)}</td><td>—</td></tr>`);
   }
+  const dto = descuentoDe(st.brand, settings.descuentosMarca);
+  const miDto = price == null ? null : compararDescuento({
+    price, dto, conTreboles: rule && fuelEligible(program, fuelKey ?? fuel) && p > 0 ? effectivePrice(price, p, program.trebolValue, { amountEur: price * litres, program }) : null,
+  });
   const covered = official?.provinces?.includes(st.idProvincia);
   const amount = price != null ? price * litres : 0;
   const bs = brandStyle(st.brand);
@@ -418,6 +423,9 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
       <thead><tr><th>Carburante</th><th>Surtidor</th><th>Con tréboles</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
+    ${miDto ? html`<p class="small muted dto-ficha">${miDto.usa
+      ? html`💳 Con tu descuento de ${st.brand} (−${String(Math.round(dto * 1000) / 10).replace('.', ',')} cts/L) pagas <b>${eurL(miDto.con)}</b> en ${fuelLabel(fuelKey ?? fuel)}. No se suma a los tréboles: cuenta lo que más te ahorre.`
+      : html`💳 Aquí los tréboles te ahorran más que tu descuento de ${st.brand} (no se suman).`}</p>` : ''}
 
     <h3>Evolución del precio (${fuelLabel(fuelKey ?? fuel)})</h3>
     <div id="history-chart" class="history"><p class="muted small">Cargando histórico…</p></div>

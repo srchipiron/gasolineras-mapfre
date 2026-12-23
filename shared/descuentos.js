@@ -31,3 +31,14 @@ export function descuentoDe(rotulo, lista) {
   }
   return mejor / 100;
 }
+
+/**
+ * Cómo queda tu descuento en la ficha de una gasolinera. No se suma a los tréboles:
+ * vale el que más ahorra (la misma regla que el orden de la lista, ver ranking.js).
+ * `conTreboles` es el €/L con tréboles, o null si aquí no dan. null si no hay descuento.
+ */
+export function compararDescuento({ price, dto, conTreboles = null }) {
+  if (!(dto > 0) || !(price > dto)) return null;
+  const con = price - dto;
+  return { con, usa: conTreboles == null || con < conTreboles };
+}
