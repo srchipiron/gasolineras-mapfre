@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.54.4',
+    date: '2026-12-24',
+    changes: [
+      'Los avisos de tus favoritas (el de al abrir la app y la notificación con la app cerrada) dicen el precio del surtidor, como el resto de la app; si bajan de tu objetivo gracias a los tréboles, lo pone entre paréntesis: «1,440 € (1,397 € con tréboles)».',
+      'En las tarjetas de arriba, «🔒 Mejor, pero cerrada ahora» también dice el precio del surtidor.',
+    ],
+  },
+  {
     version: '1.54.3',
     date: '2026-12-24',
     changes: [

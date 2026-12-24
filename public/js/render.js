@@ -151,7 +151,7 @@ export function summaryHtml(s, {
         <span class="big">${eurL(r.price)}</span>
         <span class="small">${r.descuento > 0 ? html`💳 ${eurL(r.pagado)} con tu descuento` : r.mapfre ? html`🍀 ${eurL(r.effective)} con el ${pct(r.percent)} en tréboles` : 'sin tréboles'}</span>
         <span class="small cost">Coste real: <b>${eur(r.totalCost)}</b>${r.detourCost > 0.005 ? html` (desvío ${eur(r.detourCost)})` : ''}</span>
-        ${closedAlt(closed, eurL(closed?.effective))}
+        ${closedAlt(closed, eurL(closed?.price))}
       </button>`
     : html`<div class="best ${cls} none"><span class="label">${title}</span><span class="small">Ninguna ${enRuta ? 'en la ruta' : 'en la zona'}</span></div>`;
 

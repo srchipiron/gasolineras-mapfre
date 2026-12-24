@@ -57,7 +57,8 @@
       avisos.push({
         id: fav.id,
         titulo: `🔔 ${fav.brand} baja de tu precio`,
-        texto: `${fav.address}${fav.locality ? `, ${fav.locality}` : ''}: ${euros(efectivo)}${pct > 0 ? ' con tréboles' : ''} (tu aviso: ${euros(fav.target)}).`,
+        // Siempre el precio del surtidor; si baja de tu aviso gracias a los tréboles, se dice entre paréntesis.
+        texto: `${fav.address}${fav.locality ? `, ${fav.locality}` : ''}: ${euros(precio)}${pct > 0 && efectivo < precio ? ` (${euros(efectivo)} con tréboles)` : ''} (tu aviso: ${euros(fav.target)}).`,
         efectivo,
       });
     }
