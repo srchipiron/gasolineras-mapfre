@@ -2,7 +2,7 @@
 
 importScripts('/js/avisos-fondo.js'); // avisos de precio con la app cerrada
 
-const VERSION = 'v96';
+const VERSION = 'v97';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 // Todo lo que hace falta para usar la app sin conexión, logotipos de las marcas incluidos.
@@ -49,6 +49,7 @@ const SHELL = [
   '/shared/geocode.js',
   '/shared/horario.js',
   '/shared/modo.js',
+  '/shared/objetivo.js',
   '/shared/ics.js',
   '/shared/locator.js',
   '/shared/pins.js',
