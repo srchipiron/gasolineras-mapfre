@@ -52,3 +52,13 @@ test('los botones de acento/«Más tréboles» no fijan el texto en blanco: usan
 test('un desplegable dentro de un chip también enseña el foco del teclado', () => {
   assert.match(css, /\.chip:has\(select:focus-visible\)/);
 });
+
+test('UX 1.55: la lista no pone «Abierta» en cada fila y el porqué de «Te aconsejo» va plegado', async () => {
+  const { readFileSync } = await import('node:fs');
+  const render = readFileSync(new URL('../public/js/render.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(render, /badge ok">Abierta</);
+  assert.match(render, /Cierra antes de llegar/);
+  assert.match(render, /<details class="porque"><summary>¿Por qué esta\?<\/summary>/);
+  assert.match(render, /<details class="comparar">/);
+  assert.doesNotMatch(render, /<p class="small">\$\{why\}<\/p>/, 'un <details> no puede ir dentro de un <p>');
+});
