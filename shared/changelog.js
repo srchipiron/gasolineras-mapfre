@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.3',
+    date: '2026-12-24',
+    changes: [
+      'Último salto al abrir: el pie «Creado por…» ya no asoma y baja de golpe cuando llega la lista.',
+    ],
+  },
+  {
     version: '1.56.2',
     date: '2026-12-24',
     changes: [

@@ -1276,3 +1276,5 @@ dialog.sheet, dialog.card-dialog { overscroll-behavior: contain; }
 /* Velocidad (1.56.2): esqueleto de «Te aconsejo» mientras llegan los precios (mismo alto que la franja de verdad) */
 .best-strip-btn.esqueleto { cursor: default; border-style: dashed; color: var(--muted); }
 .best-strip-btn.esqueleto strong { font-weight: 600; }
+/* Mientras llega la lista, el pie («Creado por…») queda fuera de la pantalla y no salta hacia abajo. */
+section.tab[data-tab="results"] { min-height: 100dvh; }
