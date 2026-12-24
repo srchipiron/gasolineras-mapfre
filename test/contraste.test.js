@@ -67,3 +67,13 @@ test('UX 1.55.1: en la lista, el coste de tus litros no se corta con «…»', (
   const reglas = [...css.matchAll(/^\.result \.meta\s*\{([^}]*)\}/gm)].map((m) => m[1]);
   assert.match(reglas.at(-1), /white-space:\s*normal/);
 });
+
+test('Ruta: con una ruta en pantalla el formulario se pliega en «✎ Cambiar»', async () => {
+  const { readFileSync } = await import('node:fs');
+  const index = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(index, /<div id="route-edit">\s*<form id="route-form"/);
+  assert.match(app, /el\.hidden = !!state\.route && !state\.routeEditing/);
+  assert.equal((app.match(/state\.routeEditing = false; \/\/ ruta nueva/g) ?? []).length, 2, 'ruta buscada y track');
+  assert.match(app, /data-route-cambiar/);
+});
