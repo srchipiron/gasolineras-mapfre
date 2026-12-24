@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.0',
+    date: '2026-12-24',
+    changes: [
+      'Ajustes, ordenados como un índice: cada apartado (vehículos, carnet, sincronizar, copia, adheridas, condiciones, descuentos, filtros, datos, novedades) se abre al tocarlo. De inicio solo está abierto «Tus vehículos», y lo que abres se queda abierto mientras usas la app. La página pasa de 5 pantallas a una.',
+    ],
+  },
+  {
     version: '1.55.2',
     date: '2026-12-24',
     changes: [

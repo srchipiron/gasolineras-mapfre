@@ -24,7 +24,7 @@ import { renderFavorites, renderFavStrip, checkAlerts } from './views/favorites.
 import { renderTrend } from './views/trend.js';
 import { setupInstallBanner, onInstallChange } from './install.js';
 import { renderLog, exportLogCsv } from './views/log.js';
-import { renderSettings, importEntries } from './views/settings.js';
+import { renderSettings, importEntries, abrirSeccion } from './views/settings.js';
 import { openRefuel } from './views/refuel.js';
 import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
@@ -218,7 +218,10 @@ function hoverRow(id) {
 }
 
 function bindSummaryLinks(root, results) {
-  root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.goto)));
+  root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+    selectTab(b.dataset.goto);
+    if (b.dataset.sec) setTimeout(() => abrirSeccion(b.dataset.sec)?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }));
   root.querySelectorAll('[data-show-all]').forEach((b) =>
     b.addEventListener('click', () => {
       state.settings.onlyMapfre = false;
@@ -702,6 +705,7 @@ function renderFreshness() {
     e.preventDefault();
     selectTab('settings');
     setTimeout(() => {
+      abrirSeccion(document.getElementById('actualizar-a-mano'));
       document.getElementById('actualizar-a-mano')?.setAttribute('open', '');
       document.getElementById('update-list')?.scrollIntoView({ behavior: 'smooth' });
     }, 50);
