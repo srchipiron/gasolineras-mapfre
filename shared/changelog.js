@@ -8,6 +8,16 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.2',
+    date: '2026-12-24',
+    changes: [
+      'Revisión de velocidad (skills performance y core-web-vitals), medida en un móvil simulado con 4G lento:',
+      'Al abrir la app, el mapa ya no salta hacia abajo cuando llegan los precios: «Te aconsejo» y la línea de tréboles tienen su sitio guardado desde el principio (los saltos bajan de 0,73 a 0,05; lo bueno es menos de 0,1).',
+      'El QR y el código de barras del carnet se cargan al abrirlo (también sin conexión), no al arrancar: 115 KB menos antes de ver los precios.',
+      'Las teselas del mapa empiezan a llegar antes: la conexión con OpenStreetMap se abre nada más entrar.',
+    ],
+  },
+  {
     version: '1.56.1',
     date: '2026-12-24',
     changes: [

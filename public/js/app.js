@@ -576,7 +576,10 @@ async function loadNearby({ fit = true } = {}) {
       state.nearbyKey = null;
       state.staleSince = null;
       showStale(null);
-      $('#results').innerHTML = html`<li class="empty">Buscando gasolineras…</li>`;
+      // El aviso va donde luego sale «Te aconsejo» (y no en la lista): al llegar los precios se sustituye
+      // en su sitio, en vez de bajar empujado por lo que se pinta encima (salto de pantalla).
+      $('#summary').innerHTML = html`<p class="empty" role="status">Buscando gasolineras…</p>`;
+      $('#results').innerHTML = '';
     }
   }
   try {

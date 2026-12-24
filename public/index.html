@@ -11,12 +11,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <!-- Las teselas del mapa vienen de OpenStreetMap: la conexión se abre ya, mientras carga lo demás. -->
+  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/theme.js"></script>
   <script src="vendor/leaflet/leaflet.js" defer></script>
-  <script src="vendor/qrcode/qrcode.js" defer></script>
-  <script src="vendor/jsbarcode/JsBarcode.all.min.js" defer></script>
   <script src="js/app.js" type="module"></script>
 </head>
 <body>
@@ -53,7 +53,7 @@
     </form>
     <ul id="suggestions" class="suggestions" hidden></ul>
     <button type="button" id="filtros-btn" class="filtros-btn" aria-expanded="false" aria-controls="filtros">
-      <span class="filtros-txt"></span><span class="filtros-n" hidden></span><span class="filtros-ver">Filtros</span>
+      <span class="filtros-txt">⛽ …</span><span class="filtros-n" hidden></span><span class="filtros-ver">Filtros</span>
     </button>
     <div class="filters" id="filtros">
       <label class="field"><span>Carburante</span><select id="fuel"></select></label>
@@ -80,7 +80,8 @@
   <div id="install-banner" class="install-banner" role="status" hidden></div>
   <div id="update-banner" class="update-banner" role="status" hidden>Hay una versión nueva de la app. <button type="button" class="btn small">Recargar</button></div>
 
-  <div id="best-strip" class="best-strip" hidden></div>
+  <!-- Hueco guardado para «Te aconsejo» mientras carga: así el mapa no salta hacia abajo al llegar los precios. -->
+  <div id="best-strip" class="best-strip"><div class="best-strip-btn esqueleto" aria-hidden="true"><span class="txt"><span class="lbl">💶 Te aconsejo…</span><strong>Buscando la que más te conviene…</strong></span><span class="pr">–</span></div></div>
 
   <main class="layout">
     <div id="map" class="map" aria-label="Mapa de gasolineras"></div>
