@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.54.2',
+    date: '2026-12-24',
+    changes: [
+      'En «Favoritas» (la pestaña y la franja «Tus favoritas hoy») el precio grande es ahora el del surtidor, como en el resto de la app, con lo que te queda con tréboles debajo. Si bajas de tu precio objetivo gracias a los tréboles, lo dice.',
+    ],
+  },
+  {
     version: '1.54.1',
     date: '2026-12-23',
     changes: [

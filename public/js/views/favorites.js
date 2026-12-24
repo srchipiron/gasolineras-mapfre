@@ -6,7 +6,8 @@ import { isCompany } from '/shared/modo.js';
 import { haversineKm } from '/shared/geo.js';
 import { fuelLabel } from '/shared/fuels.js';
 import { saveFavorites, recordarBorrado, KEYS } from '../store.js';
-import { brandTile } from '../render.js';
+import { brandTile, pumpPrice, companyPrice } from '../render.js';
+import { textoObjetivo } from '/shared/objetivo.js';
 import { soportado, guardarConfig, activar, desactivar, probar } from '../avisos.js';
 
 // Avisos con la app cerrada: se activan en cada móvil (no se sincroniza).
@@ -138,7 +139,7 @@ export async function renderFavStrip(ctx) {
         return html`
       <li><button type="button" class="fav-row ${hit ? 'hit' : ''}" data-open="${r.station.id}">
         <span class="fav-name">${brandTile(r.station.brand, 'xs')}${r.mapfre ? '🍀 ' : ''}<b>${r.station.brand}</b> · ${r.station.locality}${r.station.distanceKm != null ? ` · ${km(r.station.distanceKm)}` : ''}${hit ? ' 🔔' : ''}</span>
-        <span class="fav-price">${company ? (r.treboles > 0 ? `+${num2(r.treboles)} 🍀` : eurL(r.price)) : eurL(r.effective)}</span>
+        <span class="fav-price">${company && r.treboles > 0 ? `+${num2(r.treboles)} 🍀` : html`${eurL(r.price)}${!company && r.mapfre ? html` <small class="muted">🍀 ${eurL(r.effective)}</small>` : ''}`}</span>
       </button></li>`;
       })}
     </ol>
@@ -162,23 +163,24 @@ export async function renderFavorites(ctx) {
     list.innerHTML = html`<li class="empty">No se pudieron cargar los precios: ${err.message}</li>`;
     return;
   }
+  const masTreboles = isCompany(state.settings);
   list.innerHTML = html`${state.favorites.map((f) => {
     const r = byId.get(f.id);
-    const hit = r && f.target != null && r.effective <= f.target;
+    const aviso = r ? textoObjetivo({ price: r.price, effective: r.effective, target: f.target }) : null;
+    const hit = !!aviso;
     return html`
     <li class="result fav ${r?.mapfre ? 'is-mapfre' : ''} ${hit ? 'hit' : ''}" data-id="${f.id}">
       ${brandTile(f.brand, 'rank')}
       <div class="info" data-open="${f.id}" tabindex="0">
         <div class="title"><strong>${f.brand}</strong>
           ${r?.mapfre ? html`<span class="badge mapfre">🍀 ${r.percent} %</span>` : ''}
-          ${hit ? html`<span class="badge ok">🔔 Por debajo de tu objetivo</span>` : ''}
+          ${hit ? html`<span class="badge ok">${aviso}</span>` : ''}
         </div>
         <div class="addr">${f.address} · ${f.locality}</div>
         <div class="meta">${r ? `${fuelLabel(state.settings.fuel)}${r.station.distanceKm != null ? ` · ${km(r.station.distanceKm)}` : ''}` : `Sin precio de ${fuelLabel(state.settings.fuel)}`}</div>
       </div>
       <div class="price">
-        <div class="eff">${r ? eurL(r.effective) : '—'}</div>
-        ${r?.mapfre ? html`<div class="pump">surtidor ${eurL(r.price)}</div>` : ''}
+        ${r ? (masTreboles ? companyPrice(r) : pumpPrice(r)) : html`<div class="eff">—</div>`}
         <label class="target">Avisar si baja de
           <input type="number" step="0.001" min="0" inputmode="decimal" data-target="${f.id}" value="${f.target ?? ''}" placeholder="1,450">
         </label>
@@ -202,6 +204,7 @@ export async function renderFavorites(ctx) {
       state.favorites = state.favorites.map((f) => (f.id === inp.dataset.target ? { ...f, target: Number.isFinite(v) ? v : null } : f));
       saveFavorites(state.favorites);
       renderFavorites(ctx);
+      renderFavStrip(ctx); // la franja de «Cerca» enseña la 🔔 del nuevo objetivo
     }),
   );
   list.querySelectorAll('[data-remove]').forEach((b) =>

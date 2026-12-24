@@ -1228,3 +1228,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .dtos li .btn { margin-left: auto; }
 .dto-add { align-items: flex-end; gap: 8px; }
 .dto-add .field { flex: 1 1 120px; min-width: 0; }
+
+/* Favoritas: la insignia del objetivo puede ser larga; pasa de línea en vez de montarse sobre el precio. */
+.result.fav .title { flex-wrap: wrap; }
+.result.fav .badge.ok { white-space: normal; max-width: 100%; }

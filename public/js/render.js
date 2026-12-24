@@ -50,14 +50,14 @@ function noteBadges(note) {
 }
 
 /** Columna de precio en el modo «Más tréboles»: lo que importa son tus tréboles. */
-function companyPrice(r) {
+export function companyPrice(r) {
   return r.treboles > 0
     ? html`<div class="gain">+${num2(r.treboles)} 🍀</div><div class="pump">surtidor ${eurL(r.price)}</div>`
     : html`<div class="gain none">0 🍀</div><div class="pump">surtidor ${eurL(r.price)}</div>`;
 }
 
 /** Columna de precio: siempre el del surtidor en grande; debajo, con tréboles si los da. */
-function pumpPrice(r) {
+export function pumpPrice(r) {
   return html`<div class="eff">${eurL(r.price)}</div>
       ${r.descuento > 0 ? html`<div class="pump tre" title="Con tu descuento de ${r.station.brand} (Ajustes)">💳 ${eurL(r.pagado)}</div>`
         : r.mapfre ? html`<div class="pump tre">🍀 ${eurL(r.effective)}</div>` : html`<div class="pump">sin tréboles</div>`}`;
