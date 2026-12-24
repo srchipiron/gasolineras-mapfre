@@ -261,6 +261,46 @@ function changelogHtml(st) {
     </div>`;
 }
 
+// Ajustes plegados por secciones: de inicio solo «Tus vehículos» abierta; lo que abres se queda abierto mientras usas la app.
+const abiertas = new Set(['tus-vehiculos']);
+
+/** «Gasolineras adheridas a Club MAPFRE» → «gasolineras-adheridas-a-club-mapfre». */
+export function claveSeccion(titulo) {
+  return String(titulo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+/** Mete cada título (h3) del formulario y lo que va detrás hasta el siguiente en un <details> plegable. */
+function plegarSecciones(form) {
+  let sec = null;
+  for (const el of [...form.children]) {
+    if (el.tagName === 'H3') {
+      const clave = claveSeccion(el.textContent);
+      sec = document.createElement('details');
+      sec.className = 'aj-sec';
+      sec.dataset.sec = clave;
+      sec.open = abiertas.has(clave);
+      const sum = document.createElement('summary');
+      el.before(sec);
+      sec.append(sum);
+      sum.append(el);
+      // Se apunta al tocar el título (el evento «toggle» también salta al repintar y despistaría).
+      const este = sec;
+      sum.addEventListener('click', () => (este.open ? abiertas.delete(clave) : abiertas.add(clave)));
+    } else if (sec) {
+      sec.append(el);
+    }
+  }
+}
+
+/** Abre la sección de Ajustes donde está `el` (o la de clave `el`) y la recuerda abierta. */
+export function abrirSeccion(el) {
+  const sec = typeof el === 'string' ? document.querySelector(`details.aj-sec[data-sec="${el}"]`) : el?.closest?.('details.aj-sec');
+  if (!sec) return null;
+  sec.open = true;
+  abiertas.add(sec.dataset.sec);
+  return sec;
+}
+
 export function renderSettings(ctx) {
   const { state } = ctx;
   const s = state.settings;
@@ -343,6 +383,7 @@ export function renderSettings(ctx) {
     ${changelogHtml(st)}
   </form>`;
 
+  plegarSecciones(root.querySelector('#settings-form'));
   root.querySelector('#settings-form').addEventListener('submit', (e) => e.preventDefault());
   root.querySelector('#ver-bienvenida')?.addEventListener('click', () => abrirBienvenida());
   bindCardSettings(root, ctx, () => renderSettings(ctx));
@@ -536,6 +577,7 @@ export async function importEntries(ctx, entries) {
     const el = out();
     if (el) {
       el.innerHTML = h;
+      abrirSeccion(el);
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };

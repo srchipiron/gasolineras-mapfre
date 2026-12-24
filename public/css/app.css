@@ -1252,3 +1252,13 @@ html { -webkit-tap-highlight-color: transparent; }
 .route-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .route-head p { margin: 0; min-width: 0; }
 .route-head .btn { flex: none; }
+
+/* Ajustes por secciones plegables (1.56.0) */
+.aj-sec { border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+.aj-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 2px; min-height: 44px; }
+.aj-sec > summary::-webkit-details-marker { display: none; }
+.aj-sec > summary h3 { margin: 0; }
+.aj-sec > summary::after { content: "›"; font-size: 1.4rem; line-height: 1; color: var(--muted); transition: transform .15s; }
+.aj-sec[open] > summary::after { transform: rotate(90deg); }
+.aj-sec[open] { padding-bottom: 14px; }
+.aj-sec > :not(summary) + :not(summary) { margin-top: 10px; }
