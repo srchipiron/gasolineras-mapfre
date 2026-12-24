@@ -7,7 +7,7 @@
   --muted: #5c675f;
   --border: #e2ded3;
   --line: rgba(19, 32, 26, 0.06);
-  --accent: #12804d;
+  --accent: #117a49;
   --accent-soft: #e1f1e6;
   --accent-text: #ffffff;
   --brand: #0b3d2c;
@@ -1262,3 +1262,12 @@ html { -webkit-tap-highlight-color: transparent; }
 .aj-sec[open] > summary::after { transform: rotate(90deg); }
 .aj-sec[open] { padding-bottom: 14px; }
 .aj-sec > :not(summary) + :not(summary) { margin-top: 10px; }
+
+/* Revisión web-design-guidelines + accessibility (1.56.1) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.aj-sec > summary h3 { color: var(--text); }
+/* Sin el retraso del doble toque para hacer zoom, y sin que el fondo se arrastre detrás de una ficha abierta. */
+html { touch-action: manipulation; }
+dialog.sheet, dialog.card-dialog { overscroll-behavior: contain; }
+/* Los puntos del mapa miden 14 px, pero se tocan en 24 px (con guantes). */
+.pin-wrap:has(> .dot)::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }

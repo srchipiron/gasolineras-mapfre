@@ -8,6 +8,17 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.1',
+    date: '2026-12-24',
+    changes: [
+      'Revisión de accesibilidad y de diseño con las nuevas skills (WCAG 2.2 y las reglas de interfaz de Vercel), en todas las pestañas, con tema claro y oscuro:',
+      'Los puntos pequeños del mapa se pueden tocar en 24 px aunque se vean de 14 (mejor con guantes).',
+      'Toques más rápidos: sin la espera del doble toque para hacer zoom. Al deslizar dentro de una ficha, el fondo ya no se mueve.',
+      'Verde un poco más oscuro para que los textos verdes se lean bien al sol.',
+      'Lector de pantalla: el botón de filtros, el de «Te aconsejo» y el de «Favorita» leen lo mismo que se ve; Ajustes tiene su título y la fila de datos de la ficha se puede recorrer con teclado.',
+    ],
+  },
+  {
     version: '1.56.0',
     date: '2026-12-24',
     changes: [

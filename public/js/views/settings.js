@@ -308,6 +308,7 @@ export function renderSettings(ctx) {
   const root = document.getElementById('settings');
 
   root.innerHTML = html`
+  <h2 class="sr-only">Ajustes</h2>
   <form id="settings-form" class="stack">
     <h3>Tus vehículos</h3>
     <p class="small muted">Cada vehículo tiene su carburante, los litros que sueles echar y su consumo (para el coste real: lo que pagas al llenar más lo que gastas en ir y volver). Con más de uno, aparece un selector junto a los filtros.</p>
