@@ -376,7 +376,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
   return html`
   <form method="dialog" class="sheet-head brand-hero b-${bs.key}">
     <span class="hero-mark" aria-hidden="true">${brandWord(st.brand)}</span>
-    <div class="hero-top">
+    <div class="hero-top" tabindex="0" role="group" aria-label="Datos de la gasolinera">
       <span class="hero-pill">${status.open === true ? '● ' : ''}${status.label}</span>
       ${price != null ? html`<span class="hero-pill">⛽ ${fuelLabel(fuelKey ?? fuel)} · ${eurL(price)}</span>` : ''}
       ${vsAvg(price, areaAvg)}
@@ -395,7 +395,7 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
     <div class="quick-actions">
       <a class="btn primary" data-ir="${st.id}" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lon}">🧭 Cómo llegar</a>
       <button class="btn" data-action="refuel">⛽ Repostaje</button>
-      <button class="btn ${favorite ? 'sel-fav' : ''}" data-action="fav" aria-pressed="${favorite}" aria-label="${favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}">${favorite ? '★' : '☆'} Favorita</button>
+      <button class="btn ${favorite ? 'sel-fav' : ''}" data-action="fav" aria-pressed="${favorite}">${favorite ? '★' : '☆'} Favorita</button>
     </div>
     <p class="small muted">🕒 ${st.schedule || 'Sin horario publicado'}</p>
     ${st.saleType === 'R' ? html`<p class="warn small">Venta restringida: solo para socios o clientes de esta estación (cooperativas, flotas…).</p>` : ''}

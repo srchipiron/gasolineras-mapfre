@@ -89,3 +89,16 @@ test('Ajustes por secciones plegables: «Importar la lista oficial» abre la sec
   // El clic se apunta en su propia sección, no en la última del bucle.
   assert.match(ajustes, /const este = sec;\s*sum\.addEventListener\('click', \(\) => \(este\.open/);
 });
+
+test('el verde de acento (tema claro) llega a 4,5:1 como texto sobre el fondo y las tarjetas', () => {
+  for (const fondo of ['bg', 'surface']) {
+    const c = contraste(color('accent'), color(fondo));
+    assert.ok(c >= 4.5, `--accent sobre --${fondo}: ${c.toFixed(2)} (mínimo 4,5)`);
+  }
+});
+
+test('revisión 1.56.1: sin retraso de doble toque, fichas sin arrastrar el fondo y puntos del mapa de 24 px al tocar', () => {
+  assert.match(css, /html \{ touch-action: manipulation; \}/);
+  assert.match(css, /dialog\.sheet, dialog\.card-dialog \{ overscroll-behavior: contain; \}/);
+  assert.match(css, /\.pin-wrap:has\(> \.dot\)::before \{[^}]*inset: -5px/);
+});

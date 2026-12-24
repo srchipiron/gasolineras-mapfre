@@ -1292,7 +1292,7 @@ function pintarResumenFiltros() {
   n.hidden = !r.extras;
   n.textContent = `+${r.extras}`;
   btn.title = r.titulo;
-  btn.setAttribute('aria-label', `Filtros: ${r.titulo}. ${btn.getAttribute('aria-expanded') === 'true' ? 'Ocultar' : 'Cambiar'}`);
+  // Sin aria-label: el lector lee lo mismo que se ve («⛽ Diésel · 10 km… Filtros») y aria-expanded dice si está abierto.
 }
 
 function bindControls() {
