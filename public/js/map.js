@@ -39,7 +39,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
       <summary>Leyenda</summary>
       <ul>
         <li><span class="sw cheap"></span> Barata · <span class="sw mid"></span> Media · <span class="sw expensive"></span> Cara</li>
-        <li><span class="sw mapfre"></span> 🍀 En la lista oficial de Club MAPFRE (precio ya con tréboles)</li>
+        <li><span class="sw mapfre"></span> 🍀 En la lista oficial de Club MAPFRE (da tréboles)</li>
         <li><span class="sw dot"></span> Más gasolineras: acerca el mapa para ver su precio</li>
       </ul></details>`;
     L.DomEvent.disableClickPropagation(div);
