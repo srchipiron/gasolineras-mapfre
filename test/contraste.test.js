@@ -77,3 +77,15 @@ test('Ruta: con una ruta en pantalla el formulario se pliega en «✎ Cambiar»'
   assert.equal((app.match(/state\.routeEditing = false; \/\/ ruta nueva/g) ?? []).length, 2, 'ruta buscada y track');
   assert.match(app, /data-route-cambiar/);
 });
+
+test('Ajustes por secciones plegables: «Importar la lista oficial» abre la sección de las adheridas', async () => {
+  const { readFileSync } = await import('node:fs');
+  const leer = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8');
+  const ajustes = leer('views/settings.js');
+  assert.match(ajustes, /const abiertas = new Set\(\['tus-vehiculos'\]\)/, 'de inicio, solo «Tus vehículos» abierta');
+  assert.match(ajustes, /<h3>Tus vehículos<\/h3>/);
+  assert.match(ajustes, /<h3>Gasolineras adheridas a Club MAPFRE<\/h3>/);
+  assert.match(leer('render.js'), /data-sec="gasolineras-adheridas-a-club-mapfre"/);
+  // El clic se apunta en su propia sección, no en la última del bucle.
+  assert.match(ajustes, /const este = sec;\s*sum\.addEventListener\('click', \(\) => \(este\.open/);
+});

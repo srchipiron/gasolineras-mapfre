@@ -137,7 +137,7 @@ export function summaryHtml(s, {
   }
   if (!officialCount) {
     return html`<div class="empty">Todavía no hay gasolineras adheridas cargadas: la app solo cuenta las de la <b>lista oficial del mapa de Club MAPFRE</b>.<br>
-      <button type="button" class="btn primary small" data-goto="settings">Importar la lista oficial</button>
+      <button type="button" class="btn primary small" data-goto="settings" data-sec="gasolineras-adheridas-a-club-mapfre">Importar la lista oficial</button>
       ${onlyMapfre ? html`<button type="button" class="btn small" data-show-all="1">Ver todas las gasolineras</button>` : ''}</div>
       ${s.count ? statsHtml(s) : ''}`;
   }
