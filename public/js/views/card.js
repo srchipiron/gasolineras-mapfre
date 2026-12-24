@@ -45,7 +45,21 @@ function drawBarcode(svg, number, preferred) {
   }
 }
 
-export function openCard(ctx) {
+// El QR y el código de barras (≈115 KB) solo hacen falta al abrir el carnet: se cargan entonces
+// (del service worker, así que también sin conexión) y no retrasan el arranque de la app.
+const LIBS_CARNET = ['/vendor/qrcode/qrcode.js', '/vendor/jsbarcode/JsBarcode.all.min.js'];
+let libsCarnet = null;
+export function cargarLibsCarnet() {
+  libsCarnet ??= Promise.all(LIBS_CARNET.map((src) => new Promise((ok, mal) => {
+    const s = Object.assign(document.createElement('script'), { src, async: true });
+    s.onload = ok;
+    s.onerror = () => mal(new Error(`No se pudo cargar ${src}`));
+    document.head.append(s);
+  }))).catch((err) => { libsCarnet = null; throw err; });
+  return libsCarnet;
+}
+
+export async function openCard(ctx) {
   const card = loadCard();
   if (!card?.number) {
     ctx.toast('Guarda primero tu número de socio en Ajustes → Mi carnet', 4500);
@@ -53,6 +67,8 @@ export function openCard(ctx) {
     setTimeout(() => document.getElementById('card-number')?.focus(), 200);
     return;
   }
+  // Si no cargan (raro: están en la caché), el carnet sale igual con el número grande.
+  await cargarLibsCarnet().catch(() => {});
   const dlg = document.getElementById('card');
   dlg.innerHTML = html`
     <div class="card-sheet">
