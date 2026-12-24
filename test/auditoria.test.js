@@ -109,3 +109,16 @@ test('se ordena por lo que cuesta al llegar (desvío incluido), aunque otra teng
   assert.equal(recommend(list).best.station.id, 'CERCA');
   assert.equal(recommend(list).litroMasBarato.station.id, 'LEJOS', 'se nombra la del surtidor más barato');
 });
+
+test('después de la fecha de las condiciones: se sigue calculando y «Te aconsejo» dice «oferta sin confirmar»', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { programExpired, cloneProgram, percentFor } = await import('../shared/treboles.js');
+  const p = cloneProgram();
+  const enero = new Date(2027, 0, 2, 12);
+  assert.ok(programExpired(p, enero));
+  assert.ok(percentFor(p.official, enero) > 0, 'los tréboles se siguen contando');
+  const render = readFileSync(new URL('../public/js/render.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(render, /Oferta sin confirmar:/);
+  assert.equal((app.match(/sinConfirmar: ofertaSinConfirmar\(\)/g) ?? []).length, 2, 'cerca y en ruta');
+});
