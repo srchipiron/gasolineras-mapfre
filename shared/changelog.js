@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.4',
+    date: '2026-12-24',
+    changes: [
+      'Histórico de precios de la ficha: entre las 0:00 y la 1:00 de la noche, el precio de hoy se apuntaba en el día de ayer (el servidor va en hora UTC). Ahora siempre cuenta el día de España.',
+    ],
+  },
+  {
     version: '1.56.3',
     date: '2026-12-24',
     changes: [
