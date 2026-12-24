@@ -1247,3 +1247,8 @@ html { -webkit-tap-highlight-color: transparent; }
 /* El coste de tus litros no se corta: si no cabe en una línea, pasa a la siguiente (móviles estrechos, ruta). */
 .result .meta { white-space: normal; overflow: visible; text-overflow: clip; }
 .result .meta .coste { white-space: nowrap; }
+
+/* Ruta: con una ruta en pantalla, el formulario se pliega en «Madrid → Valencia ✎ Cambiar» */
+.route-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.route-head p { margin: 0; min-width: 0; }
+.route-head .btn { flex: none; }

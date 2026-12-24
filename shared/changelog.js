@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.55.2',
+    date: '2026-12-24',
+    changes: [
+      'Ruta: después de buscar, el formulario (origen, destino, desvío, orden, recientes y «Mis rutas») se queda en una línea, «Madrid → Valencia ✎ Cambiar», y el plan de repostaje sube justo debajo del mapa. Toca «✎ Cambiar» para otra ruta o para cambiar el desvío o el orden.',
+    ],
+  },
+  {
     version: '1.55.1',
     date: '2026-12-24',
     changes: [
