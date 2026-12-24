@@ -23,7 +23,8 @@ const tileFace = (b) => (b.tile
 
 
 function openBadge(r) {
-  if (r.open === true) return html`<span class="badge ok">Abierta</span>`;
+  // Abierta es lo normal: solo se avisa de lo que no lo es (cerrada, o que cierra antes de que llegues).
+  if (r.open === true) return r.openAtArrival === false ? html`<span class="badge off">Cierra antes de llegar</span>` : '';
   if (r.open === false) return html`<span class="badge off">Cerrada</span>`;
   return '';
 }
@@ -84,7 +85,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
       <div class="addr">${st.address} · ${st.locality}</div>
       <div class="meta">${GRADOS_GASOLINA.includes(r.fuelKey) ? html`<b class="grado">${FUEL_BY_KEY[r.fuelKey].short}</b> · ` : ''}${company
         ? html`${where} · ${litres} L: el tercero paga ${eur(r.pumpCost)}`
-        : html`${where} · ${litres} L: ${eur(r.totalCost)}${r.detourCost > 0.005 ? html` <span class="muted">(desvío ${eur(r.detourCost)})</span>` : ''}`}</div>
+        : html`${where} · <span title="${litres} L con el desvío incluido${r.detourCost > 0.005 ? ` (${eur(r.detourCost)})` : ''}">${litres} L: <b>${eur(r.totalCost)}</b></span>`}</div>
     </div>
     <div class="price">
       ${company ? companyPrice(r) : pumpPrice(r)}
@@ -160,23 +161,25 @@ export function summaryHtml(s, {
   if (i && o) {
     const tre = i.treboles * tv;
     verdict = c.saving >= 0
-      ? html`<p class="verdict good">✅ <b>Te merecen la pena los tréboles:</b> en ${i.station.brand} pagas <b>${eur(i.totalCost)}</b> por ${litres} L
-          (con ${eur(tre)} en tréboles ya descontados y el desvío incluido) frente a ${eur(o.totalCost)} en ${o.station.brand}. <b>Ahorras ${eur(c.saving)}.</b></p>`
-      : html`<p class="verdict bad">❌ <b>No te merecen la pena:</b> ${o.station.brand} te sale <b>${eur(-c.saving)} más barata</b> que ${i.station.brand}
-          aunque cuentes sus ${eur(tre)} en tréboles (${eur(o.totalCost)} frente a ${eur(i.totalCost)}, desvío incluido).</p>`;
+      ? html`✅ <b>Te merecen la pena los tréboles:</b> en ${i.station.brand} ahorras <b>${eur(c.saving)}</b> frente a ${o.station.brand}.`
+      : html`❌ <b>No te merecen la pena:</b> ${o.station.brand} te sale <b>${eur(-c.saving)} más barata</b> que ${i.station.brand}, aunque cuentes sus ${eur(tre)} en tréboles.`;
   } else if (!i) {
     verdict = html`<p class="verdict bad">No hay ninguna gasolinera ${FILTER_NOUNS[tipo] ?? FILTER_NOUNS.all} ${zona.en}: ${zona.amplia}${tipo !== 'all' ? ' o cambia el filtro' : ''}. Debajo tienes las demás.</p>`;
   } else if (!o) {
     verdict = html`<p class="small muted">Todas las gasolineras de la zona están en el filtro: no hay con qué comparar.</p>`;
   }
   // Si falta una de las dos, la otra a lo ancho (sin un recuadro vacío al lado).
+  const tarjetas = html`
+      <div class="best-grid ${i && o ? '' : 'single'}">
+        ${i || !o ? card(i, inTitle, 'mapfre', c.closedIn) : ''}
+        ${o || !i ? card(o, outTitle, 'other', c.closedOut) : ''}
+      </div>
+      <p class="small muted">Precio grande: el del surtidor. Se ordenan por lo que te cuesta de verdad al llegar: ${litres} L al precio con tréboles + el combustible de ir y volver. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>`;
+  // El veredicto a la vista; las dos tarjetas, plegadas debajo (ya lo resume «Te aconsejo»).
   return html`
-    <div class="best-grid ${i && o ? '' : 'single'}">
-      ${i || !o ? card(i, inTitle, 'mapfre', c.closedIn) : ''}
-      ${o || !i ? card(o, outTitle, 'other', c.closedOut) : ''}
-    </div>
-    ${verdict}
-    <p class="small muted">Precio grande: el del surtidor. Se ordenan por lo que te cuesta de verdad al llegar. Coste real = ${litres} L al precio con tréboles + el combustible de ir y volver a la gasolinera. Cambia los litros y el consumo en Ajustes → Tus vehículos.</p>
+    ${i && o
+      ? html`<details class="comparar"><summary class="verdict ${c.saving >= 0 ? 'good' : 'bad'}">${verdict} <span class="ver-mas">Ver</span></summary>${tarjetas}</details>`
+      : html`${verdict}${tarjetas}`}
     ${Number.isFinite(capLeft) && i && !i.rule?.noCap && capLeft < i.price * litres
       ? html`<p class="small warn">Hoy solo te quedan ${eur(capLeft)} con tréboles por el tope de 100 € al día y 300 € a la semana: los precios con tréboles ya lo tienen en cuenta.</p>`
       : ''}
@@ -261,18 +264,22 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
         ? html`<b>Con tréboles compensa:</b> te ahorras ${eur(rec.savingVsRival)} frente a la mejor sin tréboles (${rv.station.brand}, ${eur(rv.totalCost)}).`
         : html`<b>Aquí no hay tréboles, pero no te compensan:</b> aunque cuentes los ${eur(rv.treboles * tv)} en tréboles de ${rv.station.brand}, allí pagarías ${eur(rv.totalCost)}. Te ahorras <b>${eur(rec.savingVsRival)}</b>.`)
       : '';
+    // A la vista, lo que cuesta y lo que ahorras; el resto del porqué, plegado (en el coche se lee de un vistazo).
+    const ahorro = nearestIsBest
+      ? 'Además es la más cercana.'
+      : rec.savingVsNearest > 0.005
+        ? html`Ahorras <b>${eur(rec.savingVsNearest)}</b> frente a la más cercana (${rec.nearest.station.brand}, ${km(rec.nearest.station.offRouteKm ?? rec.nearest.station.distanceKm)}).`
+        : '';
+    const masDetalle = html`${vsTreboles}
+      ${rec.litroMasBarato
+        ? html` El litro más barato en surtidor está en <b>${rec.litroMasBarato.station.brand}</b> (${eurL(rec.litroMasBarato.price)}, a ${km(rec.litroMasBarato.station.offRouteKm ?? rec.litroMasBarato.station.distanceKm)}), pero con el desvío te sale ${eur(rec.litroMasBarato.totalCost - b.totalCost)} más.`
+        : rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next ? html` ${rec.next.station.brand} sale casi igual (${eur(rec.savingVsNext)} más).` : ''}`;
+    const hayDetalle = !!(vsTreboles || rec.litroMasBarato || (rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next));
     why = html`Te cuesta <b>${eur(b.totalCost)}</b> con ${litres} L${b.treboles > 0 ? html`, con ${eur(b.treboles * tv)} en tréboles ya descontados` : ''}${
       b.detourCost > 0.005 ? html` y el desvío incluido` : ''}.
-      ${vsTreboles}
-      ${nearestIsBest
-        ? 'Además es la más cercana.'
-        : rec.savingVsNearest > 0.005
-          ? html`Ahorras <b>${eur(rec.savingVsNearest)}</b> frente a la más cercana (${rec.nearest.station.brand}, ${km(rec.nearest.station.offRouteKm ?? rec.nearest.station.distanceKm)}).`
-          : ''}
-      ${rec.litroMasBarato
-        ? html`<span class="muted">El litro más barato en surtidor está en <b>${rec.litroMasBarato.station.brand}</b> (${eurL(rec.litroMasBarato.price)}, a ${km(rec.litroMasBarato.station.offRouteKm ?? rec.litroMasBarato.station.distanceKm)}), pero con el desvío te sale ${eur(rec.litroMasBarato.totalCost - b.totalCost)} más.</span>`
-        : rec.savingVsNext != null && rec.savingVsNext < 0.3 && rec.next ? html`<span class="muted">${rec.next.station.brand} sale casi igual (${eur(rec.savingVsNext)} más).</span>` : ''}
-      ${rec.cierraAntes ? html`<span class="muted">${rec.cierraAntes.station.brand} (${eur(rec.cierraAntes.totalCost)}) sale mejor, pero cierra antes de que llegues.</span>` : ''}`;
+      ${ahorro}
+      ${rec.cierraAntes ? html`<span class="muted">${rec.cierraAntes.station.brand} (${eur(rec.cierraAntes.totalCost)}) sale mejor, pero cierra antes de que llegues.</span>` : ''}
+      ${hayDetalle ? html`<details class="porque"><summary>¿Por qué esta?</summary>${masDetalle}</details>` : ''}`;
   }
   return html`
   <div class="advise branded b-${brandStyle(st.brand).key} ${rec.company ? 'company' : ''}">
@@ -287,7 +294,7 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
     ${sinConfirmar && (b.treboles > 0 || rec.rival?.treboles > 0)
       ? html`<p class="sin-treb-aviso oferta-sin-confirmar">⚠️ <b>Oferta sin confirmar:</b> las condiciones de Club MAPFRE eran hasta el ${date(sinConfirmar)}. Sigo contando los tréboles con ellas hasta que se confirmen las nuevas.</p>`
       : ''}
-    <p class="small">${why}</p>
+    <div class="small why">${why}</div>
     <div class="row wrap">
       <button type="button" class="btn small" data-open="${st.id}">Ver ficha</button>
       ${viaje

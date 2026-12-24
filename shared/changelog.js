@@ -8,6 +8,17 @@
 
 export const CHANGELOG = [
   {
+    version: '1.55.0',
+    date: '2026-12-24',
+    changes: [
+      'Pantalla «Cerca» más ligera (unos 500 px menos que bajar en el móvil para llegar a la lista):',
+      '«Te aconsejo» dice a la vista lo que te cuesta y lo que ahorras; el resto de la explicación, en «¿Por qué esta?».',
+      'La comparación Club MAPFRE / sin Club se resume en una línea («✅ Te merecen la pena…» o «❌ No te merecen la pena…»); toca «Ver» para las dos tarjetas.',
+      'En la lista ya no pone «Abierta» en cada gasolinera (es lo normal): solo avisa si está cerrada o si cierra antes de que llegues.',
+      'En cada fila, el coste de tus litros (desvío incluido) sale en negrita y ya no se corta con «…».',
+    ],
+  },
+  {
     version: '1.54.4',
     date: '2026-12-24',
     changes: [
