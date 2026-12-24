@@ -237,7 +237,7 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
  * Tarjeta «Te aconsejo»: una sola gasolinera, la mejor para ti según el modo,
  * con el porqué en una frase y botones para verla o ir.
  */
-export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null, viaje = null } = {}) {
+export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null, viaje = null, sinConfirmar = null } = {}) {
   if (!rec?.best) return '';
   const b = rec.best;
   const st = b.station;
@@ -284,6 +284,9 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
       <span class="big">${rec.company && b.treboles > 0 ? `+${num2(b.treboles)} 🍀` : eurL(b.price)}${b.descuento > 0 ? html`<small class="tre-lbl">💳 ${eurL(b.pagado)} con tu descuento</small>` : !rec.company && b.mapfre ? html`<small class="tre-lbl">🍀 ${eurL(b.effective)} con tréboles</small>` : ''}</span>
     </button>
     ${sinTreboles(b) ? html`<p class="sin-treb-aviso">⚠️ <b>Aquí no ganas tréboles:</b> ${sinTreboles(b)}.</p>` : ''}
+    ${sinConfirmar && (b.treboles > 0 || rec.rival?.treboles > 0)
+      ? html`<p class="sin-treb-aviso oferta-sin-confirmar">⚠️ <b>Oferta sin confirmar:</b> las condiciones de Club MAPFRE eran hasta el ${date(sinConfirmar)}. Sigo contando los tréboles con ellas hasta que se confirmen las nuevas.</p>`
+      : ''}
     <p class="small">${why}</p>
     <div class="row wrap">
       <button type="button" class="btn small" data-open="${st.id}">Ver ficha</button>

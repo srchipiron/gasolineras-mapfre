@@ -244,7 +244,7 @@ function recompute({ fit = false } = {}) {
     state.computed.nearby = results;
     state.areaAvg = summary.avg ?? null; // para «vs media» en la ficha
     summary.recommended = recommendation?.best ?? null; // se destaca en el mapa
-    $('#summary').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1 })
+    $('#summary').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1, sinConfirmar: ofertaSinConfirmar() })
       + summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
     renderBestStrip(recommendation, all);
     renderAdvice(summary);
@@ -433,7 +433,7 @@ function renderRoute({ fit }) {
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
     ${planned.html}
     ${tripCostHtml(r.route.distanceKm, summary)}
-    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true,
+    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(),
       viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), results, 'route');
@@ -455,13 +455,18 @@ function renderRoute({ fit }) {
   }
 }
 
+/** Si las condiciones de tréboles ya han vencido, la fecha en que vencieron (se sigue calculando con ellas); si no, null. */
+function ofertaSinConfirmar(now = new Date()) {
+  return programExpired(state.settings.program, now) ? state.settings.program.validUntil : null;
+}
+
 function renderBoost() {
   const rule = state.settings.program.official ?? DEFAULT_PROGRAM.official;
   const el = $('#boost-banner');
   const now = new Date();
   if (programExpired(state.settings.program, now)) {
     el.className = 'boost warn';
-    el.textContent = 'La oferta de Club MAPFRE puede haber caducado: revisa las condiciones en Ajustes.';
+    el.textContent = `⚠️ Oferta sin confirmar: las condiciones de Club MAPFRE eran hasta el ${date(state.settings.program.validUntil)}. La app sigue contando los tréboles con ellas.`;
     return;
   }
   if (isBoostDay(rule, now)) {
