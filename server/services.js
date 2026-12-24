@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fetchJson, mapLimit } from './http.js';
 import { parseResponse } from './minetur.js';
+import { madridDate } from './store.js';
 import { simplifyPolyline } from '../shared/geo.js';
 import { NOMINATIM_URL, PHOTON_URL, nominatimUrl, photonUrl, parseNominatim, parsePhoton } from '../shared/geocode.js';
 
@@ -152,10 +153,14 @@ export function createHistory({ client, cacheDir, logger = console }) {
     async forStation(station, days = 30, today = new Date()) {
       // Sin municipio (estaciones de las copias de reserva) no hay a quién preguntar: antes eran 30 peticiones
       // fallidas al Ministerio por cada ficha abierta, justo cuando está caído (auditoría 22/12).
-      if (!station.idMunicipio) return { series: [{ date: dayKey(today), prices: station.prices }], missingDays: days };
+      // «Hoy» es el día de España, no el del servidor (Render va en UTC: de 0:00 a 1:00/2:00 en España
+      // salía el día anterior y el precio de hoy se apuntaba en el de ayer).
+      const hoy = madridDate(today);
+      if (!station.idMunicipio) return { series: [{ date: hoy, prices: station.prices }], missingDays: days };
+      const [y, m, d0] = hoy.split('-').map(Number);
       const dates = [];
       for (let i = days; i >= 1; i--) {
-        dates.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() - i));
+        dates.push(new Date(y, m - 1, d0 - i));
       }
       let failures = 0;
       const points = await mapLimit(dates, 4, async (d) => {
@@ -169,7 +174,7 @@ export function createHistory({ client, cacheDir, logger = console }) {
         }
       });
       const series = points.filter(Boolean);
-      series.push({ date: dayKey(today), prices: station.prices });
+      series.push({ date: hoy, prices: station.prices });
       return { series, missingDays: failures };
     },
   };
