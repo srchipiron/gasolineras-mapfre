@@ -62,3 +62,8 @@ test('UX 1.55: la lista no pone «Abierta» en cada fila y el porqué de «Te ac
   assert.match(render, /<details class="comparar">/);
   assert.doesNotMatch(render, /<p class="small">\$\{why\}<\/p>/, 'un <details> no puede ir dentro de un <p>');
 });
+
+test('UX 1.55.1: en la lista, el coste de tus litros no se corta con «…»', () => {
+  const reglas = [...css.matchAll(/^\.result \.meta\s*\{([^}]*)\}/gm)].map((m) => m[1]);
+  assert.match(reglas.at(-1), /white-space:\s*normal/);
+});

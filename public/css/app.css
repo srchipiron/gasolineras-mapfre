@@ -1244,3 +1244,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .comparar[open] > summary .ver-mas { visibility: hidden; }
 .comparar[open] > summary { margin-bottom: 10px; }
 .result .meta b { font-weight: 700; color: var(--text, inherit); }
+/* El coste de tus litros no se corta: si no cabe en una línea, pasa a la siguiente (móviles estrechos, ruta). */
+.result .meta { white-space: normal; overflow: visible; text-overflow: clip; }
+.result .meta .coste { white-space: nowrap; }

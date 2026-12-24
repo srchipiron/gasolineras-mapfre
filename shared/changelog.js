@@ -8,6 +8,16 @@
 
 export const CHANGELOG = [
   {
+    version: '1.55.1',
+    date: '2026-12-24',
+    changes: [
+      'Pestaña «Ruta» más ligera, como «Cerca»:',
+      'Plan de repostaje más corto: autonomía, hora de salida, paradas, botón de Google Maps y el total en una línea. Las explicaciones (reserva, gasolineras abiertas al pasar, «Dónde estoy» y «Seguir»), en «Cómo lo calculo».',
+      '«Mis rutas» va plegada cuando ya ves una ruta (se abre sola si tienes rutas guardadas y aún no has buscado; si la abres o cierras tú, se queda así).',
+      'En la lista de la ruta, «km 290 · desvío 1,1 km · 40 L: 54,21 €»: el coste ya no se corta con «…» en móviles estrechos.',
+    ],
+  },
+  {
     version: '1.55.0',
     date: '2026-12-24',
     changes: [
