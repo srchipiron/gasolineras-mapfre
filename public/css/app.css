@@ -1232,3 +1232,15 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Favoritas: la insignia del objetivo puede ser larga; pasa de línea en vez de montarse sobre el precio. */
 .result.fav .title { flex-wrap: wrap; }
 .result.fav .badge.ok { white-space: normal; max-width: 100%; }
+
+/* UX 1.55: «Te aconsejo» y la comparación, más cortos (el detalle, plegado) */
+.advise .why { position: relative; z-index: 1; margin: 0; line-height: 1.45; }
+.advise .porque { margin-top: 6px; }
+.advise .porque > summary { cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; width: fit-content; min-height: 32px; display: flex; align-items: center; }
+.comparar { margin: 10px 0; }
+.comparar > summary.verdict { list-style: none; cursor: pointer; margin: 0; display: block; }
+.comparar > summary.verdict::-webkit-details-marker { display: none; }
+.comparar > summary .ver-mas { float: right; margin-left: 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.comparar[open] > summary .ver-mas { visibility: hidden; }
+.comparar[open] > summary { margin-bottom: 10px; }
+.result .meta b { font-weight: 700; color: var(--text, inherit); }
