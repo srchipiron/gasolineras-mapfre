@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.54.3',
+    date: '2026-12-24',
+    changes: [
+      'Cuando venzan las condiciones de Club MAPFRE (31 dic 2026) la app sigue contando los tréboles con ellas, pero lo avisa: «⚠️ Oferta sin confirmar» en la cabecera y en «Te aconsejo» (cerca y en ruta), hasta que se confirmen las nuevas.',
+    ],
+  },
+  {
     version: '1.54.2',
     date: '2026-12-24',
     changes: [
