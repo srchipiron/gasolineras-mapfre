@@ -418,6 +418,15 @@ function routePlan(r, all) {
   return { plan, html: html`<div class="plan-card">${head}${timeRow}${where}${body}${como}</div>` };
 }
 
+/**
+ * Con una ruta en pantalla, el formulario (origen, destino, desvío, orden, recientes y «Mis rutas») se pliega:
+ * queda la línea «Madrid → Valencia ✎ Cambiar» y el plan sube. Al tocar «Cambiar», vuelve.
+ */
+function plegarFormRuta() {
+  const el = $('#route-edit');
+  if (el) el.hidden = !!state.route && !state.routeEditing;
+}
+
 function renderRoute({ fit }) {
   const s = state.settings;
   const r = state.route;
@@ -434,8 +443,9 @@ function renderRoute({ fit }) {
   summary.planIds = new Set((planned.plan?.stops ?? []).map((p) => p.r.station.id));
   state.computed.route = results;
   $('#route-summary').innerHTML = html`
-    <p class="route-head">${r.toLabel ? html`<b>${r.fromLabel}</b> → <b>${r.toLabel}</b>` : html`🏍️ <b>${r.fromLabel}</b>`}<br>
+    <div class="route-head"><p>${r.toLabel ? html`<b>${r.fromLabel}</b> → <b>${r.toLabel}</b>` : html`🏍️ <b>${r.fromLabel}</b>`}<br>
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
+      ${state.routeEditing ? '' : html`<button type="button" class="btn small" data-route-cambiar aria-controls="route-edit">✎ Cambiar</button>`}</div>
     ${planned.html}
     ${tripCostHtml(r.route.distanceKm, summary)}
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(),
@@ -443,6 +453,14 @@ function renderRoute({ fit }) {
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), results, 'route');
   bindSummaryLinks($('#route-summary'), all);
+  plegarFormRuta();
+  $('#route-summary [data-route-cambiar]')?.addEventListener('click', () => {
+    state.routeEditing = true;
+    plegarFormRuta();
+    renderRoute({ fit: false });
+    $('#route-edit').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    $('#route-to').focus({ preventScroll: true });
+  });
   $('#route-summary [data-plan-start]')?.addEventListener('click', () => { state.planFromStart = true; renderRoute({ fit: false }); });
   $('#route-summary [data-plan-fill]')?.addEventListener('click', () => { state.planFromStart = false; renderRoute({ fit: false }); });
   $('#route-summary [data-where]')?.addEventListener('click', whereAmI);
@@ -946,6 +964,7 @@ async function onRoute(e) {
     const res = await api.route({ from, to, corridor: s.corridorKm, fuel: s.fuel, publicOnly: s.hideRestricted });
     if (mia !== rutaSeq) return;
     state.route = { ...res, fromLabel: (from.label ?? 'Origen').split(',')[0], toLabel: to.label.split(',')[0] };
+    state.routeEditing = false; // ruta nueva: el formulario se pliega
     apuntarReciente(toQ, to.label.split(',').slice(0, 2).join(','));
     renderRecientes();
     state.progress = null;
@@ -1019,6 +1038,7 @@ async function openTrack(t, { reverse = false } = {}) {
     const res = await api.track({ points, corridor: s.corridorKm, fuel: s.fuel, publicOnly: s.hideRestricted });
     if (mia !== rutaSeq) return;
     state.route = { ...res, fromLabel: `${t.name}${reverse ? ' (al revés)' : ''}`, toLabel: null, track: t, reversed: reverse };
+    state.routeEditing = false; // ruta nueva: el formulario se pliega
     state.planFromStart = false;
     state.progress = null;
     stopFollow({ render: false });
@@ -1298,6 +1318,7 @@ function bindControls() {
       // La ruta se filtró en el servidor por carburante: hay que repetirla.
       stopFollow({ render: false });
       state.route = null;
+      plegarFormRuta();
       map.clearRoute();
       $('#route-summary').innerHTML = html`<p class="muted small">Vuelve a buscar la ruta con el nuevo carburante.</p>`;
       $('#route-results').innerHTML = '';

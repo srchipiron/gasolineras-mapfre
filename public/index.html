@@ -104,6 +104,7 @@
       </section>
 
       <section class="tab" data-tab="route" hidden>
+        <div id="route-edit">
         <form id="route-form" class="stack" autocomplete="off">
           <label class="field"><span>Origen</span><input id="route-from" placeholder="Mi ubicación"></label>
           <label class="field"><span>Destino</span><input id="route-to" placeholder="Ciudad o dirección de destino" required></label>
@@ -130,6 +131,7 @@
           <label class="btn track-pick">📂 Cargar track<input type="file" id="track-file" hidden></label>
           <ul id="tracks-list" class="tracks-list"></ul>
         </details>
+        </div>
         <div id="route-summary"></div>
         <ol id="route-results" class="results"></ol>
       </section>
