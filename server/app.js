@@ -51,7 +51,13 @@ const CSP = [
   "worker-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
+  // Revisión de buenas prácticas (1.56.5): sin plugins ni formularios que manden datos fuera.
+  "object-src 'none'",
+  "form-action 'self'",
 ].join('; ');
+
+// Lo que la app puede pedir al navegador: ubicación y pantalla encendida (plan de ruta y carnet). Nada más.
+const PERMISOS = 'geolocation=(self), screen-wake-lock=(self), camera=(), microphone=(), payment=(), usb=(), serial=()';
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -451,6 +457,12 @@ export function createApp({
         if (ext === '.html') {
           headers['Content-Security-Policy'] = CSP;
           headers['X-Frame-Options'] = 'DENY';
+          headers['Permissions-Policy'] = PERMISOS;
+          // Otra web abierta desde la app (Google Maps…) no puede tocar esta ventana.
+          headers['Cross-Origin-Opener-Policy'] = 'same-origin';
+          // Solo detrás de HTTPS (Render): que el navegador no vuelva a entrar nunca por http.
+          // Sin includeSubDomains: onrender.com es de todos.
+          if (req.headers['x-forwarded-proto'] === 'https') headers['Strict-Transport-Security'] = 'max-age=31536000';
         }
         return send(req, res, 200, body, headers, c);
       } catch (err) {

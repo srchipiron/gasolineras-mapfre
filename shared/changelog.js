@@ -8,6 +8,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.5',
+    date: '2026-12-24',
+    changes: [
+      'Revisión de buenas prácticas y seguridad (skill best-practices): sin errores en la consola, sin identificadores repetidos y nota 96/100 en Lighthouse.',
+      'Más protección sin cambiar nada de lo que ves: la app solo puede pedir al móvil la ubicación y tener la pantalla encendida (nada de cámara, micrófono ni pagos); el navegador entra siempre por https; otra web abierta desde la app (Google Maps…) no puede tocarla.',
+      'La leyenda del mapa decía «precio ya con tréboles»: desde la 1.53.2 el mapa enseña el precio del surtidor. Ahora pone «da tréboles».',
+    ],
+  },
+  {
     version: '1.56.4',
     date: '2026-12-24',
     changes: [
