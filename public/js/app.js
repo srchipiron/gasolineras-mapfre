@@ -337,7 +337,7 @@ function progressHtml(plan, r, tankL, consumption) {
   const btn = state.follow
     ? html`<button type="button" class="btn small following" data-follow>⏹ Dejar de seguir</button>`
     : html`<button type="button" class="btn small" data-where>📍 ${p ? 'Actualizar' : 'Dónde estoy'}</button> <button type="button" class="btn small" data-follow>▶️ Seguir</button>`;
-  if (!p) return html`<p class="small plan-where">${btn} <span class="muted">${state.follow ? 'Buscando tu GPS…' : 'En marcha: por qué km vas y cuánto falta. «Seguir» se actualiza solo, no apaga la pantalla y vibra 5 km antes de cada parada.'}</span></p>`;
+  if (!p) return html`<p class="small plan-where">${btn}${state.follow ? html` <span class="muted">Buscando tu GPS…</span>` : ''}</p>`;
   const when = new Date(p.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   if (p.offKm > 3) return html`<p class="small plan-where range-note warn">${btn} Estás a ${km(p.offKm)} de la ruta (${when}).</p>`;
   const g = routeProgress(plan, p.km, { tankL, consumption, totalKm: r.route.distanceKm });
@@ -380,10 +380,10 @@ function routePlan(r, all) {
   plan.start = start;
   const timeRow = html`<p class="small plan-time">🕒 Salgo a las <input type="time" data-depart value="${state.departTime ?? hm(depart.date)}" aria-label="Hora de salida">${depart.tomorrow ? ' (mañana)' : ''}
       ${r.route.durationMin ? '' : html` a <input type="number" data-kmh min="20" max="130" step="5" inputmode="numeric" value="${Math.round(kmh)}" aria-label="Velocidad media"> km/h de media`}.
-      <span class="muted">Solo te mando a gasolineras abiertas cuando pases${plan.closedSkipped ? ` (${plan.closedSkipped} de la ruta estarán cerradas)` : ''}.</span></p>`;
+      ${plan.closedSkipped ? html`<span class="muted">${plan.closedSkipped} de la ruta estarán cerradas cuando pases.</span>` : ''}</p>`;
   const v = s.vehicles?.find((x) => x.id === s.vehicleId);
   const head = html`<h3>${v?.icon ?? '⛽'} Plan de repostaje <span class="muted small">(${v ? `${v.name}: ` : ''}depósito ${tankL} L · ${String(consumption).replace('.', ',')} L/100 km)</span></h3>
-    <p class="small">${start.text}. Con la reserva (15 %) te da para unos <b>${Math.round(plan.rangeKm)} km</b>: entras en reserva hacia el <b>km ${Math.round(plan.emptyKm)}</b>${plan.emptyKm >= r.route.distanceKm ? ' (después del final)' : ''}.
+    <p class="small">${start.text} · te da para unos <b>${Math.round(plan.rangeKm)} km</b>.
       ${start.fromFill ? html`<button type="button" class="link small" data-plan-start>Planificar desde el inicio</button>` : state.planFromStart ? html`<button type="button" class="link small" data-plan-fill>Desde mi último llenado</button>` : ''}</p>`;
   const where = plan.ok ? progressHtml(plan, r, tankL, consumption) : '';
   const doneKm = state.progress && state.progress.offKm <= 3 ? state.progress.km + 0.3 : -1;
@@ -405,12 +405,17 @@ function routePlan(r, all) {
         const url = pendientes.length ? enlaceViaje(r.route.polyline, pendientes) : null;
         return url ? html`<p><a class="btn primary small" target="_blank" rel="noopener" href="${url}">🧭 Abrir el viaje en Google Maps (${pendientes.length === 1 ? 'con la parada' : `con las ${pendientes.length} paradas`})</a></p>` : '';
       })()}
-      <p class="small muted">Total en la ruta: ~${Math.round(plan.litres)} L ≈ ${eur(plan.cost)}${plan.refPrice ? ` (a precio típico de la ruta serían ${eur(plan.litres * plan.refPrice)})` : ''}. Llegas al final con ~${String(plan.endLitres).replace('.', ',')} L. Paradas elegidas para gastar menos con el depósito siempre por encima de la reserva.</p>
+      <p class="small muted">Total: ~${Math.round(plan.litres)} L ≈ <b>${eur(plan.cost)}</b>${plan.refPrice ? ` (a precio típico de la ruta, ${eur(plan.litres * plan.refPrice)})` : ''} · llegas con ~${String(plan.endLitres).replace('.', ',')} L.</p>
       ${Number.isFinite(topeHoy) && topeHoy < (s.program?.cap?.perDay ?? Infinity) && plan.stops.some((p) => p.r.percent > 0 || p.capped)
         ? html`<p class="small muted">🍀 ${depart.tomorrow ? 'Mañana' : 'Hoy'} te quedan ${eur(topeHoy)} que dan tréboles (tope de 100 € al día y 300 € a la semana): el plan los reparte entre las paradas.</p>`
         : ''}`;
   }
-  return { plan, html: html`<div class="plan-card">${head}${timeRow}${where}${body}</div>` };
+  const como = html`<details class="porque"><summary>Cómo lo calculo</summary><ul class="small">
+      <li>Con la reserva (15 %), entras en reserva hacia el km ${Math.round(plan.emptyKm)}${plan.emptyKm >= r.route.distanceKm ? ' (después del final)' : ''}. Las paradas se eligen para gastar menos sin bajar nunca de la reserva.</li>
+      <li>Solo te mando a gasolineras abiertas a la hora a la que pasas por ellas.</li>
+      <li>«📍 Dónde estoy» te dice por qué km vas y cuánto falta. «▶️ Seguir» se actualiza solo, no apaga la pantalla y vibra 5 km antes de cada parada.</li>
+    </ul></details>`;
+  return { plan, html: html`<div class="plan-card">${head}${timeRow}${where}${body}${como}</div>` };
 }
 
 function renderRoute({ fit }) {
@@ -958,6 +963,9 @@ async function onRoute(e) {
 function renderTracks() {
   const el = $('#tracks-list');
   if (!el) return;
+  // «Mis rutas», plegada salvo que tengas rutas guardadas y no estés viendo ya una ruta (deja sitio al plan).
+  const box = $('#tracks-box');
+  if (box && !box.dataset.tocado) box.open = state.tracks.length > 0 && !state.route;
   const cur = state.route?.track;
   el.innerHTML = html`${state.tracks.map((t) => html`<li class="${cur?.id === t.id ? 'is-current' : ''}">
     <span class="track-name"><b>${t.name}</b> <span class="muted small">${km(t.distanceKm)}${t.loop ? ' · circular' : ''}</span></span>
@@ -1276,6 +1284,8 @@ function bindControls() {
   $('#route-form').addEventListener('submit', onRoute);
   renderRecientes();
   $('#track-file').addEventListener('change', onTrackFile);
+  // Si la abres o la cierras tú, se queda como la dejes.
+  $('#tracks-box > summary')?.addEventListener('click', () => { $('#tracks-box').dataset.tocado = '1'; });
   renderTracks();
   const s = () => state.settings;
   const refetch = () => {
