@@ -229,7 +229,8 @@ export async function checkAlerts(ctx) {
       .map((f) => ({ f, r: byId.get(f.id) }))
       .filter(({ f, r }) => r && r.effective <= f.target);
     if (hits.length) {
-      ctx.toast(`🔔 ${hits.map(({ f, r }) => `${f.brand} ${f.locality}: ${eurL(r.effective)}`).join(' · ')}`, 8000);
+      // Siempre el precio del surtidor; con 🍀, lo que queda con tréboles si es por eso por lo que baja.
+      ctx.toast(`🔔 ${hits.map(({ f, r }) => `${f.brand} ${f.locality}: ${eurL(r.price)}${r.mapfre && r.effective < r.price ? ` (🍀 ${eurL(r.effective)})` : ''}`).join(' · ')}`, 8000);
     }
   } catch {
     /* sin conexión: no pasa nada */

@@ -26,7 +26,8 @@ test('avisa si el precio con tréboles baja del objetivo', () => {
   const r = AF.revisar(config, tesela(1.44), {}, dia(2026, 12, 22)); // 1,44 × 0,97 = 1,397
   assert.equal(r.avisos.length, 1);
   assert.equal(r.avisos[0].efectivo, 1.397);
-  assert.match(r.avisos[0].texto, /1,397 € con tréboles \(tu aviso: 1,400 €\)/);
+  // Siempre el precio del surtidor; el de con tréboles, entre paréntesis (Javi, 22/12).
+  assert.match(r.avisos[0].texto, /: 1,440 € \(1,397 € con tréboles\) \(tu aviso: 1,400 €\)/);
   assert.equal(AF.revisar(config, tesela(1.45), {}, dia(2026, 12, 22)).avisos.length, 0); // 1,4065
 });
 
@@ -108,4 +109,12 @@ test('con «gasolina», el aviso mira la 95 o la 98, la más barata', () => {
   assert.equal(AF.revisar(cfg, t({ g98e5: 1.44 }), {}, dia(2026, 12, 22)).avisos.length, 1, 'solo 98');
   assert.equal(AF.revisar(cfg, t({ g95e5: 1.5, g98e5: 1.44 }), {}, dia(2026, 12, 22)).avisos[0].efectivo, 1.397);
   assert.equal(AF.revisar(cfg, t({ gasoleoA: 1.3 }), {}, dia(2026, 12, 22)).avisos.length, 0, 'sin gasolina, nada');
+});
+
+test('sin tréboles, el aviso dice solo el precio del surtidor', () => {
+  const sin = { ...config, favs: [{ ...fav, pcts: {}, pctNormal: 0 }] };
+  const r = AF.revisar(sin, tesela(1.39), {}, dia(2026, 12, 22));
+  assert.equal(r.avisos.length, 1);
+  assert.match(r.avisos[0].texto, /: 1,390 € \(tu aviso: 1,400 €\)/);
+  assert.doesNotMatch(r.avisos[0].texto, /tréboles/);
 });
