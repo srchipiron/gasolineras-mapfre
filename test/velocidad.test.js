@@ -33,3 +33,7 @@ test('el QR y el código de barras solo se cargan al abrir el carnet; las tesela
   assert.match(sw, /'\/vendor\/jsbarcode\/JsBarcode\.all\.min\.js'/);
   assert.match(index, /<link rel="preconnect" href="https:\/\/tile\.openstreetmap\.org" crossorigin>/);
 });
+
+test('mientras carga la lista, el pie de página queda fuera de la pantalla (no salta)', () => {
+  assert.match(css, /section\.tab\[data-tab="results"\] \{ min-height: 100dvh; \}/);
+});
