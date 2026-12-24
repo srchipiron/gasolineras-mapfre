@@ -155,7 +155,7 @@ export function mejorOpcionHtml(rec) {
   const precio = eurL(b.price);
   const { tile } = brandStyle(st.brand);
   // Dos líneas: arriba «Te aconsejo · km · min», abajo la marca en grande; el precio a la derecha.
-  return html`<button type="button" class="best-strip-btn" data-open="${st.id}" aria-label="Abrir la ficha de ${st.brand}, la que te aconsejo: ${precio} por litro">
+  return html`<button type="button" class="best-strip-btn" data-open="${st.id}">
     ${tile ? html`<img class="strip-logo" src="${tile}" alt="" decoding="async">` : ''}
     <span class="txt">
       <span class="lbl">${rec.company ? '🍀' : '💶'} Te aconsejo · <span class="km">${km(st.distanceKm ?? 0)}${Number.isFinite(b.etaMin) ? html` · ${minutos(b.etaMin)}` : ''}</span></span>
