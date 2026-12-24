@@ -67,9 +67,11 @@ export function pumpPrice(r) {
 export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, markMode = false, note = null, company = false }) {
   const st = r.station;
   const bs = brandStyle(st.brand);
-  const where = mode === 'route'
-    ? `km ${Math.round(st.alongKm)} de la ruta · desvío ${km(st.offRouteKm)}`
+  let where = mode === 'route'
+    ? `km ${Math.round(st.alongKm)} · desvío ${km(st.offRouteKm)}`
     : km(st.distanceKm);
+  // Cada trozo («km 290», «desvío 1,1 km») en una pieza: si no cabe, pasa entero a la línea siguiente.
+  where = where.split(' · ').map((t) => t.replace(/ /g, '\u00a0')).join(' · ');
   return html`
   <li class="result ${r.mapfre ? 'is-mapfre' : ''} ${r.approx ? 'is-approx' : ''}" data-id="${st.id}" tabindex="0">
     <div class="rank brand-tile b-${bs.key} ${bs.tile ? 'has-logo' : ''}" aria-label="Puesto ${i + 1}">${tileFace(bs)}<span class="rank-n">${i + 1}</span></div>
@@ -85,7 +87,7 @@ export function resultItem(r, i, { litres, mode = 'nearby', favorite = false, ma
       <div class="addr">${st.address} · ${st.locality}</div>
       <div class="meta">${GRADOS_GASOLINA.includes(r.fuelKey) ? html`<b class="grado">${FUEL_BY_KEY[r.fuelKey].short}</b> · ` : ''}${company
         ? html`${where} · ${litres} L: el tercero paga ${eur(r.pumpCost)}`
-        : html`${where} · <span title="${litres} L con el desvío incluido${r.detourCost > 0.005 ? ` (${eur(r.detourCost)})` : ''}">${litres} L: <b>${eur(r.totalCost)}</b></span>`}</div>
+        : html`${where} · <span class="coste" title="${litres} L con el desvío incluido${r.detourCost > 0.005 ? ` (${eur(r.detourCost)})` : ''}">${litres} L: <b>${eur(r.totalCost)}</b></span>`}</div>
     </div>
     <div class="price">
       ${company ? companyPrice(r) : pumpPrice(r)}
