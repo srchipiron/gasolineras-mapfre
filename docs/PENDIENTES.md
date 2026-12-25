@@ -1,33 +1,28 @@
-# Pendientes del taller de Tréboles
+# Pendientes de Tréboles
 
 Lista viva. Lo arreglado se tacha con su versión; lo que deja de tener sentido se quita. Por gravedad.
 
 ## Para Javi
 
-Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
+Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo suyo.
 
 - **Comprobar que Render llega al Geoportal** (1.21.0). Desde la nube del agente contesta bien, pero Render tiene otra IP y no se ha podido
   probar. Cuando el sitio de pruebas (treboles-pruebas.onrender.com) esté en 1.21.0 y el Ministerio siga caído, abrir
   `/api/status`: tiene que salir `usingBackup: true` y `backupVia: "geoportal"`. Si sale un error en `backupError` con un 403, avisar a Javi
   (no se rodea nada). GasolAPP ya no se usa: su autor no contestó (9/12) y sus precios eran los mismos del Ministerio.
 
-- **Las condiciones de tréboles de la app caducan el 31/12/2026.** La acción «Avisos» compara cada día las condiciones de la app con la web de Club MAPFRE y abre «Avisos del taller» si cambian; los agentes preparan el cambio y Javi solo lo confirma (regla del candado). La web de Club MAPFRE todavía dice «válida hasta el
-  31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Tere te dirá qué cambia; tú lo confirmas.
+- **Las condiciones de tréboles de la app caducan el 31/12/2026.** La acción «Avisos» compara cada día las condiciones de la app con la web de Club MAPFRE y abre «Avisos del taller» si cambian; Claude prepara el cambio y Javi solo lo confirma (regla del candado). La web de Club MAPFRE todavía dice «válida hasta el
+  31 de diciembre de 2026» (7/12). Cuando publiquen las de 2027, Claude te dirá qué cambia; tú lo confirmas.
   **24/12:** la web de Club MAPFRE contesta 403 a la nube del agente (no se rodea), así que no he podido volver a leerla. **Javi:** entre
   el 28 y el 31 abre en el móvil https://www.mapfretecuidamos.com/particulares/ahorro-y-treboles/ahorro-al-repostar/ y dime hasta qué
   fecha valen y qué porcentajes pone. Si no se cambia nada, el 1/1 la app sigue contando los tréboles y avisa arriba de «Oferta sin confirmar».
 - La lista de adheridas se descarga sola cada día desde el 14/12/2026 (`adheridas.yml`, permiso de MAPFRE según Javi). Si la acción falla, «Enviar a Tréboles» sigue valiendo.
 
-## Hecho por el jefe (14/12/2026)
-
-- ~~Correo si algo falla~~: ya no depende de la configuración de GitHub de Javi. La acción `fallos.yml` abre una incidencia «Ha fallado: …» que le menciona (le llega un correo) y la cierra sola cuando vuelve a funcionar. Los agentes revisan las incidencias con la etiqueta `fallo` al empezar su turno.
-- ~~`ADMIN_KEY` en Render~~: ya no hace falta. La lista de adheridas se publica sola cada día (rama `adheridas`), así que «Publicar para todos» queda solo como herramienta de emergencia.
-
 ## Errores abiertos
 
 - **Dependemos del Geoportal de Gasolineras si el Ministerio cae** (1.21.0): es la web oficial del Ministerio, pero su API no está documentada
   (es la que usa su web) y falla con un 503 la mitad de las veces (se reintenta). Orden: Ministerio → copia de GitHub (si es de menos de 3 h) →
-  Geoportal → copia vieja. Si cambia el formato, la app lo detecta y no lo usa. Vigilar: el informe `informes/2026-12-09-geoportal.md`.
+  Geoportal → copia vieja. Si cambia el formato, la app lo detecta y no lo usa. Vigilar: el estudio `docs/taller/informes/2026-12-09-geoportal.md`.
 
 - **El Ministerio no publicaba precios el 7/12 (503 durante horas).** Resuelto en la 1.18.0 con la copia en GitHub (rama `datos`) y el aviso arriba. Comprobar tras pasar a la web: que el trabajo «Copia de precios» haya creado la rama `datos` en cuanto el Ministerio responda.
 
@@ -44,7 +39,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - **Tarjetas «Mejor Club MAPFRE» / «Mejor sin Club MAPFRE» (14/12/2026, 1.32.0):** se eligen entre las abiertas ahora (u horario
   desconocido); si la mejor de todas está cerrada, se dice debajo («🔒 Mejor, pero cerrada ahora»). Si no hay ninguna abierta, la mejor
-  con su «cerrada ahora». Propuesta de Gaspar del 14/12, decidida por el jefe (Javi pidió mejorar sin preguntar).
+  con su «cerrada ahora». Propuesta del 14/12, decidida sin preguntar (Javi pidió mejorar sin preguntar).
 
 - **«Valor del tiempo» / margen de ahorro mínimo (9/12/2026): NO.** Se midió con datos reales (300 búsquedas, 13:45): un margen
   de 0,30 / 0,50 / 1,00 € («si la más barata ahorra menos, aconseja la más cercana») cambia la recomendación en el 8 / 12 / 21 %
@@ -53,7 +48,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
-- **Estudio de funciones (jefe, 22/12/2026)**, mirando GasAll, GasofApp, KilGas, HispaFuel, FuelMaps y Android Auto:
+- **El aviso «Escribe una dirección o pulsa 📍 para buscar cerca de ti» sigue en pantalla después de buscar** (visto el 25/12 con `ver-movil.mjs` en demo: tapa la leyenda del mapa y, en Ajustes, una fila). Mirar si debería quitarse en cuanto hay una búsqueda.
+- **Estudio de funciones (22/12/2026)**, mirando GasAll, GasofApp, KilGas, HispaFuel, FuelMaps y Android Auto:
   - ~~Avisos de bajada de precio con la app cerrada~~ (1.50.0: Android instalada; ninguna de las apps mirada lo tiene).
   - Widget en la pantalla de inicio (GasAll, KilGas, HispaFuel): una PWA no puede tenerlo en Android ni en iPhone. Lo más parecido ya existe (accesos directos del icono). No.
   - Android Auto: no admite webs; Google Maps ya enseña precios. No.
