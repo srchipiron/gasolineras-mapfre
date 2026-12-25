@@ -24,3 +24,17 @@ test('la nota pequeña no habla de «un minuto» sin cobertura', () => {
   assert.doesNotMatch(notaEspera(false), /minuto/);
   assert.match(notaEspera(true), /hasta un minuto/);
 });
+
+test('con la descarga fallida no dice «descargando»: dice que el Ministerio no responde', () => {
+  const d = 'Sin datos de precios: fetch failed';
+  assert.equal(tituloEspera(true, 503, d), 'El Ministerio no responde ahora mismo');
+  assert.doesNotMatch(notaEspera(true, 503, d), /hasta un minuto/);
+  assert.match(avisoGuardados(true, 503, d), /Ministerio/);
+  assert.match(tituloEspera(true, 503, 'Cargando precios, inténtalo en unos segundos'), /descargando/);
+  assert.match(tituloEspera(false, 503, d), /Sin cobertura/);
+});
+
+test('el servidor sigue usando el texto que la app reconoce', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../server/app.js', import.meta.url), 'utf8'), /`Sin datos de precios: \$\{/);
+});

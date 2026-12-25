@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Guardia de Tréboles: frena antes de que pase lo que Javi tiene prohibido (CLAUDE.md y docs/taller/GUIA.md).
+// Guardia de Tréboles: frena antes de que pase lo que Javi tiene prohibido (CLAUDE.md).
 // Claude Code la llama antes de cada orden de terminal (`.claude/settings.json`). Salir con 2 frena la orden y le
 // cuenta al agente el porqué. Solo mira lo que se va a ejecutar: el texto entre comillas y el de un «<<EOF … EOF» no
 // cuenta (escribir un informe o un commit que nombre algo prohibido no se frena), salvo el mensaje de un commit, que
@@ -49,7 +49,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0); // si no se entiende la llamada, no se frena nada
   }
   if (porque) {
-    process.stderr.write(`Guardia de Tréboles: ${porque}. Si te frena, no la rodees: busca el camino de docs/taller/GUIA.md.\n`);
+    process.stderr.write(`Guardia de Tréboles: ${porque}. Si te frena, no la rodees: sigue la skill publicar (.claude/skills/publicar).\n`);
     process.exit(2);
   }
 }
