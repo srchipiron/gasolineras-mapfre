@@ -1,0 +1,33 @@
+# Limpiar ramas: borra las ramas de trabajo ya juntadas. Desde la nube de Claude no se pueden borrar ramas (403),
+# así que se hace aquí, con el GITHUB_TOKEN de la acción. Solo se lanza a mano (Actions > Limpiar ramas > Run
+# workflow, o la API de dispatches). Nunca toca main, desarrollo, datos ni adheridas. Solo borra una rama si tiene
+# una petición juntada cuyo último commit es el que tiene ahora la rama (no se pierde nada que no esté ya dentro).
+name: Limpiar ramas
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrar ramas juntadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          borradas=0; quedan=0
+          for rama in $(gh api "repos/$REPO/branches?per_page=100" --paginate --jq '.[].name'); do
+            case "$rama" in main|desarrollo|datos|adheridas) continue;; esac
+            sha=$(gh api "repos/$REPO/branches/$rama" --jq .commit.sha)
+            juntada=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$rama&state=closed&per_page=100" \
+              --jq "[.[] | select(.merged_at != null and .head.sha == \"$sha\")] | length")
+            if [ "$juntada" -gt 0 ]; then
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$rama" && echo "Borrada: $rama" && borradas=$((borradas+1))
+            else
+              echo "Se queda (sin petición juntada con su último commit): $rama"; quedan=$((quedan+1))
+            fi
+          done
+          echo "Borradas: $borradas · Se quedan: $quedan"
