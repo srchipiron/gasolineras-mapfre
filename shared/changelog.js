@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.7',
+    date: '2026-12-25',
+    changes: [
+      'La primera vez que abres la app, el aviso «Escribe una dirección o pulsa 📍…» se quita en cuanto buscas, te localizas o cambias de pestaña. Antes se quedaba unos segundos encima de la lista y del mapa recién buscados.',
+    ],
+  },
+  {
     version: '1.56.6',
     date: '2026-12-25',
     changes: [

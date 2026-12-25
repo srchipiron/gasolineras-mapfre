@@ -15,6 +15,7 @@ import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
 import { pedirCerca, historialDeGitHub, juntarSeries, cambioSemana } from '/shared/cerca.js';
 import { abrirBienvenida, debeMostrar } from './bienvenida.js';
+import { crearToast } from './toast.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera, fuenteCaida } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
@@ -77,14 +78,8 @@ const state = {
 };
 
 // ---------------------------------------------------------------- utilidades
-let toastTimer;
-function toast(msg, ms = 3500) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
-}
+const avisos = crearToast(() => $('#toast'));
+const toast = (msg, ms, opciones) => avisos.mostrar(msg, ms, opciones);
 
 const persist = () => saveSettings(state.settings);
 
@@ -850,6 +845,7 @@ function setCenter(lat, lon, label, { gps = false } = {}) {
 }
 
 function locate({ silent = false } = {}) {
+  if (!silent) avisos.quitarPista();
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
       if (!silent) toast('Tu navegador no permite obtener la ubicación');
@@ -909,6 +905,7 @@ async function geocodeFirst(q) {
 
 async function onSearch(e) {
   e.preventDefault();
+  avisos.quitarPista();
   const q = $('#q').value.trim();
   if (!q) return;
   const box = $('#suggestions');
@@ -1222,6 +1219,7 @@ function openDetail(st) {
 let atras = null; // botón «atrás»: ver atras.js
 const SIN_MAPA = new Set(['favorites', 'log', 'settings']);
 function selectTab(tab) {
+  avisos.quitarPista();
   const prev = state.tab;
   state.tab = tab;
   atras?.alCambiarPestana(tab);
@@ -1505,7 +1503,7 @@ async function init() {
   }
   else if (!(await locate({ silent: true }))) {
     await setCenter(DEFAULT_CENTER.lat, DEFAULT_CENTER.lon, DEFAULT_CENTER.label);
-    toast('Escribe una dirección o pulsa 📍 para buscar cerca de ti', 5000);
+    toast('Escribe una dirección o pulsa 📍 para buscar cerca de ti', 5000, { pista: true });
   }
   if (accion === 'repostaje') openRefuel(ctx, null);
   if (accion === 'ruta') selectTab('route');
