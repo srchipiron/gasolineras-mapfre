@@ -15,7 +15,7 @@ import { parseTrack } from '/shared/track.js';
 import { enlaceViaje } from '/shared/viaje.js';
 import { pedirCerca, historialDeGitHub, juntarSeries, cambioSemana } from '/shared/cerca.js';
 import { abrirBienvenida, debeMostrar } from './bienvenida.js';
-import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera } from '/shared/conexion.js';
+import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera, fuenteCaida } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
 import { planStops, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
 import { isOpenAt } from '/shared/horario.js';
@@ -261,6 +261,12 @@ function recompute({ fit = false } = {}) {
     }
   }
   if (state.route) renderRoute({ fit: false });
+}
+
+/** Quita la franja «Te aconsejo» (y su hueco «Buscando…») cuando no hay precios que enseñar. */
+function ocultarFranja() {
+  const el = $('#best-strip');
+  if (el) { el.innerHTML = ''; el.hidden = true; }
 }
 
 /** Franja de arriba con la gasolinera aconsejada (solo móvil y solo en «Cerca»). */
@@ -543,7 +549,7 @@ function agoText(d) {
 }
 
 /** Aviso de que se ven los precios guardados de la última vez. */
-function showStale(mode) {
+function showStale(mode, err = null) {
   const el = $('#stale-banner');
   if (!mode || !state.staleSince) { el.hidden = true; return; }
   const when = new Date(state.staleSince);
@@ -551,7 +557,7 @@ function showStale(mode) {
   const what = html`Precios guardados de las ${hhmm} (${agoText(when)})`;
   el.innerHTML = mode === 'error'
     ? html`⚠️ Sin conexión con el servidor. ${what}. <button type="button" class="link" data-retry>Reintentar</button>`
-    : html`🕒 ${what}. ${mode === 'waking' ? avisoGuardados(navigator.onLine) : 'Actualizando…'}`;
+    : html`🕒 ${what}. ${mode === 'waking' ? avisoGuardados(navigator.onLine, err?.status, err?.message) : 'Actualizando…'}`;
   el.querySelector('[data-retry]')?.addEventListener('click', () => { retries = 0; loadNearby({ fit: false }); });
   el.classList.toggle('error', mode === 'error');
   el.hidden = false;
@@ -613,11 +619,13 @@ async function loadNearby({ fit = true } = {}) {
     if (waking && retries < 50) {
       retries++;
       wakeSince ??= Date.now();
-      if (state.staleSince) showStale('waking');
+      if (state.staleSince) showStale('waking', err);
       else {
         const secs = Math.round((Date.now() - wakeSince) / 1000);
         $('#summary').innerHTML = '';
-        $('#results').innerHTML = html`<li class="empty">⏳ ${tituloEspera(navigator.onLine, err.status)}… se reintenta solo${secs >= 5 ? ` (${secs} s)` : ''}.<br><span class="small muted">${notaEspera(navigator.onLine)}</span></li>`;
+        // Sin cobertura o con la descarga fallida, la franja no puede seguir «buscando».
+        if (!navigator.onLine || fuenteCaida(err.status, err.message)) ocultarFranja();
+        $('#results').innerHTML = html`<li class="empty">⏳ ${tituloEspera(navigator.onLine, err.status, err.message)}… se reintenta solo${secs >= 5 ? ` (${secs} s)` : ''}.<br><span class="small muted">${notaEspera(navigator.onLine, err.status, err.message)}</span></li>`;
       }
       // Un solo reintento pendiente: antes cada búsqueda nueva o «Reintentar» añadía otra cadena en paralelo.
       clearTimeout(reintento);
@@ -626,6 +634,7 @@ async function loadNearby({ fit = true } = {}) {
     }
     if (state.staleSince) { showStale('error'); return; }
     $('#summary').innerHTML = '';
+    ocultarFranja();
     $('#results').innerHTML = html`<li class="empty error">No se pudieron cargar los precios: ${err.message} <button type="button" class="btn small" id="retry">Reintentar</button></li>`;
     $('#retry')?.addEventListener('click', () => { retries = 0; loadNearby({ fit }); });
   }

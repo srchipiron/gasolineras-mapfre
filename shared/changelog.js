@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.6',
+    date: '2026-12-25',
+    changes: [
+      'Si la web del Ministerio no responde y no hay precios guardados, la app ya lo dice («El Ministerio no responde ahora mismo») en vez de dar a entender que los está descargando y que tardará un minuto.',
+    ],
+  },
+  {
     version: '1.56.5',
     date: '2026-12-24',
     changes: [
