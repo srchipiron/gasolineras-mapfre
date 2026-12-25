@@ -147,7 +147,7 @@ export function renderLog(ctx) {
 
   const list = document.getElementById('log-list');
   if (!state.log.length) {
-    list.innerHTML = html`<li class="empty">Aún no has registrado repostajes. Abre una gasolinera y pulsa «Registrar repostaje», o usa «+ Añadir repostaje».</li>`;
+    list.innerHTML = html`<li class="empty">Aún no has registrado repostajes. Abre una gasolinera y pulsa «⛽ Repostaje», o usa «+ Añadir repostaje».</li>`;
     return;
   }
   list.innerHTML = html`${state.log.map((e) => {
