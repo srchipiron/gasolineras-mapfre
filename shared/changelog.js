@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.11',
+    date: '2026-12-25',
+    changes: [
+      'Ruta: las gasolineras que estarán cerradas cuando pases («Cierra antes de llegar») van al final de la lista, con su etiqueta. Antes salían mezcladas con las abiertas.',
+    ],
+  },
+  {
     version: '1.56.10',
     date: '2026-12-25',
     changes: [

@@ -31,7 +31,7 @@ import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
 import { pintarEstadoSync } from './views/sincronizar.js';
 import {
-  enrich, filterResults, sortResults, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
+  enrich, filterResults, sortResults, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
 import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
@@ -447,7 +447,8 @@ function renderRoute({ fit }) {
   if (planRules) summary.recommended = null;
   // Las paradas del plan se destacan en el mapa.
   summary.planIds = new Set((planned.plan?.stops ?? []).map((p) => p.r.station.id));
-  state.computed.route = results;
+  // Las que estarán cerradas cuando pases, al final de la lista (con su etiqueta «Cierra antes de llegar»).
+  state.computed.route = cerradasAlFinal(results);
   $('#route-summary').innerHTML = html`
     <div class="route-head"><p>${r.toLabel ? html`<b>${r.fromLabel}</b> → <b>${r.toLabel}</b>` : html`🏍️ <b>${r.fromLabel}</b>`}<br>
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
@@ -457,7 +458,7 @@ function renderRoute({ fit }) {
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(),
       viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
-  renderList($('#route-results'), results, 'route');
+  renderList($('#route-results'), state.computed.route, 'route');
   bindSummaryLinks($('#route-summary'), all);
   plegarFormRuta();
   $('#route-summary [data-route-cambiar]')?.addEventListener('click', () => {
