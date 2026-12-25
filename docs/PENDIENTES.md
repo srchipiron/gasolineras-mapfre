@@ -48,7 +48,7 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
-- **El aviso «Escribe una dirección o pulsa 📍 para buscar cerca de ti» sigue en pantalla después de buscar** (visto el 25/12 con `ver-movil.mjs` en demo: tapa la leyenda del mapa y, en Ajustes, una fila). Mirar si debería quitarse en cuanto hay una búsqueda.
+- ~~**El aviso «Escribe una dirección o pulsa 📍 para buscar cerca de ti» sigue en pantalla después de buscar**~~ (1.56.7) (visto el 25/12 con `ver-movil.mjs` en demo: tapa la leyenda del mapa y, en Ajustes, una fila). Mirar si debería quitarse en cuanto hay una búsqueda.
 - **Estudio de funciones (22/12/2026)**, mirando GasAll, GasofApp, KilGas, HispaFuel, FuelMaps y Android Auto:
   - ~~Avisos de bajada de precio con la app cerrada~~ (1.50.0: Android instalada; ninguna de las apps mirada lo tiene).
   - Widget en la pantalla de inicio (GasAll, KilGas, HispaFuel): una PWA no puede tenerlo en Android ni en iPhone. Lo más parecido ya existe (accesos directos del icono). No.
