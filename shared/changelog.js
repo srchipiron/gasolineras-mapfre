@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.9',
+    date: '2026-12-25',
+    changes: [
+      'Nada cambia en la app: es una comprobación de que el sitio de pruebas se pone al día solo antes de que algo llegue aquí.',
+    ],
+  },
+  {
     version: '1.56.8',
     date: '2026-12-25',
     changes: [
