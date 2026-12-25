@@ -1,6 +1,6 @@
 {
   "name": "gasolineras-club-mapfre",
-  "version": "1.56.7",
+  "version": "1.56.8",
   "description": "Encuentra la gasolinera más barata de España teniendo en cuenta los tréboles de Club MAPFRE.",
   "type": "module",
   "private": true,

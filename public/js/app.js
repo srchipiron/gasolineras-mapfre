@@ -242,14 +242,16 @@ function recompute({ fit = false } = {}) {
     state.computed.nearby = results;
     state.areaAvg = summary.avg ?? null; // para «vs media» en la ficha
     summary.recommended = recommendation?.best ?? null; // se destaca en el mapa
-    $('#summary').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1, sinConfirmar: ofertaSinConfirmar() })
-      + summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
+    // «Te aconsejo» va lo primero de la lista (antes de «¿Puedes esperar?» y la tendencia); el resumen, junto a la lista.
+    $('#recommend').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1, sinConfirmar: ofertaSinConfirmar() });
+    $('#summary').innerHTML = summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
     renderBestStrip(recommendation, all);
     renderAdvice(summary);
     renderFreshness();
     renderTrend(ctx);
     renderFavStrip(ctx);
     renderList($('#results'), results, 'nearby');
+    bindSummaryLinks($('#recommend'), all);
     bindSummaryLinks($('#summary'), all);
     if (state.tab !== 'route') {
       map.showResults(results, summary, { center: state.nearby.center, radiusKm: state.nearby.radiusKm, fit });
@@ -579,6 +581,7 @@ async function loadNearby({ fit = true } = {}) {
       showStale(null);
       // El aviso va donde luego sale «Te aconsejo» (y no en la lista): al llegar los precios se sustituye
       // en su sitio, en vez de bajar empujado por lo que se pinta encima (salto de pantalla).
+      $('#recommend').innerHTML = '';
       $('#summary').innerHTML = html`<p class="empty" role="status">Buscando gasolineras…</p>`;
       $('#results').innerHTML = '';
     }
@@ -617,6 +620,7 @@ async function loadNearby({ fit = true } = {}) {
       if (state.staleSince) showStale('waking', err);
       else {
         const secs = Math.round((Date.now() - wakeSince) / 1000);
+        $('#recommend').innerHTML = '';
         $('#summary').innerHTML = '';
         // Sin cobertura o con la descarga fallida, la franja no puede seguir «buscando».
         if (!navigator.onLine || fuenteCaida(err.status, err.message)) ocultarFranja();
@@ -628,6 +632,7 @@ async function loadNearby({ fit = true } = {}) {
       return;
     }
     if (state.staleSince) { showStale('error'); return; }
+    $('#recommend').innerHTML = '';
     $('#summary').innerHTML = '';
     ocultarFranja();
     $('#results').innerHTML = html`<li class="empty error">No se pudieron cargar los precios: ${err.message} <button type="button" class="btn small" id="retry">Reintentar</button></li>`;

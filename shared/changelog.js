@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.8',
+    date: '2026-12-25',
+    changes: [
+      '«Te aconsejo» sale lo primero en la lista de Cerca, antes de «¿Puedes esperar?» y de la tendencia. En el ordenador antes quedaba más abajo de lo que se ve sin bajar.',
+    ],
+  },
+  {
     version: '1.56.7',
     date: '2026-12-25',
     changes: [
