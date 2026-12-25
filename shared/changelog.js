@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.12',
+    date: '2026-12-25',
+    changes: [
+      'Ruta: si pones «Salgo a las…», la lista mira si cada gasolinera estará abierta a la hora a la que pasas, igual que el plan. Antes miraba la hora de ahora: de noche, con salida a las 10:00, marcaba como cerradas (y mandaba al final) gasolineras que estarán abiertas.',
+      'Si una gasolinera está cerrada ahora pero abre antes de que llegues, ya no sale «Cerrada».',
+    ],
+  },
+  {
     version: '1.56.11',
     date: '2026-12-25',
     changes: [
