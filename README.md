@@ -45,6 +45,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 **Ruta**
 - Gasolineras a lo largo de un viaje (p. ej. Madrid → Valencia), con desvío máximo de 1 a 10 km.
 - Ordenadas por precio con tréboles, por coste real o por el orden en que te las encuentras.
+- Las que estarán cerradas cuando pases («Cierra antes de llegar») van al final de la lista.
 - **«Te quedan (L)»**: con los litros que te quedan y el consumo del vehículo, hasta qué km llegas (con un 15 % de margen); «Te aconsejo» elige la mejor gasolinera antes de ese punto.
 
 **Lo tuyo**
