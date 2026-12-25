@@ -47,7 +47,7 @@ El script no pasa nada si:
 Si sale bien, espera hasta 15 minutos a que `/api/status` diga la versión. Antes de lanzarlo, comprueba tú:
 - **El candado está en verde y no llega nada a medias.** Los porcentajes y topes no se tocan sin Javi.
 - **En pruebas (https://treboles-pruebas.onrender.com) se ve bien a 390×844.** Usa la skill `revisar-app`.
-  - Si pruebas no dice la versión de `desarrollo` (el 25/12 seguía en la de `main`), haz la misma revisión en tu ordenador con datos reales: `git checkout --detach origin/desarrollo` y `npm start` con el proxy de `revisar-app/referencia.md`. Dilo en el resumen.
+  - `promocionar.sh` espera hasta 10 minutos a que pruebas diga la versión de `desarrollo` y avisa si no llega. Si pasa, haz la misma revisión en tu ordenador con datos reales: `git checkout --detach origin/desarrollo` y `npm start` con el proxy de `revisar-app/referencia.md`. Dilo en el resumen.
 
 Si algo se rompe en la web de verdad, deshazlo con otra petición que revierta (`git revert`) y cuéntalo.
 
