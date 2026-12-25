@@ -10,6 +10,7 @@
 // precio típico de la ruta (lo repondrás en algún sitio).
 
 import { ROAD_FACTOR, RANGE_MARGIN } from './ranking.js';
+import { isOpenAt } from './horario.js';
 
 /** € que «cuesta» parar una vez más (tiempo, quitarse el casco…). */
 export const STOP_PENALTY = 0.6;
@@ -240,3 +241,16 @@ export function departureDate(hhmm, now = new Date()) {
  * al final sin entrar en la reserva. Hay que decirlo: parece que sea obligatorio.
  */
 export const paradaOpcional = (plan, totalKm) => !!plan?.ok && plan.stops.length > 0 && plan.emptyKm >= totalKm;
+
+/**
+ * En la lista de una ruta, «¿estará abierta cuando pases?» con la misma hora de paso que el plan (`passAt(km)`, desde la
+ * hora de salida elegida). Sin horario conocido se queda como venía. Devuelve copias; no toca la lista.
+ */
+export function abiertasAlPasar(list, passAt) {
+  return list.map((r) => {
+    const sched = r.station?.schedule;
+    if (!sched) return r;
+    const abierta = isOpenAt(sched, passAt(r.station.alongKm ?? 0));
+    return abierta == null ? r : { ...r, openAtArrival: abierta };
+  });
+}

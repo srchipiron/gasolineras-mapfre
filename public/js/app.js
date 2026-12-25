@@ -18,7 +18,7 @@ import { abrirBienvenida, debeMostrar } from './bienvenida.js';
 import { crearToast } from './toast.js';
 import { avisoGuardados, tituloEspera, toastSinRespuesta, notaEspera, fuenteCaida } from '/shared/conexion.js';
 import { leerRecientes, apuntarReciente, quitarReciente } from './recientes.js';
-import { planStops, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
+import { planStops, abiertasAlPasar, paradaOpcional, locateOnRoute, routeProgress, stopAlertKey, arrivalAt, departureDate, DEFAULT_RIDE_KMH } from '/shared/plan.js';
 import { isOpenAt } from '/shared/horario.js';
 import { cumulativeKm, isHere, shouldRelocate } from '/shared/geo.js';
 import { renderFavorites, renderFavStrip, checkAlerts } from './views/favorites.js';
@@ -355,19 +355,28 @@ function progressHtml(plan, r, tankL, consumption) {
     Si has llenado donde decía el plan, llevas unos <b>${String(g.fuelL).replace('.', ',')} L</b>${g.low ? ' ⚠️ ya en reserva' : ''}.</p>`;
 }
 
-/** Plan de repostaje «tipo Tesla» en la ruta (ver shared/plan.js). */
-function routePlan(r, all) {
-  const s = state.settings;
-  const tankL = Number(s.litres), consumption = Number(s.consumption);
-  if (!(tankL > 0) || !(consumption > 0)) return { plan: null, html: '' };
+/**
+ * A qué hora pasas por cada km de la ruta: desde la hora de salida elegida («Salgo a las…») o desde ahora y, en marcha,
+ * desde donde vas. La usan el plan y la lista («Cierra antes de llegar»), para que digan lo mismo.
+ */
+function horaDePaso(r) {
   const start = planStart(r);
-  // Solo valen las gasolineras abiertas a la hora a la que pasas por ellas.
   const kmh = rideKmh(r);
   const depart = departureDate(state.departTime);
   // En marcha (con tu posición en la ruta), las horas se cuentan desde donde estás.
   const pr = state.progress;
   if (!state.departTime && pr && pr.offKm <= 3 && pr.km > start.startKm) depart.date = new Date(Date.now() - ((pr.km - start.startKm) / kmh) * 3600000);
   const passAt = (km) => arrivalAt(depart.date, km, { startKm: start.startKm, kmh });
+  return { start, kmh, depart, passAt };
+}
+
+/** Plan de repostaje «tipo Tesla» en la ruta (ver shared/plan.js). */
+function routePlan(r, all) {
+  const s = state.settings;
+  const tankL = Number(s.litres), consumption = Number(s.consumption);
+  if (!(tankL > 0) || !(consumption > 0)) return { plan: null, html: '' };
+  // Solo valen las gasolineras abiertas a la hora a la que pasas por ellas.
+  const { start, kmh, depart, passAt } = horaDePaso(r);
   const tv = s.program?.trebolValue ?? 1;
   const topeHoy = isCompany(s) ? Infinity : capStatus(isoDay(depart.date), state.log, s.program).left;
   const plan = planStops(all, {
@@ -448,7 +457,7 @@ function renderRoute({ fit }) {
   // Las paradas del plan se destacan en el mapa.
   summary.planIds = new Set((planned.plan?.stops ?? []).map((p) => p.r.station.id));
   // Las que estarán cerradas cuando pases, al final de la lista (con su etiqueta «Cierra antes de llegar»).
-  state.computed.route = cerradasAlFinal(results);
+  state.computed.route = cerradasAlFinal(abiertasAlPasar(results, horaDePaso(r).passAt));
   $('#route-summary').innerHTML = html`
     <div class="route-head"><p>${r.toLabel ? html`<b>${r.fromLabel}</b> → <b>${r.toLabel}</b>` : html`🏍️ <b>${r.fromLabel}</b>`}<br>
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
