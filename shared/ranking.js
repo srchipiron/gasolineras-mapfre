@@ -144,6 +144,17 @@ export function sortResults(list, sort = 'effective') {
   return list.slice().sort(COMPARATORS[sort] ?? COMPARATORS.effective);
 }
 
+/**
+ * Las que estarán cerradas cuando llegues («Cierra antes de llegar», o cerrada ahora y aún cerrada a tu paso) van al
+ * final, sin cambiar el orden de las demás ni el suyo entre ellas. Pedido por Javi el 25/12/2026 para la lista de
+ * Ruta: el plan ya se las saltaba, pero en la lista salían mezcladas.
+ */
+export function cerradasAlFinal(list) {
+  const abiertas = [], cerradas = [];
+  for (const r of list) (r.openAtArrival === false ? cerradas : abiertas).push(r);
+  return [...abiertas, ...cerradas];
+}
+
 function minBy(list, key) {
   let best = null;
   for (const r of list) if (!best || r[key] < best[key]) best = r;
