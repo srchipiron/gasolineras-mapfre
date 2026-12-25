@@ -24,7 +24,9 @@ const tileFace = (b) => (b.tile
 
 function openBadge(r) {
   // Abierta es lo normal: solo se avisa de lo que no lo es (cerrada, o que cierra antes de que llegues).
-  if (r.open === true) return r.openAtArrival === false ? html`<span class="badge off">Cierra antes de llegar</span>` : '';
+  // Manda la hora a la que llegas (en Ruta, la de paso según «Salgo a las…»): abierta entonces, sin aviso.
+  if (r.openAtArrival === false) return html`<span class="badge off">${r.open === true ? 'Cierra antes de llegar' : 'Cerrada'}</span>`;
+  if (r.openAtArrival === true) return '';
   if (r.open === false) return html`<span class="badge off">Cerrada</span>`;
   return '';
 }
