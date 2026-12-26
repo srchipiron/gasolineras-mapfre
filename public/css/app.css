@@ -193,7 +193,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
 .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .chips .chip { min-height: 40px; padding: 5px 12px; }
 .chip.vehicle { padding: 0 4px 0 8px; }
-.chip.vehicle select { border: 0; background: transparent; min-height: 38px; padding: 2px 4px; width: auto; font-size: 0.9rem; }
+.chip.vehicle select { border: 0; background: transparent; min-height: 40px; padding: 2px 4px; width: auto; font-size: 0.9rem; }
 .icon-field { flex: 0 0 76px !important; }
 .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .field > span { font-size: 0.75rem; color: var(--muted); }
@@ -209,7 +209,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
 }
 .mode-switch button {
-  font: inherit; font-size: 0.9rem; min-height: 38px; padding: 6px 8px; border: 0; border-radius: 9px;
+  font: inherit; font-size: 0.9rem; min-height: 40px; padding: 6px 8px; border: 0; border-radius: 9px;
   background: transparent; color: var(--muted); cursor: pointer;
 }
 .mode-switch button[aria-checked="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
@@ -268,7 +268,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .result:focus-v
   .panel { width: 440px; flex: none; overflow-y: auto; border-right: 1px solid var(--border); }
   .filters { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) auto; }
   .chips { grid-column: auto; flex-wrap: nowrap; }
-  .chips .chip { min-height: 38px; }
+  .chips .chip { min-height: 40px; }
   .suggestions { right: auto; width: 520px; }
 }
 
@@ -638,7 +638,7 @@ input[type="checkbox"], input[type="radio"] { box-shadow: none; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-lg);
 }
 .mode-switch { border: 0; border-radius: 14px; padding: 4px; background: var(--surface-2); margin-bottom: 10px; }
-.mode-switch button { border-radius: 11px; font-size: 0.9rem; font-weight: 600; min-height: 38px; }
+.mode-switch button { border-radius: 11px; font-size: 0.9rem; font-weight: 600; min-height: 40px; }
 .mode-switch button[aria-checked="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
 .mode-switch button[data-mode="company"][aria-checked="true"] { background: var(--company); color: var(--company-text); }
 .search { gap: 8px; }
