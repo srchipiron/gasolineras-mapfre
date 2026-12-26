@@ -22,7 +22,25 @@ test('guardia: frena lo prohibido', () => {
     'gh api repos/srchipiron/gasolineras-mapfre/actions/secrets/X',
     'gh api -X DELETE repos/srchipiron/gasolineras-mapfre/git/refs/heads/main',
     'git commit -m "Arreglo hecho con claude-sonnet-5-5"',
+    'git push origin +mi-rama',
+    'git push origin refs/heads/main',
+    'git push origin "main"',
+    'git push origin HEAD:refs/heads/desarrollo',
+    'gh api -X PATCH repos/srchipiron/gasolineras-mapfre -f delete_branch_on_merge=false',
+    'gh api "repos/srchipiron/gasolineras-mapfre" --method PATCH -F private=true',
+    'gh api -X DELETE repos/srchipiron/gasolineras-mapfre',
+    'git commit -m "x" -m "Co-Authored-By: Claude Sonnet 5.6 <a@b.c>"',
   ]) assert.ok(bash(c), c);
+});
+
+test('guardia: un «git push» a secas se frena si la rama actual es main o desarrollo', () => {
+  const enRama = (command, rama) => revisar({ tool_name: 'Bash', tool_input: { command } }, rama);
+  for (const c of ['git push', 'git push origin', 'git push -u origin HEAD', 'git push -q']) {
+    assert.ok(enRama(c, 'main'), c);
+    assert.ok(enRama(c, 'desarrollo'), c);
+    assert.equal(enRama(c, 'noche'), null, c);
+  }
+  assert.equal(enRama('git push -u origin noche', 'main'), null);
 });
 
 test('guardia: deja trabajar', () => {
@@ -36,6 +54,10 @@ test('guardia: deja trabajar', () => {
     'gh api repos/srchipiron/gasolineras-mapfre/pulls -f base=desarrollo -f head=noche',
     'gh api -X PUT repos/srchipiron/gasolineras-mapfre/pulls/12/merge -f merge_method=squash',
     'gh api -X DELETE repos/srchipiron/gasolineras-mapfre/git/refs/heads/noche-2026-12-08',
+    'gh api repos/srchipiron/gasolineras-mapfre',
+    'gh api -X POST repos/srchipiron/gasolineras-mapfre/actions/runs/1/rerun-failed-jobs',
+    'git commit -m "Arreglo" -m "Co-Authored-By: Claude <noreply@anthropic.com>"',
+    'grep -n "git push origin main" docs/PENDIENTES.md',
   ]) assert.equal(bash(c), null, c);
   assert.equal(revisar({ tool_name: 'Edit', tool_input: {} }), null);
   assert.equal(revisar(null), null);
