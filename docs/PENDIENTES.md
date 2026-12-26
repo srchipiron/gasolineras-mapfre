@@ -48,6 +48,10 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **Letra blanca sobre marcas de color claro (26/12).** En «Te aconsejo» y en la cabecera de la ficha, el texto blanco pequeño sobre el naranja o
+  verde claro de algunas marcas se lee regular al sol: Repsol 2,86:1, Galp 2,87, Petroprix 3,11, Supeco 2,57, Tamoil 2,51, EasyGas 3,2, BP 3,68
+  (lo recomendable es 4,5). Opción A: oscurecer un poco el color de fondo de esas marcas (el logotipo no cambia). Opción B: dejarlos como están.
+
 - ~~**El aviso «Escribe una dirección o pulsa 📍 para buscar cerca de ti» sigue en pantalla después de buscar**~~ (1.56.7) (visto el 25/12 con `ver-movil.mjs` en demo: tapa la leyenda del mapa y, en Ajustes, una fila). Mirar si debería quitarse en cuanto hay una búsqueda.
 - **Estudio de funciones (22/12/2026)**, mirando GasAll, GasofApp, KilGas, HispaFuel, FuelMaps y Android Auto:
   - ~~Avisos de bajada de precio con la app cerrada~~ (1.50.0: Android instalada; ninguna de las apps mirada lo tiene).

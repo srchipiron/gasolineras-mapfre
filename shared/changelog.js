@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.13',
+    date: '2026-12-26',
+    changes: [
+      'Errata en el plan de ruta: ya no sale un espacio antes del punto en «Salgo a las … .».',
+    ],
+  },
+  {
     version: '1.56.12',
     date: '2026-12-25',
     changes: [
