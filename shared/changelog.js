@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.16',
+    date: '2026-12-26',
+    changes: [
+      'En zonas con muchas gasolineras, con un radio grande, ya no se quedan fuera las más baratas por estar más lejos.',
+      'En los viajes largos la ruta llega hasta el destino: antes, con mucho desvío, podía cortarse a mitad de camino.',
+    ],
+  },
+  {
     version: '1.56.15',
     date: '2026-12-26',
     changes: [
