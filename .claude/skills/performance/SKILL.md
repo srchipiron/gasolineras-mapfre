@@ -1,6 +1,6 @@
 ---
 name: performance
-description: Optimize web performance for faster loading and better user experience. Use when asked to "speed up my site", "optimize performance", "reduce load time", "fix slow loading", "improve page speed", or "performance audit".
+description: Optimize web performance and Core Web Vitals (LCP, INP, CLS) with measured evidence. Use when asked to "speed up my site", "optimize performance", "fix LCP", "reduce CLS", "optimize INP", and in Spanish when "la app va lenta", "tarda en cargar", "se queda pillada", "la pantalla da saltos", "rendimiento" or "velocidad".
 license: MIT
 metadata:
   author: web-quality-skills
@@ -21,6 +21,38 @@ Evidence-led performance optimization using real-user signals for prioritization
 When no runnable page exists, perform static inspection but call findings **hypotheses**, not measured regressions. Include the command or browser workflow that can verify each high-impact hypothesis.
 
 Prefer a browser tool that records a performance trace and exposes focused insights. With Chrome DevTools MCP, use `performance_start_trace` and `performance_analyze_insight`; do not route performance through `lighthouse_audit`, which covers non-performance Lighthouse categories.
+
+## Core Web Vitals
+
+### The three metrics
+
+| Metric | Measures | Good | Needs work | Poor |
+|--------|----------|------|------------|------|
+| **LCP** | Loading | ≤ 2.5s | 2.5s – 4s | > 4s |
+| **INP** | Interactivity | ≤ 200ms | 200ms – 500ms | > 500ms |
+| **CLS** | Visual Stability | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
+
+Google measures at the **75th percentile** — 75% of page visits must meet "Good" thresholds.
+
+Use field data to find user impact and a browser trace to find the cause. From source code alone, do not claim that LCP, INP or CLS is failing. Read the matching reference only when its metric is the problem:
+
+- [LCP](references/LCP.md): discovery, loading or render delay.
+- [INP](references/INP.md): a slow interaction.
+- [CLS](references/CLS.md): unexpected layout shifts.
+
+### Measurement sources
+
+| Source | Use |
+|--------|-----|
+| Browser performance trace (Chrome DevTools MCP: `performance_start_trace`) | Observe one load or interaction and diagnose focused insights; use included CrUX context when available |
+| CrUX or Search Console | Prioritize aggregated real-user outcomes at p75 |
+| Lighthouse CLI or PageSpeed Insights | Controlled lab fallback when DevTools tools are unavailable |
+| First-party RUM | Segment current production experience by route, device, release, and attribution |
+| Raw `PerformanceObserver` | Inspect one page session during debugging |
+
+Do not route performance through Chrome DevTools MCP's `lighthouse_audit`; that capability intentionally covers non-performance Lighthouse categories. Do not compare a single lab value directly with a field p75 as if they were equivalent samples.
+
+When adding or reviewing production collection, read [the first-party RUM reference](references/RUM.md). Prefer the `web-vitals` library because raw browser APIs do not by themselves implement every Core Web Vital's lifecycle and reporting rules.
 
 ## Starting performance budget
 
@@ -75,7 +107,7 @@ Preload only resources whose late discovery is visible in the trace. Each preloa
 }
 </script>
 ```
-`moderate` waits for a stronger intent signal than eager modes. Measure prediction hit rate, transferred bytes, and server cost; a wrong prerender is roughly an unused navigation. See [core-web-vitals → LCP](../core-web-vitals/SKILL.md#lcp-largest-contentful-paint) for the tradeoffs and the `prerenderingchange` gating needed for analytics.
+`moderate` waits for a stronger intent signal than eager modes. Measure prediction hit rate, transferred bytes, and server cost; a wrong prerender is roughly an unused navigation. See [the LCP reference](references/LCP.md) for the tradeoffs and the `prerenderingchange` gating needed for analytics.
 
 **Defer non-critical CSS:**
 ```html
@@ -393,7 +425,3 @@ Use [the measurement workflow](references/MEASUREMENT.md) whenever a URL is runn
 | FCP, Speed Index | Lab | Loading diagnostics, not Core Web Vitals |
 
 Raw `PerformanceObserver` snippets are useful for the current browser session but are not real-user data by themselves. When the user wants production telemetry, read [the first-party RUM reference](references/RUM.md) and prefer `web-vitals` over a hand-rolled metric implementation.
-
-## References
-
-For Core Web Vitals specific optimizations, see [Core Web Vitals](../core-web-vitals/SKILL.md).

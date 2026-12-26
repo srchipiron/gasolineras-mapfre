@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Avisos del taller: lo que caduca o cambia sin que nadie toque el código.
 // Lo lanza cada día GitHub Actions (.github/workflows/avisos.yml, gratis, sin gastar créditos de Claude) y abre o
-// pone al día la incidencia «Avisos del taller». Los agentes la leen al empezar su turno.
+// pone al día la incidencia «Avisos del taller». Claude la lee en la ronda nocturna.
 //
 //   node scripts/avisos.mjs            # mira todo, también la web de Club MAPFRE
 //   node scripts/avisos.mjs --sin-red  # solo fechas (sin descargar nada)
@@ -16,7 +16,7 @@ const URL_ADHERIDAS_DIARIA = 'https://raw.githubusercontent.com/srchipiron/gasol
 
 export const URL_CONDICIONES = 'https://www.mapfretecuidamos.com/particulares/ahorro-y-treboles/ahorro-al-repostar/';
 export const DIAS_AVISO_CADUCIDAD = 30;
-export const DIAS_LISTA_VIEJA = 50; // la app avisa a los 60; el taller, antes
+export const DIAS_LISTA_VIEJA = 50; // la app avisa a los 60; aquí, antes
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 

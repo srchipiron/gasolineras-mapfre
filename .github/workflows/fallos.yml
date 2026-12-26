@@ -1,4 +1,4 @@
-# Avisar si algo falla: cuando falla una de las acciones del taller, abre una
+# Avisar si algo falla: cuando falla una de las acciones automáticas, abre una
 # incidencia «Ha fallado: …» que menciona a Javi (GitHub le manda un correo).
 # Un solo aviso por fallo: si la incidencia sigue abierta, no repite. Cuando la
 # acción vuelve a funcionar, la cierra sola. CI solo cuenta en main y desarrollo
@@ -33,11 +33,11 @@ jobs:
             --jq "map(select(.title == \"$titulo\"))[0].number // empty")
           if [ "$CONCLUSION" = "failure" ]; then
             if [ -n "$n" ]; then echo "Ya avisado en #$n"; exit 0; fi
-            gh label create fallo -R "$REPO" --color d73a4a --description "Una acción del taller ha fallado" --force
+            gh label create fallo -R "$REPO" --color d73a4a --description "Una acción automática ha fallado" --force
             printf '%s\n' \
               "@srchipiron La acción **$NOMBRE** ha fallado (rama \`$RAMA\`)." "" \
               "Registro: $URL" "" \
-              "No hace falta que hagas nada: los agentes del taller lo miran. Esta incidencia se cierra sola cuando vuelva a funcionar." \
+              "No hace falta que hagas nada: Claude lo mira en la ronda nocturna. Esta incidencia se cierra sola cuando vuelva a funcionar." \
               > cuerpo.md
             gh issue create -R "$REPO" --title "$titulo" --label fallo --body-file cuerpo.md
           elif [ -n "$n" ]; then
