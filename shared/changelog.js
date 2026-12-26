@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.15',
+    date: '2026-12-26',
+    changes: [
+      'El mapa va más suelto al abrir y al cambiar el radio: los marcadores se dibujan una sola vez en lugar de dos.',
+      'Los botones «Mejor precio» y «Más tréboles», y los filtros, son un poco más altos para acertar mejor con el dedo.',
+    ],
+  },
+  {
     version: '1.56.14',
     date: '2026-12-26',
     changes: [

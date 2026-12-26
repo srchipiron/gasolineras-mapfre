@@ -20,6 +20,11 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Errores abiertos
 
+- **Con radios grandes solo llegan las 400 gasolineras más cercanas (visto el 26/12).** `/api/stations` y `shared/cerca.js` ordenan por
+  distancia y cortan en 400. En Madrid con 25 o 50 km la lista llega hasta unos 16 km: quedaban fuera 9-10 más baratas que la mejor vista
+  (1,319 € frente a 1,359 €). Opción A (recomendada): mantener las 400 más cercanas y añadir las más baratas del resto del radio. Opción B:
+  traerlas todas (en Madrid unas 925; el mapa iría más lento). Falta que Javi elija.
+
 - **Dependemos del Geoportal de Gasolineras si el Ministerio cae** (1.21.0): es la web oficial del Ministerio, pero su API no está documentada
   (es la que usa su web) y falla con un 503 la mitad de las veces (se reintenta). Orden: Ministerio → copia de GitHub (si es de menos de 3 h) →
   Geoportal → copia vieja. Si cambia el formato, la app lo detecta y no lo usa. Vigilar: el estudio `docs/taller/informes/2026-12-09-geoportal.md`.
