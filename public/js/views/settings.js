@@ -239,14 +239,30 @@ const VERSION_TEXT = {
   unknown: 'Sin conexión con el servidor: no se puede comparar con la publicada.',
 };
 
-/** Registro de cambios y versión instalada frente a la publicada. */
-function changelogHtml(st) {
-  // Las 3 últimas a la vista; el resto plegado (el historial entero hacía Ajustes de 20.000 px).
-  const entrada = (e) => html`
+/** Una versión del historial. */
+const entradaHtml = (e, published) => html`
         <li class="${e.version === APP_VERSION ? 'current' : ''}">v${e.version} · ${date(e.date)}${e.version === APP_VERSION ? ' (la tuya)' : ''}${
           published && e.version === published && published !== APP_VERSION ? ' (publicada)' : ''}
           <ul>${e.changes.map((c) => html`<li>${c}</li>`)}</ul>
         </li>`;
+
+/**
+ * Las versiones anteriores se pintan al desplegarlas: son más de cien y antes
+ * se construían cada vez que se abría Ajustes aunque estuvieran plegadas.
+ */
+function bindChangelog(root, st) {
+  const det = root.querySelector('details[data-viejas]');
+  det?.addEventListener('toggle', () => {
+    const ol = det.querySelector('ol');
+    if (det.open && !ol.childElementCount) {
+      ol.innerHTML = html`${CHANGELOG.slice(NOVEDADES_A_LA_VISTA).map((e) => entradaHtml(e, st?.version ?? null))}`;
+    }
+  });
+}
+
+/** Registro de cambios y versión instalada frente a la publicada. */
+function changelogHtml(st) {
+  // Las 3 últimas a la vista; el resto plegado (el historial entero hacía Ajustes de 20.000 px).
   const published = st?.version ?? null;
   const status = versionStatus(APP_VERSION, published);
   return html`
@@ -255,9 +271,9 @@ function changelogHtml(st) {
     <p class="small">Esta app: <b>v${APP_VERSION}</b> · Publicada en el servidor: <b>${published ? `v${published}` : '—'}</b><br>
       <span class="${status === 'same' ? 'ok-text' : status === 'unknown' ? 'muted' : 'warn'}">${VERSION_TEXT[status]}</span></p>
     <div class="changelog small">
-      <ol>${CHANGELOG.slice(0, NOVEDADES_A_LA_VISTA).map(entrada)}</ol>
-      ${CHANGELOG.length > NOVEDADES_A_LA_VISTA ? html`<details><summary>Ver las ${CHANGELOG.length - NOVEDADES_A_LA_VISTA} versiones anteriores</summary>
-        <ol start="${NOVEDADES_A_LA_VISTA + 1}">${CHANGELOG.slice(NOVEDADES_A_LA_VISTA).map(entrada)}</ol></details>` : ''}
+      <ol>${CHANGELOG.slice(0, NOVEDADES_A_LA_VISTA).map((e) => entradaHtml(e, published))}</ol>
+      ${CHANGELOG.length > NOVEDADES_A_LA_VISTA ? html`<details data-viejas><summary>Ver las ${CHANGELOG.length - NOVEDADES_A_LA_VISTA} versiones anteriores</summary>
+        <ol start="${NOVEDADES_A_LA_VISTA + 1}"></ol></details>` : ''}
     </div>`;
 }
 
@@ -385,6 +401,7 @@ export function renderSettings(ctx) {
   </form>`;
 
   plegarSecciones(root.querySelector('#settings-form'));
+  bindChangelog(root, st);
   root.querySelector('#settings-form').addEventListener('submit', (e) => e.preventDefault());
   root.querySelector('#ver-bienvenida')?.addEventListener('click', () => abrirBienvenida());
   bindCardSettings(root, ctx, () => renderSettings(ctx));

@@ -8,6 +8,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.14',
+    date: '2026-12-26',
+    changes: [
+      'Ajustes se abre bastante más rápido en el móvil: las versiones antiguas del historial se preparan solo si las despliegas.',
+      'Si el Ministerio no responde, el botón «Actualizar» ya lo dice, en vez de decir que el servidor se está despertando.',
+    ],
+  },
+  {
     version: '1.56.13',
     date: '2026-12-26',
     changes: [
