@@ -208,3 +208,9 @@ test('avisa de que parar es opcional solo si llegas sin parar', () => {
   assert.equal(paradaOpcional({ ...plan, ok: false }, 469), false);
   assert.equal(paradaOpcional(null, 469), false);
 });
+
+test('«Salgo a las…»: el punto va pegado a la hora, sin salto de línea delante', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../public/js/app.js', import.meta.url), 'utf8');
+  assert.match(src, /' \(mañana\)' : ''\}\$\{r\.route\.durationMin/);
+});

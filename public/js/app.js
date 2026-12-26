@@ -393,8 +393,7 @@ function routePlan(r, all) {
   });
   if (!plan) return { plan: null, html: '' };
   plan.start = start;
-  const timeRow = html`<p class="small plan-time">🕒 Salgo a las <input type="time" data-depart value="${state.departTime ?? hm(depart.date)}" aria-label="Hora de salida">${depart.tomorrow ? ' (mañana)' : ''}
-      ${r.route.durationMin ? '' : html` a <input type="number" data-kmh min="20" max="130" step="5" inputmode="numeric" value="${Math.round(kmh)}" aria-label="Velocidad media"> km/h de media`}.
+  const timeRow = html`<p class="small plan-time">🕒 Salgo a las <input type="time" data-depart value="${state.departTime ?? hm(depart.date)}" aria-label="Hora de salida">${depart.tomorrow ? ' (mañana)' : ''}${r.route.durationMin ? '' : html` a <input type="number" data-kmh min="20" max="130" step="5" inputmode="numeric" value="${Math.round(kmh)}" aria-label="Velocidad media"> km/h de media`}.
       ${plan.closedSkipped ? html`<span class="muted">${plan.closedSkipped} de la ruta estarán cerradas cuando pases.</span>` : ''}</p>`;
   const v = s.vehicles?.find((x) => x.id === s.vehicleId);
   const head = html`<h3>${v?.icon ?? '⛽'} Plan de repostaje <span class="muted small">(${v ? `${v.name}: ` : ''}depósito ${tankL} L · ${String(consumption).replace('.', ',')} L/100 km)</span></h3>
