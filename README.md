@@ -98,7 +98,7 @@ npm run demo       # datos inventados, para probar sin conexión
 Abre <http://localhost:3000>. La primera descarga de precios tarda unos segundos, porque son unas 12.000 gasolineras. Después se guarda en `data/` y se refresca sola cada 30 minutos.
 
 ```bash
-npm test           # 73 tests
+npm test           # todas las pruebas
 ```
 
 ## Usarla en el móvil
@@ -237,33 +237,15 @@ La app enseña al final de Ajustes su versión (la del código guardado en el m�
 
 ```
 gasolineras-mapfre/
-├── server/            servidor HTTP sin dependencias
-│   ├── index.js       arranque y configuración
-│   ├── app.js         API JSON + ficheros estáticos (CSP, gzip, anti path traversal)
-│   ├── minetur.js     cliente y parser de la API del Ministerio
-│   ├── store.js       caché en memoria y en disco con refresco periódico
-│   ├── search.js      búsqueda por radio y por corredor de ruta
-│   ├── services.js    direcciones (Nominatim), rutas (OSRM) e histórico
-│   ├── adheridas.js   lista compartida y emparejado con el mapa oficial
-│   ├── capturas.js    listas subidas por «Enviar a Tréboles» (en memoria, un solo uso)
-│   ├── tendencia.js   precio medio diario por provincia (últimos 14 días)
-│   └── demo.js        datos de demostración con el formato real de la API
-├── shared/            lógica común a servidor y navegador
-│   ├── treboles.js    reglas de Club MAPFRE y cálculo de tréboles
-│   ├── ranking.js     precio efectivo, coste real, filtros y estadísticas
-│   ├── horario.js     interpreta horarios ("L-V: 06:00-22:00; S: ...")
-│   ├── geo.js         distancias, rutas y simplificación de polilíneas
-│   ├── capturar.js    marcador «Enviar a Tréboles» para el mapa oficial
-│   ├── locator.js     lee los datos del mapa oficial (JSON o HAR)
-│   ├── provincias.js  códigos de provincia del INE
-│   ├── vehiculos.js   perfiles de vehículo
-│   ├── ics.js         recordatorio de calendario de los días del 6 %
-│   └── fuels.js       carburantes del Ministerio
-├── config/
-│   └── adheridas.json lista compartida de gasolineras adheridas
-├── scripts/
-│   └── importar-adheridas.mjs  actualiza config/adheridas.json
+├── server/            servidor HTTP sin dependencias: index.js arranca, app.js rutas, minetur.js precios,
+│                      store.js caché, y las fuentes de reserva (copia, geoportal, excel, gps)
+├── shared/            lógica común a servidor y navegador (tréboles, ranking, horarios, rutas, marcas…)
 ├── public/            PWA (HTML, CSS y JS sin compilar; Leaflet, qrcode-generator y JsBarcode incluidos)
+├── config/            adheridas.json, la lista compartida de gasolineras adheridas
+├── scripts/           lo que lanzan las automatizaciones (avisos, adheridas, copia de precios)
+├── .github/workflows/ las automatizaciones gratis de GitHub
+├── .claude/           skills del proyecto y la guardia
+├── docs/              PENDIENTES.md y estudios antiguos
 └── test/              tests con node:test
 ```
 

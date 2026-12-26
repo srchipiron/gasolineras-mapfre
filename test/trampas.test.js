@@ -1,5 +1,5 @@
 // Banco de trampas: miles de casos del cálculo de tréboles, con datos al azar pero siempre los mismos (semilla fija),
-// para que lo de días anteriores siga aguantando. Cada fallo que encuentre el taller se queda aquí como caso fijo
+// para que lo de días anteriores siga aguantando. Cada fallo que se encuentre se queda aquí como caso fijo
 // (abajo, en «casos que ya fallaron»). Corre con `npm test`, sin gastar créditos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
