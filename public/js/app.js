@@ -31,7 +31,7 @@ import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
 import { pintarEstadoSync } from './views/sincronizar.js';
 import {
-  enrich, filterResults, sortResults, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
+  enrich, filterResults, ordenarLista, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
 import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
@@ -137,7 +137,7 @@ function computeList(stations, sort) {
   const tipo = s.officialFilter ?? 'all';
   const filtered = filterResults(all, { onlyMapfre: s.onlyMapfre, tipo, hideRestricted: false });
   return {
-    results: sortResults(filtered, sort),
+    results: ordenarLista(filtered, sort),
     summary: summarize(filtered),
     comparison: compareFilter(all, { tipo }),
     companyCmp: isCompany(s) ? compareCompany(all, { tipo }) : null,

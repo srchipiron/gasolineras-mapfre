@@ -51,6 +51,8 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **«Desde ayer = ayer» (visto el 28/12).** Cuando la media no cambia, el resumen de «Cerca» repite «ayer». Poner «Desde ayer, igual».
+
 - **Europa (pedido por Javi el 26/12, después de arreglar el recorte).** Estudiar primero Francia (datos oficiales abiertos, sin marca).
   Los tréboles solo valen en España. `cerrar-version.mjs` tampoco sube `VERSION` si solo cambia `shared/` (la app lo guarda): arreglarlo.
 

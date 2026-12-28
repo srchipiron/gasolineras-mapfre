@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.17',
+    date: '2026-12-28',
+    changes: [
+      'En «Cerca», con el orden de siempre («Lo mejor para ti» o «Más tréboles»), las gasolineras que estarán cerradas cuando llegues van al final de la lista. De madrugada podían salir las primeras.',
+    ],
+  },
+  {
     version: '1.56.16',
     date: '2026-12-26',
     changes: [
