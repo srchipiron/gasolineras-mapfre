@@ -54,6 +54,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   let userMarker = null;
   let hl = null;
   let current = { results: [], summary: null };
+  let zoomDibujado = null; // a qué zoom están colocados los pines
   // Lo que pone el pin: el precio del surtidor (el 🍀 dice si da tréboles).
   const precioPin = (r) => r.price;
 
@@ -94,15 +95,16 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
     });
   }
 
-  function drawMarkers() {
+  function drawMarkers(zoom = map.getZoom()) {
     const { results, summary } = current;
+    zoomDibujado = zoom;
     markerLayer.clearLayers();
     byId.clear();
     hl = null;
     const bestId = summary?.bestEffective?.station.id;
     const bestMapfreId = summary?.bestMapfre?.station.id;
     const byPrice = results.slice().sort((a, b) => precioPin(a) - precioPin(b));
-    const labelAll = map.getZoom() >= LABEL_ALL_ZOOM;
+    const labelAll = zoom >= LABEL_ALL_ZOOM;
     // Se destaca la que te aconseja la app (según el modo); si no hay, las mejores.
     const recId = summary?.recommended?.station.id;
     // Y las paradas del plan de repostaje de la ruta.
@@ -111,7 +113,6 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
     // Las gasolineras casi pegadas (una a cada lado de la autovía…) se apartan
     // para que no quede ninguna escondida debajo de otra. Se colocan primero
     // la aconsejada, luego las que llevan precio y luego los puntos.
-    const zoom = map.getZoom();
     const order = info.slice().sort((a, b) => b.best - a.best || b.labelled - a.labelled || a.i - b.i);
     const pts = order.map(({ r }) => map.project([r.station.lat, r.station.lon], zoom));
     const geom = (o, k, labelled) => {
@@ -142,13 +143,18 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
   }
 
   // Con cada zoom cambia qué pines se tocan: se vuelven a colocar.
-  map.on('zoomend', () => drawMarkers());
+  map.on('zoomend', () => { if (map.getZoom() !== zoomDibujado) drawMarkers(); });
 
   return {
     showResults(results, summary, { center, radiusKm, fit = true } = {}) {
       areaLayer.clearLayers();
       current = { results, summary };
-      drawMarkers();
+      // Si se va a reencuadrar, los pines se colocan ya para el zoom al que va a quedar el mapa: así no se
+      // dibujan dos veces (una al zoom de antes y otra al terminar de acercarse).
+      let cuadro = null;
+      if (fit && center && radiusKm) cuadro = [L.latLng(center.lat, center.lon).toBounds(radiusKm * 2000), 10];
+      else if (fit && results.length) cuadro = [L.latLngBounds(results.map((r) => [r.station.lat, r.station.lon])), 30];
+      drawMarkers(cuadro && map.getSize().x ? map.getBoundsZoom(cuadro[0], false, L.point(cuadro[1] * 2, cuadro[1] * 2)) : map.getZoom());
       if (center && radiusKm) {
         L.circle([center.lat, center.lon], {
           radius: radiusKm * 1000,
@@ -158,10 +164,7 @@ export function createMap(el, { onSelect, onHover = () => {}, onPick = null }) {
           interactive: false,
         }).addTo(areaLayer);
       }
-      if (fit) {
-        if (center && radiusKm) map.fitBounds(L.latLng(center.lat, center.lon).toBounds(radiusKm * 2000), { padding: [10, 10] });
-        else if (results.length) map.fitBounds(L.latLngBounds(results.map((r) => [r.station.lat, r.station.lon])), { padding: [30, 30] });
-      }
+      if (cuadro) map.fitBounds(cuadro[0], { padding: [cuadro[1], cuadro[1]] });
     },
     showRoute(polyline) {
       routeLayer.clearLayers();

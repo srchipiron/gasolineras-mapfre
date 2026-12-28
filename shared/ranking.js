@@ -155,6 +155,15 @@ export function cerradasAlFinal(list) {
   return [...abiertas, ...cerradas];
 }
 
+/**
+ * La lista de «Cerca»: ordenada y, en el orden por defecto («Lo mejor para ti» y «Más tréboles»), con las que estarán
+ * cerradas al llegar al final, como «Te aconsejo». Si eliges precio o distancia, se respeta tal cual.
+ */
+export function ordenarLista(list, sort) {
+  const ordenada = sortResults(list, sort);
+  return sort === 'total' || sort === 'treboles' ? cerradasAlFinal(ordenada) : ordenada;
+}
+
 function minBy(list, key) {
   let best = null;
   for (const r of list) if (!best || r[key] < best[key]) best = r;

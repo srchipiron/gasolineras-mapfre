@@ -47,11 +47,20 @@ export function parseFecha(fecha) {
   return m ? new Date(+m[3], m[2] - 1, +m[1], +(m[4] ?? 0), +(m[5] ?? 0)) : null;
 }
 
+// Un solo formateador: crear uno en cada llamada (toLocaleDateString) es de lo más
+// lento que hace la app en un móvil modesto.
+const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+const valida = (d) => d instanceof Date && !Number.isNaN(d.getTime());
+
 export function date(iso) {
   if (!iso) return '';
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  return valida(d) ? FECHA.format(d) : '';
 }
+
+/** «08:36». Vacío si la fecha no vale. */
+export const hora = (d) => (valida(d) ? HORA.format(d) : '');
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);

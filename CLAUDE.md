@@ -24,7 +24,7 @@ Render (gratuito) despliega cada push a `main` (https://treboles.onrender.com) y
 
 - `publicar`: de la rama a la web de verdad (versión, petición, CI, pasar a `main`).
 - `revisar-app`: probar como Javi en el móvil y arreglar una cosa. También es la ronda nocturna programada (lunes a sábado).
-- Revisiones web: `web-quality-audit`, `accessibility`, `performance`, `core-web-vitals`, `best-practices` (fuentes en `.claude/skills/FUENTES.md`).
+- Revisiones web: `accessibility`, `performance`, `best-practices` (fuentes en `.claude/skills/FUENTES.md`).
 
 Pendientes, decisiones tomadas y mejoras propuestas: `docs/PENDIENTES.md`.
 
@@ -47,6 +47,7 @@ Pendientes, decisiones tomadas y mejoras propuestas: `docs/PENDIENTES.md`.
 - Antes de añadir una clave a `CLAVES_SYNC`, comprueba qué hace con ella la versión anterior: así se provocó un bucle de recargas en la 1.34. No cambies la sal ni las vueltas de PBKDF2 de `shared/sincronizar.js`.
 - Colores: nada de `color: #fff` fijo sobre `var(--accent)` o `var(--company)`, porque falla en oscuro. Usa `--accent-text` y `--company-text`.
 - A `main` y `desarrollo` solo se llega por petición (la guardia `.claude/hooks/guardia.mjs` lo frena; si te frena, no la rodees). GitHub solo con `gh api` (`gh pr` no funciona en la nube).
+- Botones y zonas que se tocan: 40 px de alto como mínimo (manda sobre lo que digan las skills de fuera).
 - Nada que cueste dinero, ni dependencias nuevas, ni servicios de pago.
 - Nada de claves ni datos personales en el repo (es público). `ADMIN_KEY` y `GITHUB_TOKEN` van en Render. No se tocan los ajustes de Render ni de GitHub, ni la lista de adheridas a mano: eso es de Javi.
 - Sin identificadores de modelo en commits ni en peticiones.

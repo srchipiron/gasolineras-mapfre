@@ -1,11 +1,16 @@
 ---
 name: revisar-app
-description: Prueba Tréboles como la usa Javi (móvil 390×844, claro y oscuro), busca fallos con ojo crítico y arregla una sola cosa con su prueba. Úsala en la ronda nocturna, antes de pasar algo a la web de verdad y siempre que haya que comprobar que un cambio se ve bien en el móvil.
+description: Prueba Tréboles como la usa Javi (móvil 390×844, claro y oscuro) y busca fallos con ojo crítico. En la ronda, además arregla una sola cosa con su prueba. Úsala cuando pida «revisa la app», «mira si se ve bien en el móvil», «pruébalo como yo», «hay algo raro en la pantalla», en la ronda nocturna y antes de pasar algo a la web de verdad.
 ---
 
 # Revisar la app como Javi
 
 Javi la usa en el móvil, en coche y en moto. El objetivo es que cada mañana la app tenga algo mejor que ayer o, al menos, la seguridad de que lo de ayer sigue funcionando.
+
+## Dos usos
+
+- **Comprobar** (un cambio, pruebas o la web de verdad): haz solo el paso 2, sobre lo que haya cambiado, y cuenta lo que veas. No mires créditos, no arregles ni publiques nada que no te hayan pedido.
+- **Ronda** (la nocturna, o si piden buscar y arreglar): los cuatro pasos.
 
 ## 1. Ponerse al día
 

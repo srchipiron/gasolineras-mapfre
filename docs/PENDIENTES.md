@@ -16,9 +16,14 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
   **24/12:** la web de Club MAPFRE contesta 403 a la nube del agente (no se rodea), así que no he podido volver a leerla. **Javi:** entre
   el 28 y el 31 abre en el móvil https://www.mapfretecuidamos.com/particulares/ahorro-y-treboles/ahorro-al-repostar/ y dime hasta qué
   fecha valen y qué porcentajes pone. Si no se cambia nada, el 1/1 la app sigue contando los tréboles y avisa arriba de «Oferta sin confirmar».
+  **28/12 (lo ha mirado Javi):** sin cambios. 6 % del 1 al 5 y 3 % el resto; compra máxima de 100 € al día o 300 € en la semana; «Oferta
+  válida hasta el 31 de diciembre de 2026». Todavía no hay condiciones de 2027: volver a mirarlo la primera semana de enero.
 - La lista de adheridas se descarga sola cada día desde el 14/12/2026 (`adheridas.yml`, permiso de MAPFRE según Javi). Si la acción falla, «Enviar a Tréboles» sigue valiendo.
 
 ## Errores abiertos
+
+- ~~**Con radios grandes solo llegaban las 400 gasolineras más cercanas, y las rutas largas se cortaban a las 600.**~~ (1.56.16). Ahora:
+  las 400 más cercanas y las 100 más baratas del resto; en ruta, las más baratas de cada tramo de 50 km.
 
 - **Dependemos del Geoportal de Gasolineras si el Ministerio cae** (1.21.0): es la web oficial del Ministerio, pero su API no está documentada
   (es la que usa su web) y falla con un 503 la mitad de las veces (se reintenta). Orden: Ministerio → copia de GitHub (si es de menos de 3 h) →
@@ -47,6 +52,11 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
   no sea la más barata. Poco beneficio para un cambio muy visible. En su lugar se enseñan los minutos de ida (1.27.0).
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
+
+- **«Desde ayer = ayer» (visto el 28/12).** Cuando la media no cambia, el resumen de «Cerca» repite «ayer». Poner «Desde ayer, igual».
+
+- **Europa (pedido por Javi el 26/12, después de arreglar el recorte).** Estudiar primero Francia (datos oficiales abiertos, sin marca).
+  Los tréboles solo valen en España. `cerrar-version.mjs` tampoco sube `VERSION` si solo cambia `shared/` (la app lo guarda): arreglarlo.
 
 - **Letra blanca sobre marcas de color claro (26/12).** En «Te aconsejo» y en la cabecera de la ficha, el texto blanco pequeño sobre el naranja o
   verde claro de algunas marcas se lee regular al sol: Repsol 2,86:1, Galp 2,87, Petroprix 3,11, Supeco 2,57, Tamoil 2,51, EasyGas 3,2, BP 3,68

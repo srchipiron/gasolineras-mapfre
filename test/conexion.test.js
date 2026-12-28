@@ -38,3 +38,8 @@ test('el servidor sigue usando el texto que la app reconoce', async () => {
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('../server/app.js', import.meta.url), 'utf8'), /`Sin datos de precios: \$\{/);
 });
+
+test('el aviso de «Actualizar» no culpa al servidor si el fallo es del Ministerio', () => {
+  assert.match(toastSinRespuesta(true, 503, 'Sin datos de precios: fetch failed'), /Ministerio no responde/);
+  assert.match(toastSinRespuesta(true, 502, ''), /despertando/);
+});

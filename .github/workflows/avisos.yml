@@ -1,6 +1,6 @@
 # Avisos del taller: cada mañana mira lo que caduca o cambia sin tocar el código (condiciones de Club MAPFRE, su
 # web, la lista de adheridas) y lo deja en la incidencia «Avisos del taller» (la abre, la pone al día o la cierra).
-# Los agentes la leen al empezar su turno. Gratis y sin gastar créditos de Claude. Ver scripts/avisos.mjs.
+# Claude la lee en la ronda nocturna. Gratis y sin gastar créditos de Claude. Ver scripts/avisos.mjs.
 name: Avisos
 
 on:

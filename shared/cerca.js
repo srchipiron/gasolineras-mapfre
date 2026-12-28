@@ -19,7 +19,11 @@ function passes(st, { fuel, publicOnly }) {
   return true;
 }
 
-/** Estaciones a menos de `radiusKm` de (lat, lon), ordenadas por distancia. */
+/**
+ * Estaciones a menos de `radiusKm` de (lat, lon), ordenadas por distancia. Si hay más de `limit`, van las `limit`
+ * más cercanas y además las más baratas del resto (una cuarta parte más): en una ciudad grande, la más barata del
+ * radio puede estar más lejos que las 400 primeras.
+ */
 export function nearby(stations, { lat, lon, radiusKm = 10, fuel, publicOnly = false, limit = 400 }) {
   const box = bboxAround(lat, lon, radiusKm);
   const out = [];
@@ -29,7 +33,11 @@ export function nearby(stations, { lat, lon, radiusKm = 10, fuel, publicOnly = f
     if (d <= radiusKm) out.push({ ...st, distanceKm: round(d, 3) });
   }
   out.sort((a, b) => a.distanceKm - b.distanceKm);
-  return out.slice(0, limit);
+  if (!fuel || out.length <= limit) return out.slice(0, limit);
+  const baratas = out.slice(limit)
+    .sort((a, b) => precioDe(a.prices, fuel) - precioDe(b.prices, fuel) || a.distanceKm - b.distanceKm)
+    .slice(0, Math.floor(limit / 4));
+  return [...out.slice(0, limit), ...baratas.sort((a, b) => a.distanceKm - b.distanceKm)];
 }
 
 /** Nombre de la tesela de un punto, p. ej. «80_-8» para Madrid. */

@@ -49,7 +49,8 @@ export function spreadPins(pins, { nearKm = NEAR_KM, gap = 8, maxSteps = 4 } = {
     const near = (q) => haversineKm(p.lat, p.lon, q.lat, q.lon) <= nearKm;
     let dy = 0;
     for (let k = 1, b = box(p, 0); k <= maxSteps * 2; k++) {
-      if (!placed.some((q) => near(q) && overlaps(b, q.box))) break;
+      // Primero lo barato (¿se tocan en pantalla?) y solo entonces la distancia real: con 400 pines se nota.
+      if (!placed.some((q) => overlaps(b, q.box) && near(q))) break;
       // 0, abajo, arriba, más abajo, más arriba…
       const step = Math.ceil(k / 2) * (k % 2 ? 1 : -1);
       dy = step * (p.h + gap);

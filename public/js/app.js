@@ -4,7 +4,7 @@ import { brandId, brandWord } from '/shared/marcas.js';
 import { api } from './api.js';
 import './pump.js';
 import { createMap } from './map.js';
-import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios, avisoMinisterio, mejorOpcionHtml } from './format.js';
+import { html, eurL, eur, km, duration, todayISO, date, parseFecha, fuentePrecios, avisoMinisterio, mejorOpcionHtml, hora } from './format.js';
 import { resultItem, summaryHtml, detailHtml, adviceHtml, recommendHtml } from './render.js';
 import { lineChart } from './chart.js';
 import {
@@ -31,7 +31,7 @@ import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
 import { pintarEstadoSync } from './views/sincronizar.js';
 import {
-  enrich, filterResults, sortResults, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
+  enrich, filterResults, ordenarLista, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
 import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
@@ -137,7 +137,7 @@ function computeList(stations, sort) {
   const tipo = s.officialFilter ?? 'all';
   const filtered = filterResults(all, { onlyMapfre: s.onlyMapfre, tipo, hideRestricted: false });
   return {
-    results: sortResults(filtered, sort),
+    results: ordenarLista(filtered, sort),
     summary: summarize(filtered),
     comparison: compareFilter(all, { tipo }),
     companyCmp: isCompany(s) ? compareCompany(all, { tipo }) : null,
@@ -328,7 +328,7 @@ function planStart(r) {
   return { startKm: 0, text: 'Sales del inicio con el depósito lleno' };
 }
 
-const hm = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const hm = hora;
 
 /** Velocidad media: la del navegador de rutas o, en un track propio, la tuya. */
 function rideKmh(r) {
@@ -620,6 +620,7 @@ async function loadNearby({ fit = true } = {}) {
     if (data.via !== 'github' && (!state.status?.ready || state.status.fecha !== state.nearby.fecha)) refreshStatus();
   } catch (err) {
     if (nearbyKey() !== key) return;
+    ultimoFallo = err;
     // 503: el servidor está descargando los precios (unos 20 s al arrancar).
     // 502/504 o sin respuesta: Render gratuito se está despertando (hasta 1 min).
     const waking = !err.status || [502, 503, 504].includes(err.status);
@@ -649,6 +650,7 @@ async function loadNearby({ fit = true } = {}) {
   }
 }
 let retries = 0;
+let ultimoFallo = null; // para que «Actualizar» diga por qué no hay precios
 let reintento = null;
 let wakeSince = null;
 
@@ -676,7 +678,7 @@ async function syncNow() {
   const d = parseFecha(state.nearby?.fecha);
   if (state.nearby && !state.staleSince && !retries) {
     toast(d ? `✓ Precios del Ministerio de las ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} (${agoText(d)})` : '✓ Precios actualizados');
-  } else toast(toastSinRespuesta(navigator.onLine), 5000);
+  } else toast(toastSinRespuesta(navigator.onLine, ultimoFallo?.status, ultimoFallo?.message), 5000);
 }
 
 /**

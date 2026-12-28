@@ -23,10 +23,10 @@ export function tituloEspera(online = true, status = 0, detalle = '') {
 }
 
 /** Aviso breve (toast) tras pulsar «Actualizar» sin conseguirlo. */
-export function toastSinRespuesta(online = true) {
-  return online === false
-    ? 'Sin cobertura: la lista se actualizará sola cuando vuelva la conexión'
-    : 'El servidor se está despertando: la lista se actualizará sola en cuanto responda';
+export function toastSinRespuesta(online = true, status = 0, detalle = '') {
+  if (online === false) return 'Sin cobertura: la lista se actualizará sola cuando vuelva la conexión';
+  if (fuenteCaida(status, detalle)) return 'El Ministerio no responde ahora mismo: la lista se actualizará sola cuando vuelva';
+  return 'El servidor se está despertando: la lista se actualizará sola en cuanto responda';
 }
 
 /** Frase pequeña bajo el título de espera. */
