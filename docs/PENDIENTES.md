@@ -16,6 +16,8 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
   **24/12:** la web de Club MAPFRE contesta 403 a la nube del agente (no se rodea), así que no he podido volver a leerla. **Javi:** entre
   el 28 y el 31 abre en el móvil https://www.mapfretecuidamos.com/particulares/ahorro-y-treboles/ahorro-al-repostar/ y dime hasta qué
   fecha valen y qué porcentajes pone. Si no se cambia nada, el 1/1 la app sigue contando los tréboles y avisa arriba de «Oferta sin confirmar».
+  **28/12 (lo ha mirado Javi):** sin cambios. 6 % del 1 al 5 y 3 % el resto; compra máxima de 100 € al día o 300 € en la semana; «Oferta
+  válida hasta el 31 de diciembre de 2026». Todavía no hay condiciones de 2027: volver a mirarlo la primera semana de enero.
 - La lista de adheridas se descarga sola cada día desde el 14/12/2026 (`adheridas.yml`, permiso de MAPFRE según Javi). Si la acción falla, «Enviar a Tréboles» sigue valiendo.
 
 ## Errores abiertos
