@@ -170,6 +170,17 @@ function minBy(list, key) {
   return best;
 }
 
+/**
+ * Con qué gasolinera se calcula el «Gasto del viaje» cuando no hay una sola aconsejada (p. ej. si hay plan de
+ * paradas): en «Mejor precio», la más barata con los tréboles descontados; en «Más tréboles», la mejor de Club MAPFRE.
+ * Solo cuentan las que estarán abiertas al pasar, si hay alguna.
+ */
+export function paraElViaje(list, { company = false } = {}) {
+  const abiertas = list.filter((r) => r.openAtArrival !== false);
+  const pool = abiertas.length ? abiertas : list;
+  return (company ? minBy(pool.filter((r) => r.mapfre), 'effective') : null) ?? minBy(pool, 'effective');
+}
+
 /** Estadísticas de la zona y mejores opciones. */
 export function summarize(list) {
   if (!list.length) return { count: 0 };

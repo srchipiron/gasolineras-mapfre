@@ -53,6 +53,9 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **Textos viejos sobre «Te quedan (L)» (visto el 29/12).** El campo se quitó de Ruta, pero siguen nombrándolo el README y el bloque del
+  martes de `.claude/skills/revisar-app/SKILL.md`. Solo es documentación.
+
 - **«Desde ayer = ayer» (visto el 28/12).** Cuando la media no cambia, el resumen de «Cerca» repite «ayer». Poner «Desde ayer, igual».
 
 - **Europa (pedido por Javi el 26/12, después de arreglar el recorte).** Estudiar primero Francia (datos oficiales abiertos, sin marca).
