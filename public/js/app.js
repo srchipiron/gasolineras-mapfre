@@ -31,7 +31,7 @@ import { openCard } from './views/card.js';
 import { iniciarSync } from './sync.js';
 import { pintarEstadoSync } from './views/sincronizar.js';
 import {
-  enrich, filterResults, ordenarLista, cerradasAlFinal, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
+  enrich, filterResults, ordenarLista, cerradasAlFinal, paraElViaje, summarize, compareFilter, compareCompany, recommend, SORTS, COMPANY_SORTS, OFFICIAL_FILTERS,
 } from '/shared/ranking.js';
 import { MODES, isCompany, sortKey, routeSortKey, routeSorts, switchMode } from '/shared/modo.js';
 import { FUELS, fuelLabel, carburantesParaElegir, precioDe, claveDePrecio } from '/shared/fuels.js';
@@ -288,10 +288,10 @@ function renderAdvice(summary) {
 }
 
 /** Gasto en carburante del viaje con el consumo del vehículo en uso. */
-function tripCostHtml(distanceKm, summary) {
+function tripCostHtml(distanceKm, summary, list) {
   const s = state.settings;
   // Al precio de la gasolinera que te aconseja la app (según el modo).
-  const best = summary.recommended ?? summary.bestMapfre ?? summary.bestEffective;
+  const best = summary.recommended ?? paraElViaje(list, { company: isCompany(s) });
   if (!distanceKm || !s.consumption || !best) return '';
   const litres = (distanceKm * s.consumption) / 100;
   const v = s.vehicles?.find((x) => x.id === s.vehicleId);
@@ -462,7 +462,7 @@ function renderRoute({ fit }) {
       <span class="small">${km(r.route.distanceKm)}${r.route.durationMin ? ` · ${duration(r.route.durationMin)}` : ''} · ${results.length} gasolineras a menos de ${km(r.corridorKm)} de la ruta</span></p>
       ${state.routeEditing ? '' : html`<button type="button" class="btn small" data-route-cambiar aria-controls="route-edit">✎ Cambiar</button>`}</div>
     ${planned.html}
-    ${tripCostHtml(r.route.distanceKm, summary)}
+    ${tripCostHtml(r.route.distanceKm, summary, state.computed.route)}
     ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(),
       viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
