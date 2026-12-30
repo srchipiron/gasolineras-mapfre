@@ -53,6 +53,11 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **Con el tope ya gastado, «Más tréboles» dice «Ninguna abierta da tréboles por aquí» (visto el 30/12).** Debería decir que se ha llegado al
+  tope de 100 € al día o 300 € a la semana (`recommendHtml` en `public/js/render.js`, sin cambiar cómo se cuenta).
+- **Jerarquía visual (29/12).** En la ficha, los precios quedan muy abajo y la etiqueta «vs media» sale cortada; «Desde ayer = ayer» sale en
+  rojo sin haber cambio. Falta que Javi diga si se arregla.
+
 - **Textos viejos sobre «Te quedan (L)» (visto el 29/12).** El campo se quitó de Ruta, pero siguen nombrándolo el README y el bloque del
   martes de `.claude/skills/revisar-app/SKILL.md`. Solo es documentación.
 

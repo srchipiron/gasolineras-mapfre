@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.19',
+    date: '2026-12-30',
+    changes: [
+      'Desde el 1 de enero, mientras Club MAPFRE no publique las condiciones nuevas, la ficha de cada gasolinera también avisa de «Oferta sin confirmar».',
+    ],
+  },
+  {
     version: '1.56.18',
     date: '2026-12-29',
     changes: [
