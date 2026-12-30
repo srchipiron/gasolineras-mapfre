@@ -5,6 +5,7 @@ import { html, raw, eurL, eur, km, minutos, num2, pct, date, cents, sinTreboles,
 import { openStatus, closedNote } from '/shared/horario.js';
 import { FUELS, FUEL_BY_KEY, fuelLabel, claveDePrecio, GRADOS_GASOLINA } from '/shared/fuels.js';
 import {
+  programExpired,
   findRule, percentFor, effectivePrice, treblesFor, fuelEligible, eligibleAmount, isApprox, DEFAULT_PROGRAM,
 } from '/shared/treboles.js';
 import { provinciaName } from '/shared/provincias.js';
@@ -412,6 +413,9 @@ export function detailHtml(st, { settings, official, favorite, fecha, note = nul
                  : eligible && price != null
                  ? html`<p>Hoy te devuelve el <b>${pct(p)}</b> en tréboles: ${num2(treblesFor(capped, p))} tréboles por ${litres} L de ${fuelLabel(fuel)} (${eur(amount)})${capped < amount ? html` <span class="small">— solo cuentan ${eur(capped)} por el tope de 100 €/día y 300 €/semana</span>` : ''}.</p>`
                  : html`<p class="warn small">El ${fuelLabel(fuel)} no da tréboles (el GLP y el GNC están excluidos).</p>`}
+               ${programExpired(program, now)
+                 ? html`<p class="warn small">⚠️ <b>Oferta sin confirmar:</b> las condiciones de Club MAPFRE eran hasta el ${date(program.validUntil)}. Sigo contando los tréboles con ellas hasta que se confirmen las nuevas.</p>`
+                 : ''}
                ${rule.needsCard ? '' : html`<p class="small muted">${rule.requirement ?? program.requirement ?? DEFAULT_PROGRAM.requirement}</p>`}`
         : html`<p><b>No consta como adherida a Club MAPFRE</b>${covered ? html` en la lista oficial de ${provinciaName(st.idProvincia)}` : ' con tus reglas actuales'}.</p>`}
       <div class="row wrap">
