@@ -243,7 +243,7 @@ function recompute({ fit = false } = {}) {
     state.areaAvg = summary.avg ?? null; // para «vs media» en la ficha
     summary.recommended = recommendation?.best ?? null; // se destaca en el mapa
     // «Te aconsejo» va lo primero de la lista (antes de «¿Puedes esperar?» y la tendencia); el resumen, junto a la lista.
-    $('#recommend').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1, sinConfirmar: ofertaSinConfirmar() });
+    $('#recommend').innerHTML = recommendHtml(recommendation, { litres: s.litres, tv: s.program.trebolValue ?? 1, sinConfirmar: ofertaSinConfirmar(), capLeft: capLeftToday() });
     $('#summary').innerHTML = summaryHtml(summary, summaryOpts(comparison, companyCmp, { radiusKm: state.nearby.radiusKm }));
     renderBestStrip(recommendation, all);
     renderAdvice(summary);
@@ -463,7 +463,7 @@ function renderRoute({ fit }) {
       ${state.routeEditing ? '' : html`<button type="button" class="btn small" data-route-cambiar aria-controls="route-edit">✎ Cambiar</button>`}</div>
     ${planned.html}
     ${tripCostHtml(r.route.distanceKm, summary, state.computed.route)}
-    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(),
+    ${planRules ? '' : recommendHtml(advice, { litres: s.litres, tv: s.program.trebolValue ?? 1, route: true, sinConfirmar: ofertaSinConfirmar(), capLeft: capLeftToday(),
       viaje: advice?.best ? enlaceViaje(r.route.polyline, [advice.best.station]) : null })}
     ${summaryHtml(summary, summaryOpts(comparison, companyCmp, { enRuta: true }))}`;
   renderList($('#route-results'), state.computed.route, 'route');

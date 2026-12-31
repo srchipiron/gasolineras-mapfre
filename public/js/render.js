@@ -245,7 +245,7 @@ function companySummaryHtml(s, { litres, fuel, capLeft, onlyMapfre, cmp, tv, rad
  * Tarjeta «Te aconsejo»: una sola gasolinera, la mejor para ti según el modo,
  * con el porqué en una frase y botones para verla o ir.
  */
-export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null, viaje = null, sinConfirmar = null } = {}) {
+export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = null, viaje = null, sinConfirmar = null, capLeft = Infinity } = {}) {
   if (!rec?.best) return '';
   const b = rec.best;
   const st = b.station;
@@ -259,7 +259,9 @@ export function recommendHtml(rec, { litres, tv = 1, route = false, rangeKm = nu
         ${rec.extraForCompany > 0.005
           ? html`Al tercero le cuesta ${eur(rec.extraForCompany)} más que la más barata (${nombreFrase(rec.cheapestForCompany.station, st)}).`
           : 'Y es la que menos le cuesta al tercero.'}`
-      : html`Ninguna abierta da tréboles por aquí: esta es la que menos le cuesta al tercero (${eur(b.pumpCost)} con ${litres} L).`;
+      : html`${capLeft < 0.005
+        ? 'Ya has llegado al tope de tréboles (100 € al día o 300 € a la semana)'
+        : 'Ninguna abierta da tréboles por aquí'}: esta es la que menos le cuesta al tercero (${eur(b.pumpCost)} con ${litres} L).`;
   } else {
     const nearestIsBest = rec.nearest.station.id === st.id;
     const rv = rec.rival;

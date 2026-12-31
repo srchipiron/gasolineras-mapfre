@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.20',
+    date: '2026-12-31',
+    changes: [
+      'En «Más tréboles», cuando ya has gastado el tope, la tarjeta lo dice. Antes ponía «Ninguna abierta da tréboles por aquí».',
+    ],
+  },
+  {
     version: '1.56.19',
     date: '2026-12-30',
     changes: [
