@@ -110,30 +110,34 @@ export class TrendStore {
     return out;
   }
 
+  /** Rellena huecos con el histórico propio (no pisa días que ya estén: los del Ministerio son la referencia). */
+  async fillFromCopy(now = new Date()) {
+    if (!this.loadRemote || !this.missing(now).length) return;
+    try {
+      const { days } = await this.loadRemote();
+      let n = 0;
+      for (const [date, avgs] of Object.entries(days ?? {})) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && avgs && typeof avgs === 'object' && !this.days.has(date) && date < madridDate(now)) {
+          this.days.set(date, avgs);
+          n++;
+        }
+      }
+      if (n) {
+        this.prune(now);
+        this.save().catch(() => {});
+        this.log.info?.(`Tendencia: ${n} días del histórico de la copia`);
+      }
+    } catch (err) {
+      this.log.warn?.(`Tendencia: sin histórico de la copia (${err.message})`);
+    }
+  }
+
   /** Descarga, uno a uno y con pausas, los días que faltan. */
   fill(now = new Date()) {
     if (this.filling) return this.filling;
     this.filling = (async () => {
-      // Primero, lo que ya tenga el histórico propio (no pisa días que ya estén: los del Ministerio son la referencia).
-      if (this.loadRemote && this.missing(now).length) {
-        try {
-          const { days } = await this.loadRemote();
-          let n = 0;
-          for (const [date, avgs] of Object.entries(days ?? {})) {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(date) && avgs && typeof avgs === 'object' && !this.days.has(date) && date < madridDate(now)) {
-              this.days.set(date, avgs);
-              n++;
-            }
-          }
-          if (n) {
-            this.prune(now);
-            this.save().catch(() => {});
-            this.log.info?.(`Tendencia: ${n} días del histórico de la copia`);
-          }
-        } catch (err) {
-          this.log.warn?.(`Tendencia: sin histórico de la copia (${err.message})`);
-        }
-      }
+      // Primero, lo que ya tenga el histórico propio.
+      await this.fillFromCopy(now);
       const todo = this.missing(now);
       for (const [i, date] of todo.entries()) {
         try {
@@ -153,9 +157,11 @@ export class TrendStore {
     return this.filling;
   }
 
-  /** Arranca: lee la caché y rellena los huecos al rato y cada 6 horas. */
+  /** Arranca: lee la caché y el histórico propio ya; pide al Ministerio lo que falte al rato y cada 6 horas. */
   async init({ startDelayMs = 90_000 } = {}) {
     await this.loadCache();
+    // El histórico propio es un fichero pequeño: sin esperar, que al despertar la web ya haya tendencia.
+    this.fillFromCopy().catch(() => {});
     const kick = () => this.fill().catch(() => {});
     const first = setTimeout(kick, startDelayMs);
     first.unref?.();

@@ -8,6 +8,13 @@
 
 export const CHANGELOG = [
   {
+    version: '1.56.21',
+    date: '2027-01-01',
+    changes: [
+      'Cuando la web está dormida y se despierta, la tendencia del precio («ha subido», «estable en 7 días») sale desde el principio. Antes tardaba minuto y medio.',
+    ],
+  },
+  {
     version: '1.56.20',
     date: '2026-12-31',
     changes: [
