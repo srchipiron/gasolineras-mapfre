@@ -46,7 +46,7 @@ No basta con mirar el precio del surtidor: en las gasolineras adheridas al progr
 - Gasolineras a lo largo de un viaje (p. ej. Madrid → Valencia), con desvío máximo de 1 a 10 km.
 - Ordenadas por precio con tréboles, por coste real o por el orden en que te las encuentras.
 - Las que estarán cerradas cuando pases («Cierra antes de llegar») van al final de la lista.
-- **«Te quedan (L)»**: con los litros que te quedan y el consumo del vehículo, hasta qué km llegas (con un 15 % de margen); «Te aconsejo» elige la mejor gasolinera antes de ese punto.
+- **Plan de repostaje**: sales con el depósito lleno (desde el inicio, o desde la gasolinera de la ruta donde hayas llenado hoy) y, con el consumo de tu vehículo, dice si hace falta parar y dónde.
 
 **Lo tuyo**
 - **«Te aconsejo»**: arriba del todo (cerca y en la ruta), una sola gasolinera, la mejor para ti según el modo, con el porqué y «Cómo llegar». En «Mejor precio», la que menos te cuesta de verdad: los tréboles cuentan (ya descontados, con el tope), pero si una sin tréboles sale más barata, gana ella, y la tarjeta dice cuánto ahorras frente a la mejor con (o sin) tréboles. En «Más tréboles», la que más tréboles te da. Busca entre todas las que seguirán abiertas cuando llegues, aunque tengas «Solo Club MAPFRE», y se destaca en el mapa. La lista se ordena igual por defecto («Lo mejor para ti»), con las que estarán cerradas al llegar al final. Si la aconsejada no da tréboles (no es de Club MAPFRE o ya llegaste al tope), lo avisa con «sin tréboles» en la franja de arriba y «⚠️ Aquí no ganas tréboles» en la tarjeta (1.43.0).

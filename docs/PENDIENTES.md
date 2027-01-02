@@ -53,12 +53,18 @@ Lo que solo puede hacer Javi. Claude apunta aquí una frase cuando necesita algo
 
 ## Mejoras propuestas (decide Javi o se hacen cuando toque)
 
+- **Letra del botón «Cómo llegar» de «Te aconsejo» en 11 marcas (visto el 2/1).** Usa los colores del cuadradito de la marca, pensados para
+  letras grandes: Leclerc 2,35:1, Plenergy 2,61, Tamoil 3,06, Naturgy 3,12, Galp 3,40, Shell 3,46, Supeco 3,51, BP 3,68, Petroprix 4,02,
+  Petrocat 4,05, EasyGas 4,40 (lo recomendable es 4,5). Va con la decisión de abajo sobre colores claros. Opción A: oscurecer un poco el
+  color en ese botón, conservando el tono. Opción B: botón blanco con letra oscura en todas. Opción C: dejarlo.
+- **En el ordenador (1440×900), la cabecera y el buscador ocupan casi toda la columna izquierda** y la lista queda en una franja de unos
+  200 px. Compactarlos es un cambio de diseño: decide Javi.
+
 - ~~Con el tope gastado, «Más tréboles» decía «Ninguna abierta da tréboles por aquí»~~ (1.56.20).
 - **Jerarquía visual (29/12).** En la ficha, los precios quedan muy abajo y la etiqueta «vs media» sale cortada; «Desde ayer = ayer» sale en
   rojo sin haber cambio. Falta que Javi diga si se arregla.
 
-- **Textos viejos sobre «Te quedan (L)» (visto el 29/12).** El campo se quitó de Ruta, pero siguen nombrándolo el README y el bloque del
-  martes de `.claude/skills/revisar-app/SKILL.md`. Solo es documentación.
+- ~~Textos viejos sobre «Te quedan (L)» en el README y en `revisar-app`~~ (2/1, solo documentación).
 
 - **«Desde ayer = ayer» (visto el 28/12).** Cuando la media no cambia, el resumen de «Cerca» repite «ayer». Poner «Desde ayer, igual».
 
